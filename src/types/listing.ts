@@ -1,6 +1,6 @@
 import type { GearItem } from './gear';
 import type { Profile } from './profile';
-import type { ActivityType, ListingSortOption, GeoSearchLocation } from './search';
+import type { ListingSortOption } from './search';
 import type { GearCondition } from './gear';
 
 export type AvailabilityStatus = 'available' | 'unavailable' | 'booked';
@@ -22,11 +22,16 @@ export interface Listing {
   ownerId: string;
   dailyPrice: number;
   depositAmount: number;
+  salePrice: number | null;
+  damageFeeFixed: number;
   pickupArea: string | null;
   availabilityStatus: AvailabilityStatus;
   minRentalDuration: number;
   policies: string[] | null;
   publishedStatus: PublishedStatus;
+  creditPercent: number;
+  creditWindowDays: number;
+  creditPercentAfterWindow: number;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -37,51 +42,48 @@ export interface Listing {
   images?: ListingImage[];
 }
 
-export interface ListingSearchInput {
-  query?: string;
-  activity?: ActivityType;
-  categoryId?: string;
-  location?: GeoSearchLocation;
-  startDate?: string;
-  endDate?: string;
-  radiusKm?: number;
-  minimumDailyPriceMinor?: number;
-  maximumDailyPriceMinor?: number;
-  maximumDepositMinor?: number;
-  verifiedOwnersOnly?: boolean;
-  minimumRating?: number;
-  conditions?: GearCondition[];
-  listingType?: 'item' | 'bundle';
-  sort?: ListingSortOption;
-  page?: number;
-  limit?: number;
-  [key: string]: unknown;
-}
-
 export interface ListingMapItem {
   id: string;
   listingId: string;
   title: string;
   dailyPrice: number;
-  latitude: number;
-  longitude: number;
-  primaryImageUrl?: string;
+  salePrice: number | null;
   category: string;
+  shopName: string;
 }
 
-export type ListingCreateInput = Pick<Listing, 'gearItemId' | 'dailyPrice' | 'depositAmount'> &
-  Partial<Pick<Listing, 'pickupArea' | 'minRentalDuration' | 'policies' | 'publishedStatus'>>;
+export type ListingCreateInput = Pick<
+  Listing,
+  'gearItemId' | 'dailyPrice' | 'depositAmount' | 'salePrice' | 'damageFeeFixed'
+> &
+  Partial<
+    Pick<
+      Listing,
+      | 'pickupArea'
+      | 'minRentalDuration'
+      | 'policies'
+      | 'publishedStatus'
+      | 'creditPercent'
+      | 'creditWindowDays'
+      | 'creditPercentAfterWindow'
+    >
+  >;
 
 export type ListingUpdateInput = Partial<
   Pick<
     Listing,
     | 'dailyPrice'
     | 'depositAmount'
+    | 'salePrice'
+    | 'damageFeeFixed'
     | 'pickupArea'
     | 'availabilityStatus'
     | 'minRentalDuration'
     | 'policies'
     | 'publishedStatus'
+    | 'creditPercent'
+    | 'creditWindowDays'
+    | 'creditPercentAfterWindow'
   >
 >;
 

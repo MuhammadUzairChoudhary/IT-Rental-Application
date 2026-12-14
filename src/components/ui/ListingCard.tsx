@@ -28,7 +28,7 @@ export function ListingCard({ listing, onPress, testID }: ListingCardProps) {
       onPress={() => onPress(listing.id)}
       padded={false}
       testID={testID}
-      accessibilityLabel={`${gearItem?.name ?? 'Listing'} - ${listing.dailyPrice / 100} dollars per day`}
+      accessibilityLabel={`${gearItem?.name ?? 'Listing'} - ${listing.dailyPrice / 100} rupees per day`}
     >
       <View style={containerStyle}>
         {/* Image */}

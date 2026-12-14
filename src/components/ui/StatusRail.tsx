@@ -13,42 +13,52 @@ interface StatusRailProps {
 
 const STATUS_POSITION: Record<RentalStatus, number> = {
   request_sent: 0,
-  waiting_for_owner: 1,
-  action_required: 1,
-  confirmed: 2,
-  pickup_due: 2,
+  confirmed: 1,
+  picked_up: 2,
   active: 3,
-  return_due: 3,
-  under_review: 4,
-  completed: 4,
+  returned: 4,
+  checked: 5,
+  completed: 6,
   cancelled: -1,
+  overdue: 3,
+  converted_to_purchase: 6,
 };
 
-const DISPLAY_STAGES: RentalStatus[] = ['request_sent', 'confirmed', 'active', 'completed'];
+const DISPLAY_STAGES: RentalStatus[] = [
+  'request_sent',
+  'confirmed',
+  'picked_up',
+  'active',
+  'returned',
+  'checked',
+  'completed',
+];
 
 /** Screen-reader description — never communicates state by colour alone. */
 function statusDescription(status: RentalStatus): string {
+  const base = `Rental status: ${getRentalStatusLabel(status)}.`;
   if (status === 'cancelled') {
     return 'This rental was cancelled.';
   }
-  const base = `Rental status: ${getRentalStatusLabel(status)}.`;
+  if (status === 'overdue') {
+    return `${base} The rental is past its return due date.`;
+  }
+  if (status === 'converted_to_purchase') {
+    return `${base} The rental was converted to a purchase.`;
+  }
   switch (status) {
     case 'request_sent':
-      return `${base} Your request is awaiting the owner's confirmation.`;
-    case 'waiting_for_owner':
-      return `${base} Waiting for the owner to respond.`;
-    case 'action_required':
-      return `${base} Action needed from you.`;
+      return `${base} Your request is awaiting the shop's confirmation.`;
     case 'confirmed':
-      return `${base} Pickup confirmed.`;
-    case 'pickup_due':
-      return `${base} Pickup is due.`;
+      return `${base} Pickup confirmed at the shop.`;
+    case 'picked_up':
+      return `${base} Item picked up at the shop.`;
     case 'active':
       return `${base} Rental is in progress.`;
-    case 'return_due':
-      return `${base} Return is due.`;
-    case 'under_review':
-      return `${base} An issue is under review.`;
+    case 'returned':
+      return `${base} Item returned to the shop.`;
+    case 'checked':
+      return `${base} Item checked by the shop.`;
     case 'completed':
       return `${base} Rental complete.`;
     default:

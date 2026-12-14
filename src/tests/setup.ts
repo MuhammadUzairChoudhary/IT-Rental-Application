@@ -1,4 +1,4 @@
-// GearShare Test Setup
+// RentIT Test Setup
 // Uses targeted RN mock with real createElement components for RNTL compatibility
 
 // ==============================

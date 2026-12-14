@@ -19,7 +19,7 @@ import type { Rental, RentalStatus } from '../types/rental';
  * must re-enforce the same rule at the database/policy level (e.g. a
  * check constraint or RPC guard) or it will be bypassable.
  */
-export const GEAR_IN_HAND_STATUSES: readonly RentalStatus[] = ['active', 'return_due'];
+export const GEAR_IN_HAND_STATUSES: readonly RentalStatus[] = ['active', 'returned'];
 
 /** True when the gear is physically in the renter's hands for this status. */
 export function isGearInHand(status: RentalStatus): boolean {

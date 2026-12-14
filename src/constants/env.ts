@@ -30,7 +30,7 @@ function getEnv() {
       };
     }
     console.warn(
-      '[GearShare] Environment validation failed. Using defaults.',
+      '[RentIT] Environment validation failed. Using defaults.',
       parsed.error.message,
     );
   }

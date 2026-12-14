@@ -24,7 +24,7 @@ import type { Rental, RentalStatus } from '../../../types/rental';
 type FilterTab = 'borrowing' | 'lending';
 
 const TERMINAL_STATUSES: RentalStatus[] = ['completed', 'cancelled'];
-const ATTENTION_STATUSES: RentalStatus[] = ['action_required', 'return_due', 'under_review'];
+const ATTENTION_STATUSES: RentalStatus[] = ['overdue', 'checked', 'converted_to_purchase'];
 
 interface RentalsSection {
   title: string;

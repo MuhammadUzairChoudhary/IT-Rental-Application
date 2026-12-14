@@ -321,7 +321,7 @@ export default function ListingDetailScreen() {
                 {gear?.condition?.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase()) ?? 'Good'}
               </Text>
               <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(12), lineHeight: rf(20), color: 'rgba(44,48,52,0.6)' }}>
-                {gear?.description?.slice(0, 120) ?? 'Well-maintained equipment. Ready for your adventure.'}
+                {gear?.description?.slice(0, 120) ?? 'Well-maintained IT equipment. Ready for your project.'}
               </Text>
             </View>
           </View>
@@ -382,7 +382,7 @@ export default function ListingDetailScreen() {
           </Text>
           {gear?.description && (
             <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(14), lineHeight: rf(23), color: '#1F2225', marginTop: 8 }}>
-              Includes color-coded components for each piece. Perfect for your next adventure. These have been meticulously inspected after every use.
+              Includes all components. Professionally inspected after every rental.
             </Text>
           )}
         </View>

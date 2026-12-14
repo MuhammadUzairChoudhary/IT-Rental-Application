@@ -28,7 +28,7 @@ import { ROUTES } from '../../../constants/routes';
 import { getAnalyticsService } from '../../../services/analytics';
 import { mockListings } from '../../../mocks/data';
 import type { Listing } from '../../../types/listing';
-import type { ActivityType } from '../../../types/search';
+import type { GearCategory } from '../../../types/gear';
 
 // Figma color reference for light mode
 const figma = {
@@ -48,19 +48,19 @@ const figma = {
   dotRed: '#EF4444',
 };
 
-// Activity chips matching the Figma: Climbing, Camping, Skiing, Biking
-const ACTIVITY_CHIPS: { type: ActivityType; label: string; icon: IconName }[] = [
-  { type: 'climbing', label: 'Climbing', icon: 'climbing' },
-  { type: 'camping', label: 'Camping', icon: 'camping' },
-  { type: 'snow', label: 'Snow', icon: 'skiing' },
-  { type: 'cycling', label: 'Biking', icon: 'biking' },
+// Category chips matching IT equipment: Laptops, Monitors, Projectors, Networking
+const CATEGORY_CHIPS: { type: GearCategory; label: string; icon: IconName }[] = [
+  { type: 'laptops', label: 'Laptops', icon: 'discover' },
+  { type: 'monitors', label: 'Monitors', icon: 'heart' },
+  { type: 'projectors', label: 'Projectors', icon: 'calendar' },
+  { type: 'networking', label: 'Networking', icon: 'location' },
 ];
 
 export default function DiscoverScreen() {
   const { colors, isDark } = useTheme();
   const { isAuthenticated } = useAuthContext();
   const { query, setQuery, setCategory } = useSearchStore();
-  const [selectedActivity, setSelectedActivity] = useState<ActivityType | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<GearCategory | null>(null);
 
   const { data: featured, isLoading, isError, refetch } = useFeaturedListings();
 
@@ -80,28 +80,28 @@ export default function DiscoverScreen() {
     if (query.trim()) {
       getAnalyticsService().trackEvent({
         name: 'search_submitted',
-        params: { query: query.trim(), category: selectedActivity ?? undefined },
+        params: { query: query.trim(), category: selectedCategory ?? undefined },
       });
       router.push({
         pathname: '/search',
-        params: { query: query.trim(), activity: selectedActivity ?? undefined },
+        params: { query: query.trim(), category: selectedCategory ?? undefined },
       });
     }
-  }, [query, selectedActivity]);
+  }, [query, selectedCategory]);
 
-  const handleActivityPress = useCallback(
-    (activity: ActivityType) => {
-      const newActivity = selectedActivity === activity ? null : activity;
-      setSelectedActivity(newActivity);
-      if (newActivity) {
-        setCategory(newActivity);
+  const handleCategoryPress = useCallback(
+    (category: GearCategory) => {
+      const newCategory = selectedCategory === category ? null : category;
+      setSelectedCategory(newCategory);
+      if (newCategory) {
+        setCategory(newCategory);
         router.push({
           pathname: '/search',
-          params: { category: newActivity },
+          params: { category: newCategory },
         });
       }
     },
-    [selectedActivity, setCategory],
+    [selectedCategory, setCategory],
   );
 
   const handleListingPress = useCallback((listingId: string) => {
@@ -252,7 +252,7 @@ export default function DiscoverScreen() {
                   color: textColor,
                 }}
               >
-                €{(dailyPriceMinor / 100).toFixed(2)}<Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(10), lineHeight: rf(22), color: secondaryText }}> /day</Text>
+                Rs.{(dailyPriceMinor / 100).toFixed(2)}<Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(10), lineHeight: rf(22), color: secondaryText }}> /day</Text>
               </Text>
               {/* Deposit — smaller, muted, below */}
               <Text
@@ -264,7 +264,7 @@ export default function DiscoverScreen() {
                   marginTop: 0,
                 }}
               >
-                €{(depositMinor / 100).toFixed(2)} deposit
+                Rs.{(depositMinor / 100).toFixed(2)} deposit
               </Text>
             </View>
           </View>
@@ -315,7 +315,7 @@ export default function DiscoverScreen() {
               color: colors.white,
             }}
           >
-            Earn from your gear
+            List your equipment
           </Text>
           <View style={{ height: 0 }} />
           <Text
@@ -327,7 +327,7 @@ export default function DiscoverScreen() {
               marginBottom: 12,
             }}
           >
-            List your equipment and join the community.
+            List your IT equipment and reach local renters.
           </Text>
           <TouchableOpacity
             onPress={handleListGear}
@@ -351,7 +351,7 @@ export default function DiscoverScreen() {
                 color: figma.darkBg,
               }}
             >
-              List Equipment
+              List your IT equipment
             </Text>
           </TouchableOpacity>
         </View>
@@ -411,7 +411,7 @@ export default function DiscoverScreen() {
                   <Text
                     style={[typeScale.h4, { color: textColor }]}
                   >
-                    Chamonix, FR
+                    Blue Area, Islamabad
                   </Text>
                   <Ionicons name="chevron-down" size={10} color={textColor} />
                 </View>
@@ -441,7 +441,7 @@ export default function DiscoverScreen() {
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={handleSearch}
-              placeholder="Search equipment or activity"
+              placeholder="Search laptops, monitors, projectors"
               placeholderTextColor={placeholderColor}
               returnKeyType="search"
               autoCapitalize="none"
@@ -455,7 +455,7 @@ export default function DiscoverScreen() {
                 padding: 0,
                 margin: 0,
               }}
-              accessibilityLabel="Search equipment or activity"
+              accessibilityLabel="Search laptops, monitors, projectors"
               accessibilityRole="search"
             />
           </View>
@@ -486,12 +486,12 @@ export default function DiscoverScreen() {
               gap: 8,
             }}
           >
-            {ACTIVITY_CHIPS.map((chip) => {
-              const isActive = selectedActivity === chip.type;
+            {CATEGORY_CHIPS.map((chip) => {
+              const isActive = selectedCategory === chip.type;
               return (
                 <TouchableOpacity
                   key={chip.type}
-                  onPress={() => handleActivityPress(chip.type)}
+                  onPress={() => handleCategoryPress(chip.type)}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -548,7 +548,7 @@ export default function DiscoverScreen() {
             <TouchableOpacity
               onPress={() => {
                 setCategory(null as any);
-                router.push({ pathname: '/search', params: { activity: selectedActivity ?? undefined } });
+                router.push({ pathname: '/search', params: { category: selectedCategory ?? undefined } });
               }}
               accessibilityRole="button"
               accessibilityLabel="See all listings"
@@ -597,8 +597,8 @@ export default function DiscoverScreen() {
       </View>
     ),
     [
-      textColor, secondaryText, borderColor, isDark, colors, selectedActivity,
-      handleActivityPress, isLoading, isError, displayListings, refetch,
+      textColor, secondaryText, borderColor, isDark, colors, selectedCategory,
+      handleCategoryPress, isLoading, isError, displayListings, refetch,
       renderCompactCard, renderPromoCard, setCategory,
     ],
   );

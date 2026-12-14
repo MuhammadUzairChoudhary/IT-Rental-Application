@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "GearShare",
-    "slug": "gearshare",
+  "name": "RentIT",
+  "slug": "rentit",
     "version": "1.0.0",
     "icon": "./assets/icon.png",
     "android": {
@@ -9,7 +9,7 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#0B0D0E"
       },
-      "package": "gearshare.app"
+      "package": "rentit.app"
     },
     "extra": {
       "eas": {
@@ -23,7 +23,7 @@
       "url": "https://u.expo.dev/8ae7e5a8-fbbe-4043-95b1-88435868f096"
     },
     "ios": {
-      "bundleIdentifier": "gearshare.app",
+      "bundleIdentifier": "rentit.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }

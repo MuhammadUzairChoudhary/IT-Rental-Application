@@ -3,67 +3,67 @@ import type { Profile } from './profile';
 
 export type RentalStatus =
   | 'request_sent'
-  | 'waiting_for_owner'
-  | 'action_required'
   | 'confirmed'
-  | 'pickup_due'
+  | 'picked_up'
   | 'active'
-  | 'return_due'
-  | 'under_review'
+  | 'returned'
+  | 'checked'
   | 'completed'
-  | 'cancelled';
+  | 'cancelled'
+  | 'overdue'
+  | 'converted_to_purchase';
 
 export type RentalStatusLabel =
   | 'Request Sent'
-  | 'Waiting for Owner'
-  | 'Action Required'
   | 'Confirmed'
-  | 'Pickup Due'
+  | 'Picked Up'
   | 'Active'
-  | 'Return Due'
-  | 'Under Review'
-  | 'Completed'
-  | 'Cancelled';
+  | 'Returned'
+  | 'Checked'
+  | 'Complete'
+  | 'Cancelled'
+  | 'Overdue'
+  | 'Converted to Purchase';
 
 export const RENTAL_STATUS_LABELS: Record<RentalStatus, RentalStatusLabel> = {
   request_sent: 'Request Sent',
-  waiting_for_owner: 'Waiting for Owner',
-  action_required: 'Action Required',
   confirmed: 'Confirmed',
-  pickup_due: 'Pickup Due',
+  picked_up: 'Picked Up',
   active: 'Active',
-  return_due: 'Return Due',
-  under_review: 'Under Review',
-  completed: 'Completed',
+  returned: 'Returned',
+  checked: 'Checked',
+  completed: 'Complete',
   cancelled: 'Cancelled',
+  overdue: 'Overdue',
+  converted_to_purchase: 'Converted to Purchase',
 };
 
 export type RentalStatusVariant = 'pending' | 'info' | 'warning' | 'success' | 'error' | 'neutral';
 
 export const RENTAL_STATUS_VARIANTS: Record<RentalStatus, RentalStatusVariant> = {
   request_sent: 'pending',
-  waiting_for_owner: 'pending',
-  action_required: 'warning',
   confirmed: 'info',
-  pickup_due: 'info',
+  picked_up: 'info',
   active: 'success',
-  return_due: 'warning',
-  under_review: 'warning',
+  returned: 'warning',
+  checked: 'info',
   completed: 'success',
   cancelled: 'error',
+  overdue: 'warning',
+  converted_to_purchase: 'success',
 };
 
 export const RENTAL_STATUS_ORDER: RentalStatus[] = [
   'request_sent',
-  'waiting_for_owner',
-  'action_required',
   'confirmed',
-  'pickup_due',
+  'picked_up',
   'active',
-  'return_due',
-  'under_review',
+  'returned',
+  'checked',
   'completed',
   'cancelled',
+  'overdue',
+  'converted_to_purchase',
 ];
 
 export function getRentalStatusLabel(status: RentalStatus): RentalStatusLabel {
@@ -81,13 +81,18 @@ export interface Rental {
   ownerId: string;
   startDate: string;
   endDate: string;
+  dueDate: string | null;
   pickupWindow: string | null;
   returnWindow: string | null;
   intendedUse: string | null;
   rentalCharge: number;
   fees: number;
   depositHold: number;
+  lateFeePerDay: number | null;
   status: RentalStatus;
+  rentToOwnCreditApplied: number;
+  convertedToPurchaseAt: string | null;
+  acceptedTermsSnapshot: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
 
@@ -106,4 +111,16 @@ export interface CreateRentalRequestInput {
   renterId: string;
 }
 
-export type UpdateRentalInput = Partial<Pick<Rental, 'status' | 'pickupWindow' | 'returnWindow'>>;
+export type UpdateRentalInput = Partial<
+  Pick<
+    Rental,
+    | 'status'
+    | 'pickupWindow'
+    | 'returnWindow'
+    | 'dueDate'
+    | 'lateFeePerDay'
+    | 'rentToOwnCreditApplied'
+    | 'convertedToPurchaseAt'
+    | 'acceptedTermsSnapshot'
+  >
+>;

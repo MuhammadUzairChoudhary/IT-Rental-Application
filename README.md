@@ -1,13 +1,15 @@
-# GearShare
+# RentIT
 
-A peer-to-peer outdoor equipment rental application built with React Native (Expo) and Supabase.
+IT equipment rental (with optional buy) application built with React Native (Expo) and Supabase, launching in Blue Area, Islamabad, Pakistan.
 
 ## About
 
-GearShare lets people rent outdoor gear directly from each other. Owners list equipment (camping, hiking, climbing, water sports, winter gear, and more) with photos, pricing, and availability. Renters browse and search the catalog, submit rental requests, coordinate pickup and return, and pay through the app. The experience is designed around trust-sensitive transactions: condition documentation at pickup and return, a clear rental lifecycle, in-app messaging between participants, reviews, and issue reporting for disputes.
+RentIT connects people and small organizations with retail IT shops that have equipment sitting unsold. Shops list laptops, desktops, monitors, projectors, networking gear, printers, audio/video equipment, and accessories with daily rental prices and optional buy prices. Renters browse the catalog, submit rental requests, pick up and return in person at the shop, and can convert an active rental into a purchase with part of the rent credited toward the price.
+
+Every transaction happens at the shop: pickup and return in person, ID checked in person, deposit handled at the shop. Trust is built on a security deposit, a fixed pre-agreed damage fee per item, and condition records with photos at pickup and return.
 
 The app runs in two modes:
-- **Mock data mode** (`EXPO_PUBLIC_USE_MOCK_DATA=true`): built-in mock data for all features, so UI development proceeds without a backend.
+- **Mock data mode** (`EXPO_PUBLIC_USE_MOCK_DATA=true`): built-in mock data for all features, realistic for Islamabad (PKR amounts, Blue Area shops, real IT specs).
 - **Supabase mode** (`EXPO_PUBLIC_USE_MOCK_DATA=false`): real authentication, database, storage, and realtime updates via Supabase.
 
 ## Main Features
@@ -16,70 +18,76 @@ The app runs in two modes:
 - Email/password and OAuth sign-in, registration, and email verification via Supabase Auth
 - Session restoration on app launch
 - Auth state tracked through `AuthProvider` context
-- `RequireAuth` guards for actions that need a signed-in user (saving listings, messaging, rental requests, owner tools)
+- `RequireAuth` guards for actions that need a signed-in user
 - Unauthenticated users can browse Discover
 
 ### Discovery & Search
-- Browse equipment listings in a feed with images, name, availability, price, deposit, distance, and owner trust signals
-- Search by keyword with filters (category, dates, price range, availability)
+- Browse IT equipment listings with images, name, key specs, rent price/day, buy price, condition grade, and shop name
+- Search by keyword with filters (category, RAM, storage, GPU, OS, condition grade, price range, availability for dates, available to buy)
 - Date-picker modal for selecting rental windows
-- Empty states with actionable prompts ("Change Dates", "Increase Search Radius", "Clear Filters")
+- Shop filter and area label instead of distance/radius
 
 ### Listing Management (Renters)
-- View listing detail with equipment photos, description, pricing, availability, and owner info
+- View listing detail with IT equipment photos, specs, pricing, availability, and shop info
 - Save listings to a wishlist
 - Submit a rental request with draft preservation across interruptions
-- Track rental lifecycle through statuses: Request Sent → Confirmed → Pickup → Active → Return → Complete
+- Track rental lifecycle: Request Sent → Confirmed → Picked Up → Active → Returned → Checked → Complete
 
-### Listing Management (Owners)
-- Owner dashboard to manage listings and track incoming rental requests
-- Create new listings (gear item, photos, pricing, availability, deposit)
+### Listing Management (Shop Owners)
+- Shop dashboard to manage inventory and track incoming rental requests
+- Create new listings (IT item, photos, specs, pricing, availability, deposit)
 - Edit existing listings
 - Accept or decline rental requests
+- Fast status toggle to mark items sold or unavailable after in-store sales
 
-### Rental Lifecycle
-- Full status tracking with a `StatusRail` progress indicator (animated on state change)
-- Pickup and return condition documentation with photos (`condition_records`, `condition_images`)
-- Security deposit holds and release (abstracted for future Stripe integration)
-- Rental cancellation flow with destructive confirmation dialog
+### Rental Lifecycle (At-Shop)
+- Full status tracking with `StatusRail` progress indicator
+- Pickup and return completed by the shop; renter views and acknowledges
+- Condition checklist (powers on, screen, keyboard/trackpad, ports, battery, charger/accessories) with required photos at pickup and return
+- Rental agreement step before pickup: deposit, fixed damage fee, late-fee rule, and rent-to-own terms accepted explicitly
+- Late-return handling: due date/time, overdue status, per-day late fee
+
+### Buy Option & Rent-to-Own
+- Every listing can offer rent (Rs./day) and optionally buy (Rs. total)
+- "Buy this item" flow from listing page (direct purchase at shop)
+- "Buy instead" action on an active rental
+- Conversion amount = sale price − rent credit − deposit applied
+- Rent credit: rent paid within credit window × credit percent, plus rent paid after × credit percent after window
+- Purchases sold as-is with a short inspection window (default 24 hours)
 
 ### In-App Messaging
-- Conversations tied to rentals (`chat/[rentalId]`)
-- Realtime messaging between renter and owner
-- Unread message badges on the Inbox tab
+- Conversations tied to rentals
+- WhatsApp deep link for shop and renter communication (pre-filled with item and rental reference)
+- In-app chat kept as secondary channel
 
 ### Reviews & Ratings
 - Ratings and text reviews for completed rentals
-- Public read access; reviews creatable only for completed rentals
 
 ### Issue Reporting
-- File issues/disputes against rentals (`issue/[issueId]`)
-- Track issue status and resolution
+- File issues/disputes against rentals (damage, not returned, returned late, wrong item, quality, other)
 
 ### Profile & Account
-- User profiles with renter/owner roles
-- Profile picture upload (avatars storage bucket)
-- View own and other users' profiles
+- User profiles
+- Shop profiles: shop name, area, address, contact phone, WhatsApp, opening hours, verified flag
 
-### Payments
-- `PaymentHandler` interface decouples payment logic from UI
-- Mock payment handler for development; Stripe-ready integration path (payment intents, webhooks, payouts)
+### Payments & Deposits (Manual-First)
+- `PaymentHandler` abstraction with `ManualAtShopPaymentHandler`
+- Shop records rent/deposit received, and later records release or deduction
+- Deposit states: pending → held → released | partially deducted | forfeited
 - Payment secrets never stored in the mobile app
 
-### Data & Offline Resilience
-- Repository pattern with Mock and Supabase implementations, swapped via `EXPO_PUBLIC_USE_MOCK_DATA`
-- TanStack Query for server state (listings, searches, rentals, messages, profiles, reviews) with retries and cache invalidation
-- Zustand for cross-screen client state (search drafts, rental request drafts, listing creation drafts)
-- Draft persistence across failed submissions and app interruptions
-- Retryable queries and duplicate-submission protection
+### Renter Verification
+- Shop sets "verified in person" flag after checking ID
+- Optional ID photo uploaded to private storage bucket
+- ID numbers never stored as plain text
 
 ### Design System (Alpine Instrument)
-- Precision, premium, technical, minimal design language inspired by outdoor gear and technical instruments
+- Precision, premium, technical, minimal design language
 - Color tokens: Carbon/Titanium neutrals with Signal Lime primary accent
 - Typography: Space Grotesk (titles), Inter (body), IBM Plex Mono (monetary data, dates, IDs)
-- Component library: AppButton, Card, Chip, ListingCard, RentalSummaryCard, StatusRail, BottomSheet, AlpineDialog, AlpineHeader, CustomTabBar, and more
+- Component library: AppButton, Card, Chip, ListingCard, RentalSummaryCard, StatusRail, BottomSheet, AlpineDialog, AlpineHeader, CustomTabBar
 - 44px+ touch targets, screen-reader labels, dynamic type support, reduced-motion support
-- Interaction rules: 80ms press feedback, one primary action per screen, specific trust language, no confetti or decorative animation
+- Money formatted as PKR using IBM Plex Mono style
 
 ## Tech Stack
 
@@ -105,11 +113,11 @@ The app runs in two modes:
 ```
 src/
 ├── app/                # Expo Router routes
-│   ├── (auth)/         # Authentication screens (sign-in, register, verify)
+│   ├── (auth)/         # Authentication screens
 │   ├── (tabs)/         # Main tab navigation (Discover, Rentals, Inbox, Account)
-│   ├── listing/[listingId]   # Listing detail
+│   ├── listing/[listingId]   # Listing detail with Rent / Buy section
 │   ├── rental/[rentalId]     # Rental detail & request
-│   ├── owner/          # Owner dashboard & listing management
+│   ├── owner/          # Shop dashboard & listing management
 │   ├── issue/[issueId]       # Issue reporting
 │   ├── profile/[userId]      # User profiles
 │   ├── search/         # Search results
@@ -130,7 +138,7 @@ src/
 ├── schemas/            # Zod validation schemas
 ├── constants/          # App constants
 ├── utils/              # Utility functions
-├── mocks/              # Mock data
+├── mocks/              # Mock data (Islamabad, Blue Area, PKR)
 └── tests/              # Test files
 ```
 
@@ -182,10 +190,10 @@ npm run web
 ## Mock Data Mode
 
 When `EXPO_PUBLIC_USE_MOCK_DATA=true`, the app uses local mock data for all features:
-- Discovery feed with sample listings
+- Discovery feed with sample IT listings in Blue Area, Islamabad
 - Rental history with various statuses
 - Messaging between users
-- Profile management
+- Profile and shop management
 
 This allows UI development to proceed independently of backend implementation.
 
@@ -194,7 +202,7 @@ This allows UI development to proceed independently of backend implementation.
 1. Create a Supabase project
 2. Run migrations from `supabase/migrations/`
 3. Configure authentication providers in Supabase dashboard
-4. Set up storage buckets for images (`listing-images`, `condition-images`, `avatars`)
+4. Set up storage buckets (`listing-images`, `condition-images`, `avatars`, `id-photos`)
 5. Update `.env` with your Supabase credentials
 6. Set `EXPO_PUBLIC_USE_MOCK_DATA=false`
 
@@ -206,11 +214,15 @@ See `BACKEND.md` for Supabase schema, Row Level Security policies, storage bucke
 
 See `DESIGN_SYSTEM.md` for Alpine Instrument design tokens and component documentation.
 
-See `INTERACTION_SYSTEM.md` for the behavioral interaction specification (motion, buttons, forms, navigation, haptics, accessibility).
+See `INTERACTION_SYSTEM.md` for the behavioral interaction specification.
 
 ## Architecture
 
-See `ARCHITECTURE.md` for detailed architectural decisions (separation of concerns, feature-oriented organization, repository pattern, state management boundaries, payment abstraction).
+See `ARCHITECTURE.md` for detailed architectural decisions.
+
+## Changelog
+
+See `CHANGELOG.md` for the GearShare → RentIT pivot history.
 
 ## Testing
 

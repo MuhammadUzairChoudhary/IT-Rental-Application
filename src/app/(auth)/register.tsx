@@ -55,7 +55,7 @@ export default function RegisterScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <AppText variant="displayMedium" style={{ marginBottom: spacing.sm }}>
-            Join GearShare
+            Join RentIT
           </AppText>
           <AppText
             variant="bodyLarge"

@@ -12,7 +12,7 @@ function buildContextLabel(rental: Rental): string | null {
   if (rental.status === 'completed' || rental.status === 'cancelled') return null;
 
   const referenceDate =
-    rental.status === 'return_due' || rental.status === 'under_review'
+    rental.status === 'returned' || rental.status === 'checked'
       ? rental.endDate
       : rental.startDate;
   // Note: date-only strings ('2026-08-15') parse as UTC midnight, which can
@@ -30,7 +30,7 @@ function buildContextLabel(rental: Rental): string | null {
   else if (diffDays >= 2 && diffDays <= 6) dayLabel = formatShortDate(referenceDate);
   else return null;
 
-  if (rental.status === 'return_due' || rental.status === 'under_review') {
+  if (rental.status === 'returned' || rental.status === 'checked') {
     return `Return ${dayLabel}`;
   }
   return `Pickup ${dayLabel}`;

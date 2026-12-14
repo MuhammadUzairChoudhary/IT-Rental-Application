@@ -27,25 +27,27 @@ const STATUS_STEPS: { label: string; key: string }[] = [
   { label: 'Request', key: 'req' },
   { label: 'Pickup', key: 'pick' },
   { label: 'Active', key: 'actv' },
+  { label: 'Returned', key: 'ret' },
   { label: 'Complete', key: 'done' },
 ];
-const STEP_ICONS = ['document-text-outline', 'qr-code-outline', 'time-outline', 'checkmark-circle-outline'] as const;
+const STEP_ICONS = ['document-text-outline', 'qr-code-outline', 'time-outline', 'time-outline', 'checkmark-circle-outline'] as const;
 
 function getActiveStep(status: RentalStatus): number {
   switch (status) {
     case 'request_sent':
-    case 'waiting_for_owner':
-    case 'action_required':
     case 'confirmed':
       return 0; // Request
-    case 'pickup_due':
+    case 'picked_up':
       return 1; // Pickup
     case 'active':
-    case 'return_due':
-    case 'under_review':
+    case 'overdue':
       return 2; // Active
+    case 'returned':
+    case 'checked':
+      return 3; // Returned/Checked
     case 'completed':
-      return 3; // Complete
+    case 'converted_to_purchase':
+      return 4; // Complete
     case 'cancelled':
       return -1;
     default:
@@ -54,7 +56,6 @@ function getActiveStep(status: RentalStatus): number {
 }
 
 function getSubStatusForStep(stepIndex: number, status: RentalStatus): string {
-  // Only show sub-status text for the active (current) step
   const activeStep = getActiveStep(status);
   if (stepIndex !== activeStep) return '';
 
@@ -65,18 +66,22 @@ function getSubStatusForStep(stepIndex: number, status: RentalStatus): string {
       return 'Ready for Pickup';
     case 2: // Active
       if (status === 'active') return 'In Use';
-      if (status === 'return_due' || status === 'under_review') return 'Return Pending';
+      if (status === 'overdue') return 'Overdue';
       return '';
-    case 3: // Complete
-      return 'Deposit Released';
+    case 3: // Returned/Checked
+      if (status === 'returned') return 'Returned to Shop';
+      if (status === 'checked') return 'Condition Checked';
+      return '';
+    case 4: // Complete
+      return status === 'converted_to_purchase' ? 'Converted to Purchase' : 'Deposit Released';
     default:
       return '';
   }
 }
 
 // ── Demo phase flow ──────────────────────────────────────────────────────
-const DEMO_PHASES: RentalStatus[] = ['request_sent', 'pickup_due', 'active', 'completed'];
-const DEMO_CTA_LABELS = ['Cancel Request', 'Scan to confirm pickup', 'Start Return', 'Submit Review'];
+const DEMO_PHASES: RentalStatus[] = ['request_sent', 'confirmed', 'active', 'returned', 'completed'];
+const DEMO_CTA_LABELS = ['Cancel Request', 'Confirm Pickup', 'Start Return', 'Confirm Return', 'Submit Review'];
 
 // ── Date/preset helpers for demo ──────────────────────────────────────────
 const DAY_MS = 86400000;
@@ -372,13 +377,18 @@ export default function RentalDetailScreen() {
           ownerId: 'demo-owner',
           startDate: startDateStr,
           endDate: endDateStr,
+          dueDate: endDateStr,
           pickupWindow: new Date(demoPickupMs).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ', 08:00 AM — 10:00 AM',
           returnWindow: null,
           intendedUse: null,
           rentalCharge: dynamicTotal,
           fees: 0,
           depositHold: depositAmount,
+          lateFeePerDay: 5000,
           status: demoStatus,
+          rentToOwnCreditApplied: 0,
+          convertedToPurchaseAt: null,
+          acceptedTermsSnapshot: null,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
           listing: demoListing,
@@ -772,7 +782,7 @@ export default function RentalDetailScreen() {
                             {/* Name + replies in */}
                             <View style={{ flex: 1 }}>
                               <Text numberOfLines={1} style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(13), lineHeight: rf(18), color: '#1F2225' }}>
-                                {owner?.fullName ?? 'Marc Giroud'}
+                                {owner?.fullName ?? 'Ahmed Raza'}
                               </Text>
                               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 }}>
                                 <Ionicons name="flash" size={9} color={colors.signalLime} />
@@ -813,8 +823,8 @@ export default function RentalDetailScreen() {
                                 <Ionicons name="location-outline" size={18} color="#1F2225" />
                               </View>
                               <View style={{ flex: 1 }}>
-                                <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(12), lineHeight: rf(17), color: '#1F2225' }}>{listing?.pickupArea ?? '128 Route des Gaillands, 74400 Chamonix'}</Text>
-                                <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(10), lineHeight: rf(14), color: 'rgba(44,48,52,0.5)', marginTop: 1 }}>Park at climber's lot. Silver Airstream.</Text>
+                                <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(12), lineHeight: rf(17), color: '#1F2225' }}>                                {listing?.pickupArea ?? 'Shop 12, Blue Area, Islamabad'}</Text>
+                                <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(10), lineHeight: rf(14), color: 'rgba(44,48,52,0.5)', marginTop: 1 }}>                                Park at Blue Area parking plaza. Shop on ground floor.</Text>
                                 <TouchableOpacity style={{ marginTop: 4, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                                   <Text style={{ fontFamily: fontFamilies.inter.semiBold, fontSize: rf(10), lineHeight: rf(14), color: '#1F2225', textDecorationLine: 'underline' }}>Get Directions</Text>
                                   <AppIcon name="chevron-right" size={6.25} color="#1F2225" />
@@ -826,7 +836,7 @@ export default function RentalDetailScreen() {
                           {/* ── Inspection Checklist with border container ── */}
                           <View style={{ borderWidth: 1, borderColor: '#DDE1E3', borderRadius: 8, padding: 10, backgroundColor: colors.white }}>
                             <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(11), lineHeight: rf(15), textTransform: 'uppercase', color: '#1F2225' }}>Inspect with {owner?.fullName?.split(' ')[0] ?? 'Marc'}</Text>
-                            {['Check all 6 cam lobes & spring action', 'Check slings for zero fraying or wear'].map((item, j) => (
+                            {['Powers on and boots to OS', 'Screen free of cracks and dead pixels', 'Keyboard and trackpad functional', 'All ports working', 'Battery holds charge', 'Charger and accessories included'].map((item, j) => (
                               <TouchableOpacity key={j} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
                                 <View style={{ width: 18, height: 18, backgroundColor: colors.white, borderWidth: 1, borderColor: '#DDE1E3', borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>
                                   <Ionicons name="checkmark" size={12} color="transparent" />
@@ -914,7 +924,7 @@ export default function RentalDetailScreen() {
                           {/* ── Return Checklist with border container ── */}
                           <View style={{ borderWidth: 1, borderColor: '#DDE1E3', borderRadius: 8, padding: 10, backgroundColor: colors.white }}>
                             <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(11), lineHeight: rf(15), textTransform: 'uppercase', color: '#1F2225' }}>Return Checklist</Text>
-                            {['Confirm returning all 6 cams', 'Check lobes & slings are in same condition', 'Snap drop-off photo'].map((item, j) => (
+                            {['Confirm returning laptop and charger', 'Screen and keyboard in same condition', 'Snap drop-off photo'].map((item, j) => (
                               <TouchableOpacity key={j} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
                                 <View style={{ width: 18, height: 18, backgroundColor: colors.white, borderWidth: 1, borderColor: '#DDE1E3', borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>
                                   <Ionicons name="checkmark" size={12} color="transparent" />
@@ -970,7 +980,7 @@ export default function RentalDetailScreen() {
                             {/* Name + replies in */}
                             <View style={{ flex: 1 }}>
                               <Text numberOfLines={1} style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(13), lineHeight: rf(18), color: '#1F2225' }}>
-                                {owner?.fullName ?? 'Marc Giroud'}
+                                {owner?.fullName ?? 'Ahmed Raza'}
                               </Text>
                               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 }}>
                                 <Ionicons name="flash" size={9} color={colors.signalLime} />
@@ -1017,7 +1027,7 @@ export default function RentalDetailScreen() {
                               <Ionicons name="lock-open-outline" size={18} color="rgba(44,48,52,0.4)" />
                             </View>
                             <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(10), lineHeight: rf(14), color: 'rgba(44,48,52,0.5)', marginTop: 8 }}>
-                              Thanks for renting with GearShare — your deposit has been released.
+                              Thanks for renting with RentIT — your deposit has been released.
                             </Text>
                           </View>
 
@@ -1126,7 +1136,7 @@ export default function RentalDetailScreen() {
                 )}
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(14), lineHeight: rf(18), textTransform: 'uppercase', color: '#1F2225' }} numberOfLines={1}>
-                    {gear?.name ?? 'Black Diamond Camalot C4 Set'}
+                    {gear?.name ?? 'Dell Latitude 5430 Laptop'}
                   </Text>
                   <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(14), color: 'rgba(44,48,52,0.6)', marginTop: 2 }}>{owner?.fullName ?? 'Marc Giroud'}</Text>
                 </View>

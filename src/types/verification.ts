@@ -29,3 +29,18 @@ export class MockVerificationPolicy implements RentalVerificationPolicy {
     return { required: false };
   }
 }
+
+/** Renter ID verification state. */
+export interface RenterVerification {
+  id: string;
+  renterId: string;
+  verified: boolean;
+  verifiedAt: string | null;
+  verifiedByShopId: string | null;
+  idPhotoStoragePath: string | null;
+  privacyNoticeAcceptedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'suspended';

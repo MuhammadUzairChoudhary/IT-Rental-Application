@@ -593,7 +593,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                             color: 'rgba(44,48,52,0.6)',
                           }}
                         >
-                          {isVerified ? 'Verified Guide' : 'Member'}
+                          {isVerified ? 'Verified Shop' : 'Member'}
                         </Text>
                         {owner.ratingCount != null && (
                           <>

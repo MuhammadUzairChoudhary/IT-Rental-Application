@@ -38,7 +38,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
   const { colors } = useTheme();
   const [draft, setDraft] = useState<FilterState>(currentFilters);
 
-  const conditions: GearCondition[] = ['new', 'like_new', 'good', 'fair', 'wear'];
+  const conditions: GearCondition[] = ['a', 'b', 'c'];
 
   const sortOptions: { label: string; value: ListingSortOption }[] = [
     { label: 'Recommended', value: 'recommended' },
@@ -71,19 +71,19 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
 
   if (draft.minPrice !== undefined) {
     activeChips.push({
-      label: `Min $${draft.minPrice / 100}`,
+      label: `Min Rs.${draft.minPrice / 100}`,
       onRemove: () => setDraft((prev) => ({ ...prev, minPrice: undefined })),
     });
   }
   if (draft.maxPrice !== undefined) {
     activeChips.push({
-      label: `Max $${draft.maxPrice / 100}`,
+      label: `Max Rs.${draft.maxPrice / 100}`,
       onRemove: () => setDraft((prev) => ({ ...prev, maxPrice: undefined })),
     });
   }
   if (draft.maxDeposit !== undefined) {
     activeChips.push({
-      label: `Deposit ≤$${draft.maxDeposit / 100}`,
+      label: `Deposit ≤Rs.${draft.maxDeposit / 100}`,
       onRemove: () => setDraft((prev) => ({ ...prev, maxDeposit: undefined })),
     });
   }
@@ -368,7 +368,7 @@ function PriceInput({
         }}
       >
         <AppText variant="bodyMedium" color="textTertiary">
-          $
+          Rs.
         </AppText>
         <DollarInput value={value} onChange={onChange} />
       </View>

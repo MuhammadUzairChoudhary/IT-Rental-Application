@@ -17,6 +17,17 @@ export interface Profile {
   updatedAt: string;
 }
 
+/** Shop profile fields for IT equipment retail shops. */
+export interface ShopProfile {
+  shopName: string;
+  area: string | null;
+  address: string | null;
+  contactPhone: string | null;
+  whatsappNumber: string | null;
+  openingHours: string | null;
+  verified: boolean;
+}
+
 export type ProfileUpdateInput = Partial<
   Pick<Profile, 'fullName' | 'avatarUrl' | 'location' | 'bio'>
 >;

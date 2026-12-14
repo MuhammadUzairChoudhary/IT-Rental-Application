@@ -26,17 +26,41 @@ describe('StatusRail', () => {
   it('should describe the request-sent stage', () => {
     const { getByLabelText } = renderRail('request_sent');
     expect(getByLabelText(/Rental status: Request Sent/)).toBeTruthy();
-    expect(getByLabelText(/awaiting the owner's confirmation/)).toBeTruthy();
+    expect(getByLabelText(/awaiting the shop.s confirmation/)).toBeTruthy();
   });
 
-  it('should describe the action-required stage', () => {
-    const { getByLabelText } = renderRail('action_required');
-    expect(getByLabelText(/Action needed from you/)).toBeTruthy();
+  it('should describe the confirmed stage', () => {
+    const { getByLabelText } = renderRail('confirmed');
+    expect(getByLabelText(/Rental status: Confirmed/)).toBeTruthy();
+    expect(getByLabelText(/Pickup confirmed at the shop/)).toBeTruthy();
   });
 
-  it('should describe the under-review (dispute) state in text', () => {
-    const { getByLabelText } = renderRail('under_review');
-    expect(getByLabelText(/An issue is under review/)).toBeTruthy();
+  it('should describe the picked-up stage', () => {
+    const { getByLabelText } = renderRail('picked_up');
+    expect(getByLabelText(/Rental status: Picked Up/)).toBeTruthy();
+  });
+
+  it('should describe the returned stage', () => {
+    const { getByLabelText } = renderRail('returned');
+    expect(getByLabelText(/Rental status: Returned/)).toBeTruthy();
+    expect(getByLabelText(/Item returned to the shop/)).toBeTruthy();
+  });
+
+  it('should describe the checked stage', () => {
+    const { getByLabelText } = renderRail('checked');
+    expect(getByLabelText(/Rental status: Checked/)).toBeTruthy();
+    expect(getByLabelText(/Item checked by the shop/)).toBeTruthy();
+  });
+
+  it('should describe the overdue stage', () => {
+    const { getByLabelText } = renderRail('overdue');
+    expect(getByLabelText(/Rental status: Overdue/)).toBeTruthy();
+    expect(getByLabelText(/past its return due date/)).toBeTruthy();
+  });
+
+  it('should describe the converted-to-purchase stage', () => {
+    const { getByLabelText } = renderRail('converted_to_purchase');
+    expect(getByLabelText(/Rental status: Converted to Purchase/)).toBeTruthy();
   });
 
   it('should render an explicit cancelled message instead of a rail', () => {

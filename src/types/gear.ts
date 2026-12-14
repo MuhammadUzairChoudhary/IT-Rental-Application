@@ -1,20 +1,17 @@
 export type GearCategory =
-  | 'camping'
-  | 'hiking'
-  | 'climbing'
-  | 'cycling'
-  | 'water_sports'
-  | 'winter_sports'
-  | 'fishing'
-  | 'skiing'
-  | 'snowboarding'
-  | 'kayaking'
-  | 'backpacking'
+  | 'laptops'
+  | 'desktops'
+  | 'monitors'
+  | 'projectors'
+  | 'networking'
+  | 'printers'
+  | 'audio_video'
+  | 'accessories'
   | 'other';
 
-export type GearCondition = 'new' | 'like_new' | 'good' | 'fair' | 'wear';
+export type GearCondition = 'a' | 'b' | 'c';
 
-export type GearStatus = 'available' | 'listed' | 'rented' | 'maintenance' | 'retired';
+export type GearStatus = 'available' | 'reserved' | 'rented' | 'sold' | 'unlisted';
 
 export interface GearItem {
   id: string;
@@ -24,8 +21,9 @@ export interface GearItem {
   brand: string | null;
   model: string | null;
   description: string;
-  specifications: Record<string, string> | null;
+  specifications: Record<string, string | number | boolean> | null;
   condition: GearCondition;
+  serialNumber: string | null;
   replacementValue: number;
   includedComponents: string[] | null;
   status: GearStatus;
@@ -38,7 +36,12 @@ export type GearItemCreateInput = Pick<
   GearItem,
   'category' | 'name' | 'description' | 'condition' | 'replacementValue'
 > &
-  Partial<Pick<GearItem, 'brand' | 'model' | 'specifications' | 'includedComponents'>>;
+  Partial<
+    Pick<
+      GearItem,
+      'brand' | 'model' | 'specifications' | 'serialNumber' | 'includedComponents'
+    >
+  >;
 
 export type GearItemUpdateInput = Partial<
   Pick<
@@ -50,6 +53,7 @@ export type GearItemUpdateInput = Partial<
     | 'description'
     | 'specifications'
     | 'condition'
+    | 'serialNumber'
     | 'replacementValue'
     | 'includedComponents'
     | 'status'

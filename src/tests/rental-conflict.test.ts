@@ -31,12 +31,12 @@ function makeRental(overrides: Partial<Rental> = {}): Rental {
 }
 
 describe('rental conflict rule', () => {
-  it('treats only active and return_due as gear-in-hand', () => {
-    expect(GEAR_IN_HAND_STATUSES).toEqual(['active', 'return_due']);
+  it('treats only active and returned as gear-in-hand', () => {
+    expect(GEAR_IN_HAND_STATUSES).toEqual(['active', 'returned']);
     expect(isGearInHand('active')).toBe(true);
-    expect(isGearInHand('return_due')).toBe(true);
+    expect(isGearInHand('returned')).toBe(true);
     expect(isGearInHand('confirmed')).toBe(false);
-    expect(isGearInHand('pickup_due')).toBe(false);
+    expect(isGearInHand('picked_up')).toBe(false);
     expect(isGearInHand('request_sent')).toBe(false);
     expect(isGearInHand('completed')).toBe(false);
     expect(isGearInHand('cancelled')).toBe(false);
@@ -44,7 +44,7 @@ describe('rental conflict rule', () => {
 
   it('flags a renter only while the gear is in their hands', () => {
     expect(isUserActivelyRenting([makeRental({ status: 'active' })], 'user-renter')).toBe(true);
-    expect(isUserActivelyRenting([makeRental({ status: 'return_due' })], 'user-renter')).toBe(true);
+    expect(isUserActivelyRenting([makeRental({ status: 'returned' })], 'user-renter')).toBe(true);
     expect(isUserActivelyRenting([makeRental({ status: 'confirmed' })], 'user-renter')).toBe(false);
     expect(isUserActivelyRenting([makeRental({ status: 'completed' })], 'user-renter')).toBe(false);
     expect(isUserActivelyRenting([makeRental({ status: 'active' })], 'other-user')).toBe(false);
@@ -53,7 +53,7 @@ describe('rental conflict rule', () => {
   it('collects the ids of all members currently holding gear', () => {
     const rentals = [
       makeRental({ id: 'r1', renterId: 'a', status: 'active' }),
-      makeRental({ id: 'r2', renterId: 'b', status: 'return_due' }),
+      makeRental({ id: 'r2', renterId: 'b', status: 'returned' }),
       makeRental({ id: 'r3', renterId: 'c', status: 'completed' }),
     ];
     expect(getActiveRenterIds(rentals)).toEqual(new Set(['a', 'b']));
@@ -75,7 +75,7 @@ describe('rental conflict rule', () => {
   it('returns the out listings for the host and none for others', () => {
     const rentals = [
       makeRental({ id: 'r1', ownerId: 'host', status: 'active' }),
-      makeRental({ id: 'r2', ownerId: 'host', status: 'return_due' }),
+      makeRental({ id: 'r2', ownerId: 'host', status: 'returned' }),
     ];
     expect(getActiveHostingRentals(rentals, 'host').map((r) => r.id)).toEqual(['r1', 'r2']);
     expect(getActiveHostingRentals(rentals, 'someone-else')).toEqual([]);

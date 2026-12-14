@@ -26,12 +26,12 @@ describe('Mock Repositories', () => {
     });
 
     it('should search by query', async () => {
-      const results = await repo.searchListings({ query: 'tent' });
+      const results = await repo.searchListings({ query: 'laptop' });
       expect(results.length).toBeGreaterThan(0);
     });
 
-    it('should filter by activity', async () => {
-      const results = await repo.searchListings({ activity: 'camping' });
+    it('should filter by category', async () => {
+      const results = await repo.searchListings({ category: 'laptops' });
       expect(results.length).toBeGreaterThan(0);
     });
 
@@ -102,10 +102,11 @@ describe('Mock Repositories', () => {
 
     it('should reject requests to a listing whose owner is actively renting', async () => {
       const freshRepo = new MockRentalsRepository();
-      // user-4 (owner of listing-7) is actively renting via mock rental-6.
+      // listing-5 is owned by user-4 (Fatima Sheikh), who is the active renter
+      // of mock rental-6 → the owner is actively renting, so listings unavailable.
       await expect(
         freshRepo.createRentalRequest({
-          listingId: 'listing-7',
+          listingId: 'listing-5',
           startDate: '2026-10-01',
           endDate: '2026-10-05',
           renterId: 'user-2',
@@ -139,11 +140,11 @@ describe('Mock Repositories', () => {
       const conversations = await freshRepo.getConversations('user-1');
       expect(conversations.length).toBeGreaterThan(0);
 
-      // user-1 rents rental-2 → other party is the owner (Sam Rivera)
+      // user-1 rents rental-2 → other party is the owner (Ali Khan)
       const rental2 = conversations.find((c) => c.rentalId === 'rental-2');
       expect(rental2).toBeDefined();
-      expect(rental2?.otherParty.fullName).toBe('Sam Rivera');
-      expect(rental2?.unreadCount).toBe(1); // msg-4 from Sam is unread
+      expect(rental2?.otherParty.fullName).toBe('Ali Khan');
+      expect(rental2?.unreadCount).toBe(1); // msg-4 from Ali is unread
       expect(rental2?.lastMessage?.body).toContain('Pickup is confirmed');
 
       // Newest first
@@ -208,11 +209,11 @@ describe('Mock Repositories', () => {
     });
 
     it('should resolve other members by their own id (never the signed-in user)', async () => {
-      const sam = await repo.getProfile('user-3');
-      expect(sam?.fullName).toBe('Sam Rivera');
+      const ali = await repo.getProfile('user-3');
+      expect(ali?.fullName).toBe('Ali Khan');
 
-      const morgan = await repo.getProfile('user-4');
-      expect(morgan?.fullName).toBe('Morgan Chen');
+      const fatima = await repo.getProfile('user-4');
+      expect(fatima?.fullName).toBe('Fatima Sheikh');
     });
 
     it('should return null for an unknown member', async () => {

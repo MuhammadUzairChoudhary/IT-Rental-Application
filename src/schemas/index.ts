@@ -10,6 +10,18 @@ export const profileSchema = z.object({
   bio: z.string().max(1000).nullable().optional(),
 });
 
+export const shopProfileSchema = z.object({
+  shopName: z
+    .string()
+    .min(1, 'Shop name is required')
+    .max(200, 'Shop name must be 200 characters or less'),
+  area: z.string().max(100).nullable().optional(),
+  address: z.string().max(500).nullable().optional(),
+  contactPhone: z.string().max(30).nullable().optional(),
+  whatsappNumber: z.string().max(30).nullable().optional(),
+  openingHours: z.string().max(200).nullable().optional(),
+});
+
 export const signInSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
@@ -41,17 +53,14 @@ export const verifySchema = z.object({
 
 export const gearItemSchema = z.object({
   category: z.enum([
-    'camping',
-    'hiking',
-    'climbing',
-    'cycling',
-    'water_sports',
-    'winter_sports',
-    'fishing',
-    'skiing',
-    'snowboarding',
-    'kayaking',
-    'backpacking',
+    'laptops',
+    'desktops',
+    'monitors',
+    'projectors',
+    'networking',
+    'printers',
+    'audio_video',
+    'accessories',
     'other',
   ] as const satisfies readonly GearCategory[]),
   name: z.string().min(1, 'Name is required').max(200, 'Name must be 200 characters or less'),
@@ -61,24 +70,28 @@ export const gearItemSchema = z.object({
     .string()
     .min(10, 'Description must be at least 10 characters')
     .max(5000, 'Description must be 5000 characters or less'),
-  condition: z.enum([
-    'new',
-    'like_new',
-    'good',
-    'fair',
-    'wear',
-  ] as const satisfies readonly GearCondition[]),
+  condition: z.enum(['a', 'b', 'c'] as const satisfies readonly GearCondition[]),
+  serialNumber: z.string().max(100).nullable().optional(),
   replacementValue: z.number().int().min(1, 'Replacement value is required'),
+  specifications: z
+    .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+    .nullable()
+    .optional(),
   includedComponents: z.array(z.string().max(100)).max(20).nullable().optional(),
 });
 
 export const listingSchema = z.object({
   gearItemId: z.string().min(1, 'Gear item is required'),
-  dailyPrice: z.number().int().min(1, 'Daily price must be at least $0.01'),
+  dailyPrice: z.number().int().min(0, 'Daily price cannot be negative'),
   depositAmount: z.number().int().min(0, 'Deposit cannot be negative'),
+  salePrice: z.number().int().min(0).nullable().optional(),
+  damageFeeFixed: z.number().int().min(0, 'Damage fee cannot be negative'),
   pickupArea: z.string().max(500).nullable().optional(),
   minRentalDuration: z.number().int().min(1).default(1),
   policies: z.array(z.string().max(500)).max(10).nullable().optional(),
+  creditPercent: z.number().int().min(0).max(100).default(100),
+  creditWindowDays: z.number().int().min(1).default(7),
+  creditPercentAfterWindow: z.number().int().min(0).max(100).default(50),
 });
 
 export const rentalRequestSchema = z.object({
@@ -104,11 +117,19 @@ export const reviewSchema = z.object({
 });
 
 export const issueSchema = z.object({
-  issueType: z.enum(['damage', 'not_returned', 'returned_late', 'wrong_item', 'quality', 'other']),
+  issueType: z.enum([
+    'damage',
+    'not_returned',
+    'returned_late',
+    'wrong_item',
+    'quality',
+    'other',
+  ]),
   description: z.string().min(10, 'Please provide a detailed description').max(5000),
 });
 
 export type ProfileFormData = z.infer<typeof profileSchema>;
+export type ShopProfileFormData = z.infer<typeof shopProfileSchema>;
 export type SignInFormData = z.infer<typeof signInSchema>;
 export type RegisterFormData = z.infer<typeof registerSchema>;
 export type GearItemFormData = z.infer<typeof gearItemSchema>;

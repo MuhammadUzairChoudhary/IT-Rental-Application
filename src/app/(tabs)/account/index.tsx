@@ -427,7 +427,7 @@ export default function AccountScreen() {
     const location = profile?.location ? ` in ${profile.location}` : '';
     try {
       await Share.share({
-        message: `Check out ${name}${location} on GearShare — rent and lend outdoor gear.`,
+        message: `Check out ${name}${location} on RentIT — rent and buy IT equipment.`,
       });
       getAnalyticsService().trackEvent({ name: 'profile_shared', params: { userId } });
     } catch {
@@ -895,7 +895,7 @@ export default function AccountScreen() {
       {/* ── Sign-out confirmation — critical account action → ask first ── */}
       <AlpineDialog
         visible={showSignOutDialog}
-        title="Log out of GearShare?"
+        title="Log out of RentIT?"
         message="You will be signed out on this device. Your rentals, messages, and listings stay saved — sign back in anytime to continue."
         confirmLabel="Log Out"
         onConfirm={confirmSignOut}

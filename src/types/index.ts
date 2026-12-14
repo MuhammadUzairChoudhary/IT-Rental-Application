@@ -1,5 +1,7 @@
 export type { VerificationStatus, Profile, ProfileUpdateInput } from './profile';
 
+export type { ShopProfile } from './profile';
+
 export type {
   GearCategory,
   GearCondition,
@@ -15,7 +17,6 @@ export type {
   ImageType,
   ListingImage,
   Listing,
-  ListingSearchInput,
   ListingCreateInput,
   ListingUpdateInput,
   SavedListing,
@@ -43,6 +44,8 @@ export type { MessageType, Message, SendMessageInput } from './message';
 export type {
   ConditionRecordType,
   ConditionConfirmationStatus,
+  ConditionCheckItem,
+  ConditionCheckResult,
   ConditionRecord,
   ConditionImage,
   CreateConditionRecordInput,
@@ -70,14 +73,15 @@ export type {
 } from './payment';
 
 export type {
-  ActivityType,
-  GeoSearchLocation,
   ListingSortOption,
-  GeoBounds,
+  ListingSearchInput,
   ListingMapItem,
-  MapProviderAdapter,
 } from './search';
 
 export type { PendingAuthIntent } from './auth-intent';
 
-export type { VerificationRequirement, RentalVerificationPolicy } from './verification';
+export type {
+  VerificationRequirement,
+  RentalVerificationPolicy,
+  RenterVerification,
+} from './verification';

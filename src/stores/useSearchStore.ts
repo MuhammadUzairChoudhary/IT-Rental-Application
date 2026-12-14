@@ -1,16 +1,16 @@
 import { create } from 'zustand';
-import type { ListingSearchInput } from '../types/listing';
+import type { ListingSearchInput } from '../types/search';
 
 interface SearchState {
   query: string;
   category: string | null;
   minPrice: number | undefined;
   maxPrice: number | undefined;
-  sortBy: ListingSearchInput['sortBy'];
+  sortBy: ListingSearchInput['sort'];
   setQuery: (query: string) => void;
   setCategory: (category: string | null) => void;
   setPriceRange: (min?: number, max?: number) => void;
-  setSortBy: (sortBy: ListingSearchInput['sortBy']) => void;
+  setSortBy: (sortBy: ListingSearchInput['sort']) => void;
   resetFilters: () => void;
 }
 

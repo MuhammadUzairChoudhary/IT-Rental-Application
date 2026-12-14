@@ -49,21 +49,8 @@ export class MockListingsRepository implements ListingsRepository {
       );
     }
 
-    if (input.activity || input.categoryId) {
-      const activity = input.activity ?? input.categoryId;
-      results = results.filter((l) => {
-        const cat = l.gearItem?.category ?? '';
-        if (activity === 'snow') {
-          return cat === 'skiing' || cat === 'snowboarding' || cat === 'winter_sports';
-        }
-        if (activity === 'water') {
-          return cat === 'water_sports' || cat === 'kayaking' || cat === 'fishing';
-        }
-        if (activity === 'family') {
-          return cat === 'camping' || cat === 'hiking' || cat === 'cycling';
-        }
-        return cat === activity;
-      });
+    if (input.category) {
+      results = results.filter((l) => l.gearItem?.category === input.category);
     }
 
     if (input.startDate && input.endDate) {
@@ -90,9 +77,9 @@ export class MockListingsRepository implements ListingsRepository {
       results = results.filter((l) => (l.owner?.ratingAverage ?? 0) >= Number(input.minimumRating));
     }
 
-    if (input.conditions && input.conditions.length > 0) {
+    if (input.condition && input.condition.length > 0) {
       results = results.filter(
-        (l) => l.gearItem?.condition && input.conditions!.includes(l.gearItem.condition),
+        (l) => l.gearItem?.condition && input.condition!.includes(l.gearItem.condition),
       );
     }
 
@@ -121,8 +108,6 @@ export class MockListingsRepository implements ListingsRepository {
       case 'recently_added':
         sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
         break;
-      case 'fastest_response':
-      case 'nearest':
       case 'recommended':
       default:
         sorted.sort((a, b) => (b.owner?.ratingAverage ?? 0) - (a.owner?.ratingAverage ?? 0));
@@ -151,21 +136,15 @@ export class MockListingsRepository implements ListingsRepository {
 
   async getMapListings(input: ListingSearchInput): Promise<ListingMapItem[]> {
     const results = await this.searchListings(input);
-    return results
-      .filter((l) => mockListingCoordinates[l.id] !== undefined)
-      .map((l) => {
-        const coords = mockListingCoordinates[l.id];
-        return {
-          id: `${l.id}-map`,
-          listingId: l.id,
-          title: l.gearItem?.name ?? 'Unknown',
-          dailyPrice: l.dailyPrice,
-          latitude: coords?.lat ?? 0,
-          longitude: coords?.lng ?? 0,
-          primaryImageUrl: l.images?.[0]?.storagePath,
-          category: l.gearItem?.category ?? 'other',
-        };
-      });
+    return results.map((l) => ({
+      id: `${l.id}-map`,
+      listingId: l.id,
+      title: l.gearItem?.name ?? 'Unknown',
+      dailyPrice: l.dailyPrice,
+      salePrice: l.salePrice,
+      category: l.gearItem?.category ?? 'other',
+      shopName: l.owner?.fullName ?? 'Unknown Shop',
+    }));
   }
 }
 

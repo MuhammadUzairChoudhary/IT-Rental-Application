@@ -130,7 +130,7 @@ function ReviewCard({ review }: { review: Review }) {
         <Avatar uri={reviewer?.avatarUrl ?? null} name={reviewer?.fullName ?? 'Member'} size="sm" />
         <View style={{ flex: 1, minWidth: 0 }}>
           <AppText variant="titleSmall" numberOfLines={1}>
-            {reviewer?.fullName ?? 'GearShare member'}
+            {reviewer?.fullName ?? 'RentIT member'}
           </AppText>
           <AppText variant="bodySmall" color="textSecondary">
             {formatRelativeTime(review.createdAt)}

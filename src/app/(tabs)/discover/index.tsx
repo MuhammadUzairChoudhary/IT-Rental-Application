@@ -85,6 +85,21 @@ function ListingTile({ listing, onPress }: { listing: Listing; onPress: (id: str
         ) : (
           <Ionicons name="image-outline" size={36} color="#8C9A98" />
         )}
+        <View
+          style={{
+            position: 'absolute',
+            left: 10,
+            bottom: 10,
+            backgroundColor: 'rgba(11,74,71,0.92)',
+            borderRadius: 999,
+            paddingHorizontal: 12,
+            paddingVertical: 6,
+          }}
+        >
+          <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(13), color: '#FFFFFF' }}>
+            {formatMoney(listing.dailyPrice)} <Text style={{ fontFamily: fontFamilies.inter.regular }}>/ day</Text>
+          </Text>
+        </View>
         {verified ? (
           <View
             style={{
@@ -116,10 +131,6 @@ function ListingTile({ listing, onPress }: { listing: Listing; onPress: (id: str
             <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), color: MUTED }}>({reviews})</Text>
           ) : null}
         </View>
-        <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(15), lineHeight: rf(21), color: INK }}>
-          {formatMoney(listing.dailyPrice)}
-          <Text style={{ fontFamily: fontFamilies.inter.regular, color: MUTED }}> /day</Text>
-        </Text>
         <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), color: MUTED }}>
           {formatMoney(listing.dailyPrice * 3)} for 3 days
         </Text>
@@ -284,12 +295,9 @@ export default function DiscoverScreen() {
         <View style={{ paddingHorizontal: SIDE, marginTop: -34 }}>
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              height: 64,
               paddingLeft: 18,
               paddingRight: 8,
-              gap: 10,
+              paddingVertical: 8,
               backgroundColor: '#FFFFFF',
               borderRadius: 18,
               borderWidth: 1,
@@ -301,6 +309,7 @@ export default function DiscoverScreen() {
               elevation: 6,
             }}
           >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 52 }}>
             <RNTextInput
               value={query}
               onChangeText={setQuery}
@@ -322,15 +331,27 @@ export default function DiscoverScreen() {
             >
               <Ionicons name="search" size={22} color="#FFFFFF" />
             </TouchableOpacity>
+            </View>
+            <TouchableOpacity
+              onPress={() => setPickerOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`Near ${city ?? 'all cities'}. Tap to change`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderTopWidth: 1, borderTopColor: LINE, marginRight: 10 }}
+            >
+              <Ionicons name="navigate-outline" size={16} color={NAVY} />
+              <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), color: MUTED }}>Near</Text>
+              <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(13), color: INK }}>{city ?? 'All cities'}</Text>
+              <Ionicons name="chevron-down" size={14} color={MUTED} />
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* ===== Category tabs ===== */}
+        {/* ===== Category pills ===== */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: SIDE, gap: 26, paddingTop: 22 }}
-          style={{ borderBottomWidth: 1, borderBottomColor: LINE, flexGrow: 0 }}
+          contentContainerStyle={{ paddingHorizontal: SIDE, gap: 10, paddingTop: 22, paddingBottom: 4 }}
+          style={{ flexGrow: 0 }}
         >
           {CATEGORY_TABS.map((tab) => {
             const active = selectedCategory === tab.type;
@@ -341,15 +362,19 @@ export default function DiscoverScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`${tab.label}${active ? ', selected' : ''}`}
                 style={{
+                  flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 6,
-                  paddingBottom: 12,
-                  borderBottomWidth: 3,
-                  borderBottomColor: active ? NAVY : 'transparent',
+                  gap: 8,
+                  paddingHorizontal: 16,
+                  height: 44,
+                  borderRadius: 22,
+                  backgroundColor: active ? NAVY : '#FFFFFF',
+                  borderWidth: 1,
+                  borderColor: active ? NAVY : LINE,
                 }}
               >
-                <Ionicons name={tab.icon} size={24} color={active ? NAVY : MUTED} />
-                <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(13), color: active ? INK : MUTED }}>{tab.label}</Text>
+                <Ionicons name={tab.icon} size={18} color={active ? '#FFFFFF' : NAVY} />
+                <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(14), color: active ? '#FFFFFF' : INK }}>{tab.label}</Text>
               </TouchableOpacity>
             );
           })}

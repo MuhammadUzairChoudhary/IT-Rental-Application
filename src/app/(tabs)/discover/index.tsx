@@ -123,6 +123,14 @@ function ListingTile({ listing, onPress }: { listing: Listing; onPress: (id: str
         <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), color: MUTED }}>
           {formatMoney(listing.dailyPrice * 3)} for 3 days
         </Text>
+        {listing.pickupArea ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+            <Ionicons name="location-outline" size={13} color={NAVY} />
+            <Text numberOfLines={1} style={{ flex: 1, fontFamily: fontFamilies.inter.medium, fontSize: rf(12), color: NAVY }}>
+              {listing.pickupArea.split(' - ')[0]}
+            </Text>
+          </View>
+        ) : null}
       </View>
     </TouchableOpacity>
   );
@@ -202,7 +210,6 @@ export default function DiscoverScreen() {
     return [...groups.entries()].filter(([, rows]) => rows.length >= 2);
   }, [listings]);
 
-  const heroPhoto = listings[0]?.images?.[0]?.storagePath;
 
   useEffect(() => {
     getAnalyticsService().trackEvent({ name: 'discover_viewed' });
@@ -246,15 +253,10 @@ export default function DiscoverScreen() {
       <CityPicker visible={pickerOpen} selected={city} onSelect={setCity} onClose={() => setPickerOpen(false)} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40, backgroundColor: colors.background }}>
         {/* ===== Hero: photo, headline, big search ===== */}
-        <View style={{ backgroundColor: INK, paddingTop: 52, paddingBottom: 72, overflow: 'hidden' }}>
-          {heroPhoto ? (
-            <Image
-              source={{ uri: heroPhoto }}
-              style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.32 }}
-              resizeMode="cover"
-              accessibilityElementsHidden
-            />
-          ) : null}
+        <View style={{ backgroundColor: '#0B4A47', paddingTop: 52, paddingBottom: 72, overflow: 'hidden' }}>
+          <View pointerEvents="none" style={{ position: 'absolute', right: -70, top: -60, width: 240, height: 240, borderRadius: 120, backgroundColor: '#1B7A74', opacity: 0.55 }} />
+          <View pointerEvents="none" style={{ position: 'absolute', right: 40, bottom: 10, width: 90, height: 90, borderRadius: 45, backgroundColor: AMBER, opacity: 0.22 }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: -50, bottom: -70, width: 180, height: 180, borderRadius: 90, backgroundColor: '#0F5B57', opacity: 0.8 }} />
           <View style={{ paddingHorizontal: SIDE, gap: 22 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <TouchableOpacity
@@ -270,10 +272,10 @@ export default function DiscoverScreen() {
               <NotificationButton />
             </View>
             <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(27), lineHeight: rf(33), letterSpacing: -0.4, color: '#FFFFFF' }}>
-              Need a laptop or projector? Rent it from a shop near you
+              Rent the tech you need, from shops near you
             </Text>
             <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(15), lineHeight: rf(22), color: '#E6E0D6', marginTop: -8 }}>
-              Pick it up from the shop, use it for a day or a month, and bring it back. No couriers, no hassle.
+              Laptops, projectors, monitors and more. Collect from the shop, return when you're done.
             </Text>
           </View>
         </View>

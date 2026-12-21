@@ -257,7 +257,7 @@ export default function DiscoverScreen() {
               </View>
               <NotificationButton />
             </View>
-            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(32), lineHeight: rf(38), letterSpacing: -0.6, color: '#FFFFFF' }}>
+            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(27), lineHeight: rf(33), letterSpacing: -0.4, color: '#FFFFFF' }}>
               Need a laptop or projector? Rent it from a shop near you
             </Text>
             <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(15), lineHeight: rf(22), color: '#E6E0D6', marginTop: -8 }}>

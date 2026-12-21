@@ -19,10 +19,12 @@ export const fontFamilies = {
     semiBold: family('Inter_600SemiBold'),
     bold: family('Inter_700Bold'),
   },
+  // Was IBM Plex Mono. The monospace look read as "machine-made", so these
+  // keys now use Inter. Kept under the old name so no screen has to change.
   ibmPlexMono: {
-    regular: mono('IBMPlexMono_400Regular'),
-    medium: mono('IBMPlexMono_500Medium'),
-    semiBold: mono('IBMPlexMono_600SemiBold'),
+    regular: family('Inter_400Regular'),
+    medium: family('Inter_500Medium'),
+    semiBold: family('Inter_600SemiBold'),
   },
 } as const;
 

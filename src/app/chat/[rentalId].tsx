@@ -291,7 +291,7 @@ function GearCard({
         backgroundColor: colors.surfaceElevated,
       }}
       accessibilityRole="button"
-      accessibilityLabel={`${name}. View gear details`}
+      accessibilityLabel={`${name}. View item details`}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         {thumb ? (
@@ -660,7 +660,7 @@ export default function ChatScreen() {
             </View>
             <AppText variant="bodyMedium" color="textSecondary" align="center">
               {rental
-                ? `Ask ${firstName} about pickup on ${formatShortDate(rental.startDate)} — timing, gear condition, or anything else before you book.`
+                ? `Ask ${firstName} about pickup on ${formatShortDate(rental.startDate)} — timing, the item's condition, or anything else before you book.`
                 : `Ask ${firstName} about availability, pickup, or condition of ${listingName}.`}
             </AppText>
           </View>

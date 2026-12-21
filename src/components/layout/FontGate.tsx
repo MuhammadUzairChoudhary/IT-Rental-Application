@@ -23,10 +23,10 @@ export function FontGate({ children }: FontGateProps) {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#16233B',
+          backgroundColor: '#14302E',
         }}
       >
-        <ActivityIndicator size="large" color="#1F3A5F" />
+        <ActivityIndicator size="large" color="#0F5B57" />
       </View>
     );
   }

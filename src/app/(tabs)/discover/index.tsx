@@ -27,9 +27,9 @@ import { CATEGORY_LABELS } from '../../../utils/listingForm';
 import type { Listing } from '../../../types/listing';
 import type { GearCategory } from '../../../types/gear';
 
-const INK = '#16233B';
-const NAVY = '#1F3A5F';
-const MUTED = '#55606F';
+const INK = '#14302E';
+const NAVY = '#0F5B57';
+const MUTED = '#5B6866';
 const LINE = '#E6E0D6';
 const AMBER = '#F0A83A';
 const TILE_WIDTH = 252;
@@ -80,7 +80,7 @@ function ListingTile({ listing, onPress }: { listing: Listing; onPress: (id: str
         {photo ? (
           <Image source={{ uri: photo }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         ) : (
-          <Ionicons name="image-outline" size={36} color="#8A94A3" />
+          <Ionicons name="image-outline" size={36} color="#8C9A98" />
         )}
         {verified ? (
           <View
@@ -258,10 +258,10 @@ export default function DiscoverScreen() {
               <NotificationButton />
             </View>
             <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(32), lineHeight: rf(38), letterSpacing: -0.6, color: '#FFFFFF' }}>
-              Rent the IT equipment you need
+              Need a laptop or projector? Rent it from a shop near you
             </Text>
             <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(15), lineHeight: rf(22), color: '#E6E0D6', marginTop: -8 }}>
-              Laptops, monitors, projectors and more from verified shops, for days or weeks.
+              Pick it up in Blue Area, use it for a day or a month, and bring it back. No couriers, no hassle.
             </Text>
           </View>
         </View>

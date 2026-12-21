@@ -93,7 +93,7 @@ export default function SearchResultsScreen() {
 
       const figmaCardBg = isDark ? colors.carbon850 : '#F7F4EF';
       const figmaBorder = isDark ? colors.graphite700 : '#E6E0D6';
-      const figmaTextDark = isDark ? colors.titanium100 : '#16233B';
+      const figmaTextDark = isDark ? colors.titanium100 : '#14302E';
       const figmaTextLabel = isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)';
       const figmaTextSecondary = isDark ? 'rgba(236,230,221,0.6)' : 'rgba(22,35,59,0.68)';
       const figmaWhite = isDark ? 'rgba(22,35,59,0.9)' : 'rgba(255,255,255,0.9)';
@@ -182,7 +182,7 @@ export default function SearchResultsScreen() {
                   left: 16,
                   paddingHorizontal: 12,
                   paddingVertical: 4,
-                  backgroundColor: '#16233B',
+                  backgroundColor: '#14302E',
                   borderRadius: 4,
                 }}
               >
@@ -416,7 +416,7 @@ export default function SearchResultsScreen() {
                 style={{
                   paddingHorizontal: 16,
                   paddingVertical: 6,
-                  backgroundColor: !showMap ? (isDark ? colors.carbon950 : '#16233B') : 'transparent',
+                  backgroundColor: !showMap ? (isDark ? colors.carbon950 : '#14302E') : 'transparent',
                   borderRadius: 7,
                 }}
               >
@@ -438,7 +438,7 @@ export default function SearchResultsScreen() {
                 style={{
                   paddingHorizontal: 16,
                   paddingVertical: 6,
-                  backgroundColor: showMap ? (isDark ? colors.carbon950 : '#16233B') : 'transparent',
+                  backgroundColor: showMap ? (isDark ? colors.carbon950 : '#14302E') : 'transparent',
                   borderRadius: 7,
                 }}
               >

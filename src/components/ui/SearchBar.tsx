@@ -19,8 +19,8 @@ export function SearchBar({
   value,
   onChangeText,
   onSubmit,
-  placeholder = 'Search gear, brands, categories…',
-  accessibilityLabel = 'Search gear listings',
+  placeholder = 'Search laptops, monitors, brands…',
+  accessibilityLabel = 'Search equipment listings',
   testID,
 }: SearchBarProps) {
   const { colors } = useTheme();

@@ -3,9 +3,9 @@ import { colors, themeColors, spacing, radius, typography } from '../theme';
 describe('Theme Tokens', () => {
   describe('colors', () => {
     it('should have core palette colors', () => {
-      expect(colors.carbon950).toBe('#16233B');
-      expect(colors.carbon850).toBe('#1C2C48');
-      expect(colors.primary).toBe('#1F3A5F');
+      expect(colors.carbon950).toBe('#14302E');
+      expect(colors.carbon850).toBe('#1C3A38');
+      expect(colors.primary).toBe('#0F5B57');
       expect(colors.white).toBe('#FFFFFF');
     });
 
@@ -13,7 +13,7 @@ describe('Theme Tokens', () => {
       expect(colors.success).toBe('#1E7A46');
       expect(colors.warning).toBe('#8A5A00');
       expect(colors.error).toBe('#B3261E');
-      expect(colors.information).toBe('#1F3A5F');
+      expect(colors.information).toBe('#0F5B57');
     });
   });
 

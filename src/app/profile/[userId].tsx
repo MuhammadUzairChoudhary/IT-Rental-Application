@@ -312,7 +312,7 @@ export default function ProfileScreen() {
             </View>
           ) : listingsError ? (
             <ErrorState
-              title="Could not load gear"
+              title="Could not load items"
               message="Your connection may have dropped. Try again."
               onRetry={() => refetchListings()}
             />
@@ -321,15 +321,15 @@ export default function ProfileScreen() {
               <EmptyState
                 icon="shield-outline"
                 title="Listings hidden while renting"
-                description="This member is currently renting gear, so their listings are hidden until their rental is returned."
+                description="This member is currently renting equipment, so their listings are hidden until their rental is returned."
               />
             </View>
           ) : visibleListings.length === 0 ? (
             <View style={{ minHeight: 220, justifyContent: 'center' }}>
               <EmptyState
                 icon="briefcase-outline"
-                title="No gear listed yet"
-                description="This member hasn't listed any gear yet."
+                title="Nothing listed yet"
+                description="This member hasn't listed anything yet."
               />
             </View>
           ) : (

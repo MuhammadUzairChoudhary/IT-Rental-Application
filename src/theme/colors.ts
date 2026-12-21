@@ -1,23 +1,23 @@
 export const colors = {
   // Core palette
-  carbon950: '#16233B',
-  carbon850: '#1C2C48',
+  carbon950: '#14302E',
+  carbon850: '#1C3A38',
   titanium100: '#ECE6DD',
   titanium50: '#F7F4EF',
   white: '#FFFFFF',
 
   // Signal colors
-  primary: '#1F3A5F',
-  primaryDark: '#142844',
+  primary: '#0F5B57',
+  primaryDark: '#0A3F3C',
   accent: '#F0A83A',
-  iceBlue: '#2C5282',
+  iceBlue: '#2A7A74',
   // Trust — verification blue, the recognizable "verified" tick.
   verified: '#1D9BF0',
 
   // Graphite neutrals
-  graphite700: '#34435C',
-  graphite500: '#55606F',
-  graphite300: '#8A94A3',
+  graphite700: '#3A4F4D',
+  graphite500: '#5B6866',
+  graphite300: '#8C9A98',
 
   // Semantic colors
   success: '#1E7A46',
@@ -26,8 +26,8 @@ export const colors = {
   warningBackground: '#FDF1DC',
   error: '#B3261E',
   errorBackground: '#FDECEA',
-  information: '#1F3A5F',
-  informationBackground: '#E8EEF6',
+  information: '#0F5B57',
+  informationBackground: '#E3F1EF',
 } as const;
 
 export type ColorToken = keyof typeof colors;

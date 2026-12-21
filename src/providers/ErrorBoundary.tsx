@@ -71,7 +71,7 @@ function ErrorFallback({ error, onReset }: { error: Error | null; onReset: () =>
           paddingHorizontal: spacing.xxl,
           paddingVertical: spacing.md,
           borderRadius: radius.button,
-          backgroundColor: colors.signalLime,
+          backgroundColor: colors.primary,
         }}
         onPress={onReset}
         accessibilityRole="button"

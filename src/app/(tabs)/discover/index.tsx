@@ -6,102 +6,218 @@ import {
   Text,
   TextInput as RNTextInput,
   Image,
-  type ViewStyle,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { AppIcon, type IconName } from '../../../components/ui/Icons';
 
 import { useTheme } from '../../../theme/ThemeContext';
 import { Screen } from '../../../components/ui/Screen';
 import { NotificationButton } from '../../../components/ui/NotificationButton';
-import { ListingCardSkeleton } from '../../../components/ui/ListingCardSkeleton';
 import { ErrorState } from '../../../components/feedback/ErrorState';
 import { EmptyState } from '../../../components/feedback/EmptyState';
-import { useFeaturedListings } from '../../../hooks/useListings';
+import { useSearchListings } from '../../../hooks/useListings';
 import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { useSearchStore } from '../../../stores/useSearchStore';
-import { spacing, radius } from '../../../theme/spacing';
-import { fontFamilies, typeScale } from '../../../theme/typography';
+import { fontFamilies } from '../../../theme/typography';
 import { rf } from '../../../theme/responsiveFont';
 import { ROUTES } from '../../../constants/routes';
 import { getAnalyticsService } from '../../../services/analytics';
-import { mockListings } from '../../../mocks/data';
+import { formatMoney } from '../../../utils/money';
+import { CATEGORY_LABELS } from '../../../utils/listingForm';
 import type { Listing } from '../../../types/listing';
 import type { GearCategory } from '../../../types/gear';
 
-// Figma color reference for light mode
-const figma = {
-  textDark: '#1F2225',
-  textLabel: 'rgba(44, 48, 52, 0.4)',
-  textSecondary: 'rgba(44, 48, 52, 0.6)',
-  textPlaceholder: '#9CA3AF',
-  border: '#DDE1E3',
-  surface: '#F8F9F9',
-  white: '#FFFFFF',
-  darkBg: '#171A1C',
-  lime: '#C8FF3D',
-  promoBg: '#4CC9F0',
-  star: '#FBD21D',
-  heartGray: '#797C7F',
-  priceText: '#2C3034',
-  dotRed: '#EF4444',
-};
+const INK = '#16233B';
+const NAVY = '#1F3A5F';
+const MUTED = '#55606F';
+const LINE = '#E6E0D6';
+const AMBER = '#F0A83A';
+const TILE_WIDTH = 252;
+const TILE_IMAGE_HEIGHT = 176;
+const SIDE = 20;
 
-// Category chips matching IT equipment: Laptops, Monitors, Projectors, Networking
-const CATEGORY_CHIPS: { type: GearCategory; label: string; icon: IconName }[] = [
-  { type: 'laptops', label: 'Laptops', icon: 'discover' },
-  { type: 'monitors', label: 'Monitors', icon: 'heart' },
-  { type: 'projectors', label: 'Projectors', icon: 'calendar' },
-  { type: 'networking', label: 'Networking', icon: 'location' },
+// The tabs under the search box: icon + label, like the category strip on Turo.
+const CATEGORY_TABS: { type: GearCategory | null; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { type: null, label: 'All', icon: 'apps-outline' },
+  { type: 'laptops', label: 'Laptops', icon: 'laptop-outline' },
+  { type: 'monitors', label: 'Monitors', icon: 'desktop-outline' },
+  { type: 'projectors', label: 'Projectors', icon: 'videocam-outline' },
+  { type: 'networking', label: 'Networking', icon: 'wifi-outline' },
 ];
 
+const TRUST_POINTS: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string }[] = [
+  { icon: 'shield-checkmark-outline', title: 'Verified shops', text: 'Look for the Verified badge on shops we have checked.' },
+  { icon: 'storefront-outline', title: 'Pick up at the shop', text: 'Collect and return in Blue Area, no couriers.' },
+  { icon: 'receipt-outline', title: 'Clear prices', text: 'Rent, fees and deposit shown before you ask.' },
+];
+
+/** One big photo card, used in the sideways rows. */
+function ListingTile({ listing, onPress }: { listing: Listing; onPress: (id: string) => void }) {
+  const item = listing.gearItem;
+  const rating = listing.owner?.ratingAverage ?? 0;
+  const reviews = listing.owner?.ratingCount ?? 0;
+  const photo = listing.images?.[0]?.storagePath;
+  const verified = listing.owner?.verificationStatus === 'verified';
+  return (
+    <TouchableOpacity
+      onPress={() => onPress(listing.id)}
+      activeOpacity={0.85}
+      style={{ width: TILE_WIDTH, gap: 10 }}
+      accessibilityRole="button"
+      accessibilityLabel={`${item?.name ?? 'Listing'}, ${formatMoney(listing.dailyPrice)} per day`}
+    >
+      <View
+        style={{
+          width: TILE_WIDTH,
+          height: TILE_IMAGE_HEIGHT,
+          borderRadius: 16,
+          overflow: 'hidden',
+          backgroundColor: '#EFEAE2',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {photo ? (
+          <Image source={{ uri: photo }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+        ) : (
+          <Ionicons name="image-outline" size={36} color="#8A94A3" />
+        )}
+        {verified ? (
+          <View
+            style={{
+              position: 'absolute',
+              left: 10,
+              top: 10,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+              backgroundColor: '#FFFFFF',
+              borderRadius: 999,
+              paddingHorizontal: 10,
+              paddingVertical: 5,
+            }}
+          >
+            <Ionicons name="checkmark-circle" size={14} color="#1D9BF0" />
+            <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(11), color: INK }}>Verified shop</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ gap: 3 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(16), lineHeight: rf(22), color: INK }}>
+          {item?.name ?? 'Equipment'}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Ionicons name="star" size={13} color={AMBER} />
+          <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(13), color: INK }}>{rating.toFixed(1)}</Text>
+          {reviews > 0 ? (
+            <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), color: MUTED }}>({reviews})</Text>
+          ) : null}
+        </View>
+        <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(15), lineHeight: rf(21), color: INK }}>
+          {formatMoney(listing.dailyPrice)}
+          <Text style={{ fontFamily: fontFamilies.inter.regular, color: MUTED }}> /day</Text>
+        </Text>
+        <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), color: MUTED }}>
+          {formatMoney(listing.dailyPrice * 3)} for 3 days
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+/** A heading with a row of tiles that scrolls sideways. */
+function TileRow({
+  title,
+  subtitle,
+  listings,
+  onOpen,
+  onSeeAll,
+}: {
+  title: string;
+  subtitle?: string;
+  listings: Listing[];
+  onOpen: (id: string) => void;
+  onSeeAll: () => void;
+}) {
+  return (
+    <View style={{ gap: 14 }}>
+      <View style={{ paddingHorizontal: SIDE, flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(22), lineHeight: rf(28), color: INK }}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), color: MUTED }}>{subtitle}</Text>
+          ) : null}
+        </View>
+        <TouchableOpacity
+          onPress={onSeeAll}
+          accessibilityRole="button"
+          accessibilityLabel={`See all ${title}`}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingBottom: 3 }}
+        >
+          <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(13), color: NAVY }}>See all</Text>
+          <Ionicons name="chevron-forward" size={14} color={NAVY} />
+        </TouchableOpacity>
+      </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: SIDE, gap: 14 }}
+      >
+        {listings.map((l) => (
+          <ListingTile key={l.id} listing={l} onPress={onOpen} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
 export default function DiscoverScreen() {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { isAuthenticated } = useAuthContext();
   const { query, setQuery, setCategory } = useSearchStore();
   const [selectedCategory, setSelectedCategory] = useState<GearCategory | null>(null);
 
-  const { data: featured, isLoading, isError, refetch } = useFeaturedListings();
+  const { data, isLoading, isError, refetch } = useSearchListings({});
+  const listings = useMemo(() => data ?? [], [data]);
 
-  // Use featured listings for the compact cards, fall back to mock data
-  const displayListings = useMemo(() => {
-    if (featured && featured.length > 0) return featured;
-    return mockListings.filter(
-      (l) => l.publishedStatus === 'published' && l.availabilityStatus === 'available',
-    );
-  }, [featured]);
+  const visible = useMemo(
+    () => (selectedCategory ? listings.filter((l) => l.gearItem?.category === selectedCategory) : listings),
+    [listings, selectedCategory],
+  );
+
+  // One row per category that has at least two items (a row of one looks empty).
+  const categoryRows = useMemo(() => {
+    const groups = new Map<GearCategory, Listing[]>();
+    for (const l of listings) {
+      const c = l.gearItem?.category;
+      if (c) groups.set(c, [...(groups.get(c) ?? []), l]);
+    }
+    return [...groups.entries()].filter(([, rows]) => rows.length >= 2);
+  }, [listings]);
+
+  const heroPhoto = listings[0]?.images?.[0]?.storagePath;
 
   useEffect(() => {
     getAnalyticsService().trackEvent({ name: 'discover_viewed' });
   }, []);
 
   const handleSearch = useCallback(() => {
-    if (query.trim()) {
-      getAnalyticsService().trackEvent({
-        name: 'search_submitted',
-        params: { query: query.trim(), category: selectedCategory ?? undefined },
-      });
-      router.push({
-        pathname: '/search',
-        params: { query: query.trim(), category: selectedCategory ?? undefined },
-      });
-    }
+    const q = query.trim();
+    getAnalyticsService().trackEvent({
+      name: 'search_submitted',
+      params: { query: q, category: selectedCategory ?? undefined },
+    });
+    router.push({ pathname: '/search', params: { query: q || undefined, category: selectedCategory ?? undefined } });
   }, [query, selectedCategory]);
 
-  const handleCategoryPress = useCallback(
-    (category: GearCategory) => {
-      const newCategory = selectedCategory === category ? null : category;
-      setSelectedCategory(newCategory);
-      if (newCategory) {
-        setCategory(newCategory);
-        router.push({
-          pathname: '/search',
-          params: { category: newCategory },
-        });
-      }
+  const handleTab = useCallback(
+    (category: GearCategory | null) => {
+      setSelectedCategory(category);
+      setCategory(category as never);
     },
-    [selectedCategory, setCategory],
+    [setCategory],
   );
 
   const handleListingPress = useCallback((listingId: string) => {
@@ -112,505 +228,188 @@ export default function DiscoverScreen() {
     router.push(ROUTES.LISTING(listingId));
   }, []);
 
+  const seeAll = useCallback((category?: GearCategory | null) => {
+    router.push({ pathname: '/search', params: { category: category ?? undefined } });
+  }, []);
+
   const handleListGear = useCallback(() => {
-    if (isAuthenticated) {
-      router.push('/owner/listing/new');
-    } else {
-      router.push(ROUTES.AUTH.SIGN_IN);
-    }
+    router.push(isAuthenticated ? '/owner/listing/new' : ROUTES.AUTH.SIGN_IN);
   }, [isAuthenticated]);
 
-  // ======= Mode-aware colors =======
-  const bg = isDark ? colors.background : figma.white;
-  const textColor = isDark ? colors.textPrimary : figma.textDark;
-  const secondaryText = isDark ? colors.textSecondary : figma.textSecondary;
-  const borderColor = isDark ? colors.border : figma.border;
-  const placeholderColor = isDark ? colors.textTertiary : figma.textPlaceholder;
-  const cardBg = isDark ? colors.surface : figma.surface;
-  const heartColor = isDark ? colors.graphite500 : figma.heartGray;
-  const promoBgColor = isDark ? colors.information : figma.promoBg;
-
-  // ======= Compact Listing Card Renderer =======
-  const renderCompactCard = useCallback(
-    (listing: Listing, index: number) => {
-      const item = listing.gearItem;
-      const owner = listing.owner;
-      const rating = owner?.ratingAverage ?? 0;
-      const distance = `${(1.2 + index * 0.5).toFixed(1)} km away`;
-      const dailyPriceMinor = listing.dailyPrice;
-      const depositMinor = listing.depositAmount;
-      return (
-        <TouchableOpacity
-          key={listing.id}
-          onPress={() => handleListingPress(listing.id)}
-          activeOpacity={0.8}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            padding: spacing.lg, // 16px for breathing room
-            gap: 16,
-            width: '100%',
-            backgroundColor: cardBg,
-            borderWidth: 1,
-            borderColor: borderColor,
-            borderRadius: 10,
-          } as ViewStyle}
-          accessibilityRole="button"
-          accessibilityLabel={`${item?.name ?? 'Listing'}, ${(dailyPriceMinor / 100).toFixed(2)} per day`}
-        >
-          {/* Gear image (100×100) */}
-          <View
-            style={{
-              width: 100,
-              height: 100,
-              backgroundColor: borderColor,
-              borderRadius: radius.card,
-              overflow: 'hidden',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            {listing.images?.[0]?.storagePath ? (
-              <Image
-                source={{ uri: listing.images[0].storagePath }}
-                style={{ width: '100%', height: '100%' }}
-                resizeMode="cover"
-              />
-            ) : (
-              <Ionicons name="image-outline" size={32} color={isDark ? colors.graphite500 : '#AEB4B7'} />
-            )}
-          </View>
-
-          {/* Content area */}
-          <View
-            style={{
-              flex: 1,
-              justifyContent: 'space-between',
-              gap: 3,
-            }}
-          >
-            {/* ── Row 1: Title + small chevron ── */}
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-              <Text
-                style={{
-                  flex: 1,
-                  fontFamily: fontFamilies.spaceGrotesk.bold,
-                  fontSize: rf(14),
-                  lineHeight: rf(18),
-                  color: textColor,
-                }}
-                numberOfLines={2}
-              >
-                {item?.name ?? 'Unknown Item'}
-              </Text>
-              {/* Small gray chevron (Figma: 18×18, #797C7F) */}
-              <View
-                style={{
-                  width: 18,
-                  height: 24,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  paddingVertical: 3, // Figma centering
-                }}
-              >
-                <Ionicons name="chevron-forward" size={12} color={heartColor} />
+  return (
+    <Screen safeArea={false} padded={false} scrollable={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40, backgroundColor: colors.background }}>
+        {/* ===== Hero: photo, headline, big search ===== */}
+        <View style={{ backgroundColor: INK, paddingTop: 52, paddingBottom: 72, overflow: 'hidden' }}>
+          {heroPhoto ? (
+            <Image
+              source={{ uri: heroPhoto }}
+              style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.32 }}
+              resizeMode="cover"
+              accessibilityElementsHidden
+            />
+          ) : null}
+          <View style={{ paddingHorizontal: SIDE, gap: 22 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel="Blue Area, Islamabad">
+                <Ionicons name="location" size={16} color={AMBER} />
+                <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(14), color: '#FFFFFF' }}>Blue Area, Islamabad</Text>
               </View>
+              <NotificationButton />
             </View>
-
-            {/* ── Row 2: Rating + Distance (inline, no box) ── */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text
-                style={{
-                  fontFamily: fontFamilies.inter.bold,
-                  fontSize: rf(10),
-                  lineHeight: rf(15),
-                  color: textColor,
-                }}
-              >
-                <Text style={{ color: '#FACC15' }}>★</Text> {rating.toFixed(1)}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: fontFamilies.inter.medium,
-                  fontSize: rf(11),
-                  lineHeight: rf(16),
-                  color: secondaryText,
-                }}
-              >
-                • {distance}
-              </Text>
-            </View>
-
-            {/* ── Row 3: Price vertically stacked — rate prominent, deposit muted ── */}
-            <View>
-              {/* Daily rate — bold and prominent */}
-              <Text
-                style={{
-                  fontFamily: fontFamilies.spaceGrotesk.bold,
-                  fontSize: rf(16),
-                  lineHeight: rf(22),
-                  color: textColor,
-                }}
-              >
-                Rs.{(dailyPriceMinor / 100).toFixed(2)}<Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(10), lineHeight: rf(22), color: secondaryText }}> /day</Text>
-              </Text>
-              {/* Deposit — smaller, muted, below */}
-              <Text
-                style={{
-                  fontFamily: fontFamilies.inter.regular,
-                  fontSize: rf(10),
-                  lineHeight: rf(14),
-                  color: secondaryText,
-                  marginTop: 0,
-                }}
-              >
-                Rs.{(depositMinor / 100).toFixed(2)} deposit
-              </Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-      );
-    },
-    [textColor, secondaryText, borderColor, cardBg, heartColor, isDark, colors, handleListingPress],
-  );
-
-  // ======= Promo Card =======
-  const renderPromoCard = useCallback(() => {
-    return (
-      <View
-        key="promo-card"
-        style={{
-          width: '100%',
-          padding: 24,
-          backgroundColor: promoBgColor,
-          borderRadius: radius.card,
-          overflow: 'hidden',
-        }}
-      >
-        {/* Decorative icon in corner */}
-        <View
-          style={{
-            position: 'absolute',
-            right: -20,
-            top: -20,
-            width: 120,
-            height: 96,
-            opacity: 0.2,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <Ionicons name="leaf-outline" size={80} color={colors.white} />
-        </View>
-
-        {/* Content */}
-        <View style={{ gap: 0, zIndex: 1 }}>
-          <Text
-            style={{
-              fontFamily: fontFamilies.spaceGrotesk.bold,
-              fontSize: rf(18),
-              lineHeight: rf(28),
-              letterSpacing: -0.45,
-              textTransform: 'uppercase',
-              color: colors.white,
-            }}
-          >
-            List your equipment
-          </Text>
-          <View style={{ height: 0 }} />
-          <Text
-            style={{
-              fontFamily: fontFamilies.inter.regular,
-              fontSize: rf(12),
-              lineHeight: rf(16),
-              color: '#ECEEEF',
-              marginBottom: 12,
-            }}
-          >
-            List your IT equipment and reach local renters.
-          </Text>
-          <TouchableOpacity
-            onPress={handleListGear}
-            style={{
-              alignSelf: 'flex-start',
-              paddingVertical: 8,
-              paddingHorizontal: 16,
-              backgroundColor: figma.lime,
-              borderRadius: radius.card,
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="List your equipment"
-          >
-            <Text
-              style={{
-                fontFamily: fontFamilies.inter.bold,
-                fontSize: rf(11),
-                lineHeight: rf(16),
-                letterSpacing: 1.1,
-                textTransform: 'uppercase',
-                color: figma.darkBg,
-              }}
-            >
-              List your IT equipment
+            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(32), lineHeight: rf(38), letterSpacing: -0.6, color: '#FFFFFF' }}>
+              Rent the IT equipment you need
             </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }, [promoBgColor, colors, handleListGear]);
-
-  // ======= Fixed Header (location + search — pinned, never scrolls) =======
-  const FixedHeader = useMemo(
-    () => (
-      <View
-        style={{
-          paddingTop: spacing.xxl,
-          paddingHorizontal: 20,
-          // 4px here + the 12px top padding of the activity-chip strip = 16px,
-          // matching the gap between search and filters in the Chat tab.
-          paddingBottom: spacing.xs,
-          gap: 20,
-          backgroundColor: bg,
-        }}
-      >
-          {/* Top row: Location + Notification */}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            {/* Location button + text */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <TouchableOpacity
-                onPress={() => {}}
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: borderColor,
-                  backgroundColor: isDark ? colors.surface : figma.white,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="Select location"
-              >
-                <AppIcon name="location" size={16} color={textColor} />
-              </TouchableOpacity>
-
-              <View style={{ gap: 4 }}>
-              <Text
-                style={[typeScale.labelSmall, { color: secondaryText }]}
-              >
-                Location
-              </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Text
-                    style={[typeScale.h4, { color: textColor }]}
-                  >
-                    Blue Area, Islamabad
-                  </Text>
-                  <Ionicons name="chevron-down" size={10} color={textColor} />
-                </View>
-              </View>
-            </View>
-
-            {/* Notification bell */}
-            <NotificationButton />
+            <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(15), lineHeight: rf(22), color: '#E6E0D6', marginTop: -8 }}>
+              Laptops, monitors, projectors and more from verified shops, for days or weeks.
+            </Text>
           </View>
+        </View>
 
-          {/* Search bar */}
+        {/* Search card overlaps the hero */}
+        <View style={{ paddingHorizontal: SIDE, marginTop: -34 }}>
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              paddingHorizontal: spacing.lg,
-              height: 40,
-              backgroundColor: isDark ? colors.surface : figma.white,
+              height: 64,
+              paddingLeft: 18,
+              paddingRight: 8,
+              gap: 10,
+              backgroundColor: '#FFFFFF',
+              borderRadius: 18,
               borderWidth: 1,
-              borderColor: borderColor,
-              borderRadius: radius.card,
-              gap: 12,
+              borderColor: LINE,
+              shadowColor: INK,
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: 0.14,
+              shadowRadius: 20,
+              elevation: 6,
             }}
           >
-            <Ionicons name="search-outline" size={14} color={placeholderColor} />
             <RNTextInput
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={handleSearch}
               placeholder="Search laptops, monitors, projectors"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#6B7686"
               returnKeyType="search"
               autoCapitalize="none"
               autoCorrect={false}
-              style={{
-                flex: 1,
-                fontFamily: fontFamilies.inter.medium,
-                fontSize: rf(14),
-                lineHeight: rf(20),
-                color: textColor,
-                padding: 0,
-                margin: 0,
-              }}
+              style={{ flex: 1, fontFamily: fontFamilies.inter.medium, fontSize: rf(15), color: INK, padding: 0, margin: 0 }}
               accessibilityLabel="Search laptops, monitors, projectors"
               accessibilityRole="search"
             />
-          </View>
-      </View>
-    ),
-    [
-      bg, textColor, secondaryText, borderColor, placeholderColor, isDark, colors,
-      query, setQuery, handleSearch,
-    ],
-  );
-
-  // ======= Scrolling content (activity chips + sections) =======
-  const ScrollContent = useMemo(
-    () => (
-      <View>
-        {/* ===== Activity Chips ===== */}
-        <View
-          style={{
-            paddingVertical: 12,
-            height: 56,
-          }}
-        >
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingHorizontal: 20,
-              gap: 8,
-            }}
-          >
-            {CATEGORY_CHIPS.map((chip) => {
-              const isActive = selectedCategory === chip.type;
-              return (
-                <TouchableOpacity
-                  key={chip.type}
-                  onPress={() => handleCategoryPress(chip.type)}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    paddingHorizontal: 16,
-                    height: 32,
-                    gap: 8,
-                    backgroundColor: isActive ? figma.lime : (isDark ? colors.surface : figma.white),
-                    borderWidth: 1,
-                    borderColor: isActive ? figma.lime : borderColor,
-                    borderRadius: 9999,
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${chip.label} ${isActive ? 'selected' : ''}`}
-                >
-                  <AppIcon
-                    name={chip.icon}
-                    size={12}
-                    color={isActive ? figma.darkBg : textColor}
-                  />
-                  <Text
-                style={[typeScale.monoSmall, { color: isActive ? figma.darkBg : textColor }]}
-                  >
-                    {chip.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
-
-        {/* ===== Sections with compact cards ===== */}
-        <View style={{ paddingHorizontal: 20, gap: 16, paddingBottom: spacing.xxl }}>
-          {/* Section header */}
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 24,
-            }}
-          >
-            <Text
-              numberOfLines={1}
-              style={{
-                flex: 1,
-                fontFamily: fontFamilies.spaceGrotesk.bold,
-                fontSize: rf(20),
-                lineHeight: rf(28),
-                letterSpacing: 0.003,
-                color: textColor,
-              }}
-            >
-              Recommended Nearby
-            </Text>
             <TouchableOpacity
-              onPress={() => {
-                setCategory(null as any);
-                router.push({ pathname: '/search', params: { category: selectedCategory ?? undefined } });
-              }}
+              onPress={handleSearch}
               accessibilityRole="button"
-              accessibilityLabel="See all listings"
+              accessibilityLabel="Search"
+              style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: NAVY, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text
-                style={{
-                  fontFamily: fontFamilies.inter.bold,
-                  fontSize: rf(12),
-                  lineHeight: rf(16),
-                  letterSpacing: 0.6,
-                  textTransform: 'uppercase',
-                  color: secondaryText,
-                }}
-              >
-                See All
-              </Text>
+              <Ionicons name="search" size={22} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
+        </View>
 
-          {/* Cards */}
+        {/* ===== Category tabs ===== */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: SIDE, gap: 26, paddingTop: 22 }}
+          style={{ borderBottomWidth: 1, borderBottomColor: LINE, flexGrow: 0 }}
+        >
+          {CATEGORY_TABS.map((tab) => {
+            const active = selectedCategory === tab.type;
+            return (
+              <TouchableOpacity
+                key={tab.label}
+                onPress={() => handleTab(tab.type)}
+                accessibilityRole="button"
+                accessibilityLabel={`${tab.label}${active ? ', selected' : ''}`}
+                style={{
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingBottom: 12,
+                  borderBottomWidth: 3,
+                  borderBottomColor: active ? NAVY : 'transparent',
+                }}
+              >
+                <Ionicons name={tab.icon} size={24} color={active ? NAVY : MUTED} />
+                <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(13), color: active ? INK : MUTED }}>{tab.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* ===== Rows ===== */}
+        <View style={{ gap: 34, paddingTop: 28 }}>
           {isLoading ? (
-            <View style={{ gap: spacing.lg }}>
-              {[1, 2, 3].map((i: number) => (
-                <ListingCardSkeleton key={i} />
+            <View style={{ paddingHorizontal: SIDE, gap: 14 }}>
+              {[1, 2].map((i) => (
+                <View key={i} style={{ height: TILE_IMAGE_HEIGHT, borderRadius: 16, backgroundColor: '#EFEAE2' }} />
               ))}
             </View>
           ) : isError ? (
             <ErrorState onRetry={() => refetch()} />
-          ) : displayListings.length === 0 ? (
-            <EmptyState
-              icon="search-outline"
-              title="No listings yet"
-              description="Check back soon for available equipment."
-            />
+          ) : visible.length === 0 ? (
+            <EmptyState icon="search-outline" title="Nothing here yet" description="Try another category, or check back soon." />
           ) : (
-            <View style={{ gap: 16 }}>
-              {displayListings[0] && renderCompactCard(displayListings[0], 0)}
-              {displayListings[1] && renderCompactCard(displayListings[1], 1)}
-              {renderPromoCard()}
-              {displayListings[2] && renderCompactCard(displayListings[2], 2)}
-              {displayListings[3] && renderCompactCard(displayListings[3], 3)}
-              {displayListings[4] && renderCompactCard(displayListings[4], 4)}
-            </View>
+            <>
+              <TileRow
+                title={selectedCategory ? CATEGORY_LABELS[selectedCategory] : 'Popular in Blue Area'}
+                subtitle="Price per day, with the total for 3 days"
+                listings={visible}
+                onOpen={handleListingPress}
+                onSeeAll={() => seeAll(selectedCategory)}
+              />
+
+              {/* Trust strip */}
+              <View style={{ marginHorizontal: SIDE, padding: 20, gap: 18, backgroundColor: '#F7F4EF', borderRadius: 18, borderWidth: 1, borderColor: LINE }}>
+                <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(18), color: INK }}>Why rent on RentIT</Text>
+                {TRUST_POINTS.map((p) => (
+                  <View key={p.title} style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+                    <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: LINE }}>
+                      <Ionicons name={p.icon} size={22} color={NAVY} />
+                    </View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(15), color: INK }}>{p.title}</Text>
+                      <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(14), lineHeight: rf(20), color: MUTED }}>{p.text}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+
+              {!selectedCategory &&
+                categoryRows.map(([category, rows]) => (
+                  <TileRow
+                    key={category}
+                    title={CATEGORY_LABELS[category]}
+                    listings={rows}
+                    onOpen={handleListingPress}
+                    onSeeAll={() => seeAll(category)}
+                  />
+                ))}
+
+              {/* Shop call to action */}
+              <View style={{ marginHorizontal: SIDE, padding: 24, gap: 12, backgroundColor: NAVY, borderRadius: 18 }}>
+                <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(22), lineHeight: rf(28), color: '#FFFFFF' }}>
+                  Own an IT shop?
+                </Text>
+                <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(15), lineHeight: rf(22), color: '#E6E0D6' }}>
+                  List your equipment and reach renters in Blue Area.
+                </Text>
+                <TouchableOpacity
+                  onPress={handleListGear}
+                  accessibilityRole="button"
+                  accessibilityLabel="List your equipment"
+                  style={{ alignSelf: 'flex-start', marginTop: 4, paddingVertical: 13, paddingHorizontal: 22, backgroundColor: AMBER, borderRadius: 12 }}
+                >
+                  <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(14), color: INK }}>List your equipment</Text>
+                </TouchableOpacity>
+              </View>
+            </>
           )}
         </View>
-      </View>
-    ),
-    [
-      textColor, secondaryText, borderColor, isDark, colors, selectedCategory,
-      handleCategoryPress, isLoading, isError, displayListings, refetch,
-      renderCompactCard, renderPromoCard, setCategory,
-    ],
-  );
-
-  return (
-    <Screen safeArea padded={false} scrollable={false}>
-      {FixedHeader}
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: spacing.xxl }}
-      >
-        {ScrollContent}
       </ScrollView>
     </Screen>
   );

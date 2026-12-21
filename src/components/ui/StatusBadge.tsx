@@ -13,12 +13,12 @@ interface StatusBadgeProps {
 }
 
 const STATUS_COLORS: Record<BadgeVariant, { bg: string; text: string; dot: string }> = {
-  pending: { bg: '#2F2914', text: '#F2C94C', dot: '#F2C94C' },
-  info: { bg: '#13262D', text: '#69C8E8', dot: '#69C8E8' },
-  warning: { bg: '#2F2914', text: '#F2C94C', dot: '#F2C94C' },
-  success: { bg: '#14291B', text: '#73D98B', dot: '#73D98B' },
-  error: { bg: '#321817', text: '#FF6B65', dot: '#FF6B65' },
-  neutral: { bg: '#353A3D', text: '#AEB4B7', dot: '#AEB4B7' },
+  pending: { bg: '#FDF1DC', text: '#8A5A00', dot: '#8A5A00' },
+  info: { bg: '#E8EEF6', text: '#1F3A5F', dot: '#1F3A5F' },
+  warning: { bg: '#FDF1DC', text: '#8A5A00', dot: '#8A5A00' },
+  success: { bg: '#E7F4EC', text: '#1E7A46', dot: '#1E7A46' },
+  error: { bg: '#FDECEA', text: '#B3261E', dot: '#B3261E' },
+  neutral: { bg: '#EFEAE2', text: '#55606F', dot: '#55606F' },
 };
 
 export function StatusBadge({ label, variant = 'neutral', testID }: StatusBadgeProps) {

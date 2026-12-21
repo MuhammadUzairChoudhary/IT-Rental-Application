@@ -54,7 +54,7 @@ import type { Listing } from '../../types/listing';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 /** WhatsApp-style read-receipt blue (deliberately outside the Alpine palette). */
-const READ_BLUE = '#34B7F1';
+const READ_BLUE = '#8FD3FF';
 // Messaging-app bubble geometry (WhatsApp/Telegram style): a rounded body with
 // a clearly squared tail corner on the sender side. The contrast between the
 // two radii is what makes the bubble read as directional and native.
@@ -184,7 +184,7 @@ function MessageBubble({
             // right for mine, bottom left for theirs) is squared while the
             // rest stay fully rounded — no strokes on either bubble.
             // Time + read ticks sit inside the bubble, bottom-right.
-            backgroundColor: mine ? colors.signalLime : colors.white,
+            backgroundColor: mine ? colors.primary : colors.white,
             borderBottomRightRadius: mine ? BUBBLE_TAIL_RADIUS : BUBBLE_RADIUS,
             borderBottomLeftRadius: mine ? BUBBLE_RADIUS : BUBBLE_TAIL_RADIUS,
           }}
@@ -194,7 +194,7 @@ function MessageBubble({
               fontFamily: fontFamilies.inter.regular,
               fontSize: rf(13),
               lineHeight: rf(19),
-              color: mine ? colors.carbon950 : colors.textPrimary,
+              color: mine ? colors.white : colors.textPrimary,
             }}
           >
             {message.body}
@@ -224,7 +224,7 @@ function MessageBubble({
                 <Ionicons
                   name="checkmark-sharp"
                   size={14}
-                  color={colors.graphite500}
+                  color={colors.titanium100}
                   importantForAccessibility="no"
                 />
               )}
@@ -233,7 +233,7 @@ function MessageBubble({
                   fontFamily: fontFamilies.ibmPlexMono.regular,
                   fontSize: rf(8),
                   lineHeight: rf(12),
-                  color: mine ? colors.graphite700 : colors.textSecondary,
+                  color: mine ? colors.titanium100 : colors.textSecondary,
                 }}
               >
                 {timeLabel}
@@ -711,13 +711,13 @@ export default function ChatScreen() {
             onPress={handleSend}
             disabled={!canSend}
             pressedStyle={{
-              backgroundColor: isActive ? colors.signalLimeDark : colors.titanium100,
+              backgroundColor: isActive ? colors.primaryDark : colors.titanium100,
             }}
             style={{
               width: 44,
               height: 44,
               borderRadius: radius.button,
-              backgroundColor: isActive ? colors.signalLime : colors.titanium100,
+              backgroundColor: isActive ? colors.primary : colors.titanium100,
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -726,12 +726,12 @@ export default function ChatScreen() {
             accessibilityState={{ disabled: !canSend, busy: sendMessage.isPending }}
           >
             {sendMessage.isPending ? (
-              <ActivityIndicator size="small" color={colors.carbon950} />
+              <ActivityIndicator size="small" color={colors.white} />
             ) : (
               <Ionicons
                 name="arrow-up"
                 size={18}
-                color={canSend ? colors.carbon950 : colors.graphite500}
+                color={canSend ? colors.white : colors.graphite500}
               />
             )}
           </AlpinePressable>

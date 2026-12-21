@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ActivityIndicator, Text } from 'react-native';
+import { View, ActivityIndicator, Platform } from 'react-native';
 import { useAppFonts } from '../../hooks/useFonts';
 
 interface FontGateProps {
@@ -15,17 +15,18 @@ export function FontGate({ children }: FontGateProps) {
     return <>{children}</>;
   }
 
-  if (!fontsLoaded) {
+  // Web renders at once in a system font and swaps when the files arrive.
+  if (!fontsLoaded && Platform.OS !== 'web') {
     return (
       <View
         style={{
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#0B0D0E',
+          backgroundColor: '#16233B',
         }}
       >
-        <ActivityIndicator size="large" color="#C8FF3D" />
+        <ActivityIndicator size="large" color="#1F3A5F" />
       </View>
     );
   }

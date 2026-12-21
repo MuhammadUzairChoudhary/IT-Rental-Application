@@ -3,6 +3,8 @@ import { MockListingsRepository, SupabaseListingsRepository } from './ListingsRe
 import { MockRentalsRepository, SupabaseRentalsRepository } from './RentalsRepository';
 import { MockMessagesRepository, SupabaseMessagesRepository } from './MessagesRepository';
 import { MockProfilesRepository, SupabaseProfilesRepository } from './ProfilesRepository';
+import { MockReviewsRepository, SupabaseReviewsRepository } from './ReviewsRepository';
+import type { ReviewsRepository } from './ReviewsRepository';
 import type { ListingsRepository } from './ListingsRepository';
 import type { RentalsRepository } from './RentalsRepository';
 import type { MessagesRepository } from './MessagesRepository';
@@ -13,6 +15,7 @@ interface Repositories {
   rentals: RentalsRepository;
   messages: MessagesRepository;
   profiles: ProfilesRepository;
+  reviews: ReviewsRepository;
 }
 
 let repositories: Repositories | null = null;
@@ -25,6 +28,7 @@ export function getRepositories(): Repositories {
         rentals: new MockRentalsRepository(),
         messages: new MockMessagesRepository(),
         profiles: new MockProfilesRepository(),
+        reviews: new MockReviewsRepository(),
       };
     } else {
       repositories = {
@@ -32,10 +36,17 @@ export function getRepositories(): Repositories {
         rentals: new SupabaseRentalsRepository(),
         messages: new SupabaseMessagesRepository(),
         profiles: new SupabaseProfilesRepository(),
+        reviews: new SupabaseReviewsRepository(),
       };
     }
   }
   return repositories;
 }
 
-export type { ListingsRepository, RentalsRepository, MessagesRepository, ProfilesRepository };
+export type {
+  ListingsRepository,
+  RentalsRepository,
+  MessagesRepository,
+  ProfilesRepository,
+  ReviewsRepository,
+};

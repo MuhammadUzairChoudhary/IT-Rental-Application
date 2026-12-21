@@ -3,7 +3,6 @@ import {
   View,
   RefreshControl,
   Text,
-  Image,
   Share,
   Animated,
   useWindowDimensions,
@@ -66,7 +65,7 @@ const VERIFICATION_LABELS: Record<
   unverified: {
     label: 'Not verified',
     variant: 'neutral',
-    note: 'Verify your identity to rent higher-value gear and reduce deposit requirements.',
+    note: 'Verify your identity to rent higher-value equipment and reduce deposit requirements.',
   },
   suspended: {
     label: 'Account suspended',
@@ -80,12 +79,6 @@ const DEPOSIT_HOLDING_STATUSES = ['confirmed', 'pickup_due', 'active', 'return_d
 // Statuses that count toward hosting earnings.
 const EARNING_STATUSES = ['confirmed', 'active', 'completed'];
 
-// Profile cover — Alpine landscape placeholder until real cover uploads exist.
-// Same Unsplash URL style as the listing photos in mocks/data.ts.
-const COVER_IMAGE_URL =
-  'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=500&fit=crop&auto=format';
-
-// ── Collapsible-header geometry (keep in sync with the hero layout) ──────
 // The cover, avatar overlap, and avatar size below are used both in the hero
 // markup and the morph math, so they can't drift apart.
 const COVER_HEIGHT = 136;
@@ -520,7 +513,7 @@ export default function AccountScreen() {
             refreshing={isRefreshing}
             onRefresh={onRefresh}
             tintColor={colors.graphite500}
-            colors={[colors.signalLime]}
+            colors={[colors.primary]}
           />
         }
       >
@@ -529,17 +522,11 @@ export default function AccountScreen() {
           style={{
             height: COVER_HEIGHT,
             marginHorizontal: -spacing.lg,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.carbon950,
+            borderBottomWidth: 4,
+            borderBottomColor: colors.accent,
           }}
-        >
-          <Image
-            source={{ uri: COVER_IMAGE_URL }}
-            style={{ width: '100%', height: '100%' }}
-            resizeMode="cover"
-            accessibilityRole="image"
-            accessibilityLabel="Profile cover photo"
-          />
-        </View>
+        />
 
         {/* ══ 1. HERO — common centered profile header ══════════════════ */}
         <ProfileHero
@@ -567,32 +554,32 @@ export default function AccountScreen() {
         <Card padded={false} testID="profile-marketplace-card">
           <MenuRow
             icon="briefcase-outline"
-            title="My Gear Listings"
+            title="My equipment"
             subtitle={`${listingCount} active listing${listingCount !== 1 ? 's' : ''}`}
-            onPress={() => router.push(ROUTES.OWNER.INDEX)}
+            onPress={() => router.push(ROUTES.OWNER.LISTINGS)}
             testID="manage-listings-row"
           />
           <RowDivider />
           <MenuRow
             icon="add-circle-outline"
-            title="List New Gear"
-            subtitle="Create a listing for your equipment"
+            title="Add equipment"
+            subtitle="List an item for rent or sale"
             onPress={() => router.push(ROUTES.OWNER.NEW_LISTING)}
             testID="list-new-gear-row"
           />
           <RowDivider />
           <MenuRow
             icon="wallet-outline"
-            title="Earnings & Payouts"
+            title="Rental income"
             subtitle={`${formatMoney(earningsMinor)} earned to date`}
-            onPress={() => router.push(ROUTES.OWNER.INDEX)}
+            onPress={() => router.push(ROUTES.OWNER.REQUESTS)}
           />
           <RowDivider />
           <MenuRow
             icon="heart-outline"
-            title="Saved Gear"
+            title="Saved items"
             subtitle={`${savedCount} saved item${savedCount !== 1 ? 's' : ''}`}
-            onPress={() => handlePlaceholder('Saved gear')}
+            onPress={() => handlePlaceholder('Saved items')}
           />
           <RowDivider />
           <MenuRow

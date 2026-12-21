@@ -199,12 +199,13 @@ This allows UI development to proceed independently of backend implementation.
 
 ## Supabase Setup
 
-1. Create a Supabase project
-2. Run migrations from `supabase/migrations/`
-3. Configure authentication providers in Supabase dashboard
-4. Set up storage buckets (`listing-images`, `condition-images`, `avatars`, `id-photos`)
-5. Update `.env` with your Supabase credentials
-6. Set `EXPO_PUBLIC_USE_MOCK_DATA=false`
+1. Create a Supabase project (supabase.com).
+2. In the SQL editor, run `supabase/migrations/00001_initial_schema.sql`. It creates the tables, access rules, the sign-up trigger and the four storage buckets (`listing-images`, `condition-images`, `avatars`, `id-photos`).
+3. Authentication > Providers: keep email on. For testing you can turn off "Confirm email" so new accounts can sign in at once.
+4. Put the project URL and the publishable key (Project settings > API) in `.env`, and set `EXPO_PUBLIC_USE_MOCK_DATA=false`.
+5. Restart the app. Sign up, open Profile > Add equipment, set up a shop, then add items.
+
+`supabase/seed.sql` is for local development only: it inserts fake auth users and must not be run on a live project.
 
 ## Backend
 

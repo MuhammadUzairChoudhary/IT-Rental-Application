@@ -1,4 +1,4 @@
-# GearShare Architecture
+# RentIT Architecture
 
 ## Architectural Principles
 

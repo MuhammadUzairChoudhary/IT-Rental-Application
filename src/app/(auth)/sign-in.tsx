@@ -35,14 +35,14 @@ export default function SignInScreen() {
 
   // Figma light-mode colors (hardcoded for precise match)
   const figma = {
-    textDark: '#1F2225',
-    textLabel: 'rgba(44, 48, 52, 0.4)',
-    textSubtitle: 'rgba(44, 48, 52, 0.6)',
+    textDark: '#16233B',
+    textLabel: 'rgba(22,35,59,0.68)',
+    textSubtitle: 'rgba(22,35,59,0.68)',
     textPlaceholder: '#9CA3AF',
     textMuted: '#9CA3AF',
-    border: '#DDE1E3',
+    border: '#E6E0D6',
     darkBg: '#171A1C',
-    darkBorder: '#1F2225',
+    darkBorder: '#16233B',
   };
 
   // Derive mode-aware values
@@ -184,7 +184,7 @@ export default function SignInScreen() {
                 color: effectiveSubtitleColor,
               }}
             >
-              Access your gear and rentals.
+              Access your rentals and equipment.
             </Text>
           </View>
 
@@ -317,11 +317,11 @@ export default function SignInScreen() {
               style={{
                 width: '100%',
                 height: 56,
-                backgroundColor: colors.signalLime,
+                backgroundColor: colors.primary,
                 borderRadius: radius.button,
                 alignItems: 'center',
                 justifyContent: 'center',
-                shadowColor: colors.signalLime,
+                shadowColor: colors.primary,
                 shadowOffset: { width: 0, height: 4 },
                 shadowOpacity: 0.15,
                 shadowRadius: 20,
@@ -332,7 +332,7 @@ export default function SignInScreen() {
               accessibilityLabel="Sign In"
             >
               {isSubmitting ? (
-                <Ionicons name="sync-outline" size={22} color={colors.carbon950} />
+                <Ionicons name="sync-outline" size={22} color={colors.white} />
               ) : (
                 <Text
                   style={{
@@ -341,7 +341,7 @@ export default function SignInScreen() {
                     lineHeight: rf(24),
                     letterSpacing: 0.8,
                     textTransform: 'uppercase',
-                    color: colors.carbon950,
+                    color: colors.white,
                   }}
                 >
                   Sign In
@@ -366,7 +366,7 @@ export default function SignInScreen() {
                   style={{
                     flex: 1,
                     height: 1,
-                    backgroundColor: isDark ? colors.graphite700 : figma.textDark,
+                    backgroundColor: isDark ? colors.graphite700 : figma.border,
                   }}
                 />
                 <Text
@@ -385,7 +385,7 @@ export default function SignInScreen() {
                   style={{
                     flex: 1,
                     height: 1,
-                    backgroundColor: isDark ? colors.graphite700 : figma.textDark,
+                    backgroundColor: isDark ? colors.graphite700 : figma.border,
                   }}
                 />
               </View>
@@ -533,14 +533,14 @@ export default function SignInScreen() {
                     width: 6,
                     height: 6,
                     borderRadius: 9999,
-                    backgroundColor: colors.signalLime,
+                    backgroundColor: colors.primary,
                   }}
                 />
                 <View
                   style={{
                     width: 48,
                     height: 1,
-                    backgroundColor: colors.signalLime,
+                    backgroundColor: colors.primary,
                   }}
                 />
                 <View
@@ -548,7 +548,7 @@ export default function SignInScreen() {
                     width: 6,
                     height: 6,
                     borderRadius: 9999,
-                    backgroundColor: colors.signalLime,
+                    backgroundColor: colors.primary,
                   }}
                 />
               </View>

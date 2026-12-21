@@ -282,7 +282,7 @@ export default function InboxScreen() {
           icon="chatbubble-outline"
           title="No conversations yet"
           description="When you request a rental or an owner responds, your messages will appear here."
-          actionLabel="Discover Gear"
+          actionLabel="Browse Equipment"
           onAction={() => router.push(ROUTES.TABS.DISCOVER)}
         />
       ) : (
@@ -350,7 +350,7 @@ export default function InboxScreen() {
               refreshing={isFetching}
               onRefresh={refetch}
               tintColor={colors.graphite500}
-              colors={[colors.signalLime]}
+              colors={[colors.primary]}
             />
           }
         />

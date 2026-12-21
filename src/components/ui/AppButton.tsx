@@ -67,10 +67,10 @@ export function AppButton({
 
   const palette: Record<AppButtonVariant, VariantPalette> = {
     primary: {
-      bg: colors.signalLime,
-      pressedBg: colors.signalLimeDark,
-      text: colors.carbon950,
-      spinner: colors.carbon950,
+      bg: colors.primary,
+      pressedBg: colors.primaryDark,
+      text: colors.white,
+      spinner: colors.white,
     },
     secondary: {
       bg: colors.surfaceElevated,
@@ -88,7 +88,7 @@ export function AppButton({
     },
     destructive: {
       bg: colors.errorBackground,
-      pressedBg: colors.carbon950,
+      pressedBg: '#F8D7D4',
       text: colors.error,
       border: colors.error,
       pressedBorder: colors.error,

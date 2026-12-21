@@ -26,6 +26,7 @@ export const QUERY_KEYS = {
     search: (params: Record<string, unknown>) => ['listings', 'search', params] as const,
     detail: (id: string) => ['listings', 'detail', id] as const,
     byOwner: (ownerId: string) => ['listings', 'byOwner', ownerId] as const,
+    mine: (ownerId: string) => ['listings', 'mine', ownerId] as const,
   },
   rentals: {
     all: ['rentals'] as const,
@@ -41,6 +42,10 @@ export const QUERY_KEYS = {
   profile: {
     me: ['profile', 'me'] as const,
     byId: (id: string) => ['profile', id] as const,
+    shop: (id: string) => ['profile', 'shop', id] as const,
+  },
+  reviews: {
+    forUser: (userId: string) => ['reviews', 'forUser', userId] as const,
   },
   savedListings: {
     all: (userId: string) => ['savedListings', userId] as const,

@@ -1,0 +1,242 @@
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { AppText } from '../ui/AppText';
+import { AppButton } from '../ui/AppButton';
+import { Chip } from '../ui/Chip';
+import { TextInput } from '../ui/TextInput';
+import { PhotoPicker, type PhotoItem } from './PhotoPicker';
+import { spacing } from '../../theme/spacing';
+import type { GearCategory, GearCondition } from '../../types/gear';
+import type { ListingImage, ListingSaveInput } from '../../types/listing';
+import {
+  CATEGORY_LABELS,
+  CONDITION_LABELS,
+  validateListingForm,
+  type ListingFormErrors,
+  type ListingFormValues,
+} from '../../utils/listingForm';
+
+/** Photo changes to apply once the listing itself is saved. */
+export interface PhotoChanges {
+  add: string[];
+  remove: string[];
+  /** Sort order for the first new photo (after the ones kept). */
+  startOrder: number;
+}
+
+interface ListingFormProps {
+  initial: ListingFormValues;
+  /** Photos already saved on the listing (edit only). */
+  existingImages?: ListingImage[];
+  /** True when editing a listing that is already visible to renters. */
+  isPublished?: boolean;
+  saving?: boolean;
+  /** Error from the last save attempt. */
+  saveError?: string | null;
+  onSubmit: (input: ListingSaveInput, photos: PhotoChanges) => void;
+}
+
+const CATEGORIES = Object.keys(CATEGORY_LABELS) as GearCategory[];
+const CONDITIONS = Object.keys(CONDITION_LABELS) as GearCondition[];
+const SPEC_CATEGORIES: GearCategory[] = ['laptops', 'desktops'];
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: spacing.md }}>
+      <AppText variant="titleSmall">{title}</AppText>
+      {children}
+    </View>
+  );
+}
+
+export function ListingForm({
+  initial,
+  existingImages = [],
+  isPublished = false,
+  saving = false,
+  saveError,
+  onSubmit,
+}: ListingFormProps) {
+  const [values, setValues] = useState<ListingFormValues>(initial);
+  const [errors, setErrors] = useState<ListingFormErrors>({});
+  const [photos, setPhotos] = useState<PhotoItem[]>(() =>
+    existingImages.map((image) => ({ uri: image.storagePath, existingId: image.id })),
+  );
+
+  const set =
+    <K extends keyof ListingFormValues>(key: K) =>
+    (value: ListingFormValues[K]) => {
+      setValues((prev) => ({ ...prev, [key]: value }));
+      setErrors((prev) => ({ ...prev, [key]: undefined }));
+    };
+
+  const submit = (publish: boolean) => {
+    const result = validateListingForm(values, publish);
+    setErrors(result.errors);
+    if (result.input) {
+      const kept = photos.filter((p) => p.existingId);
+      onSubmit(result.input, {
+        add: photos.filter((p) => !p.existingId).map((p) => p.uri),
+        remove: existingImages
+          .filter((image) => !kept.some((p) => p.existingId === image.id))
+          .map((image) => image.id),
+        startOrder: kept.length,
+      });
+    }
+  };
+
+  const field = (
+    key: keyof ListingFormValues,
+    label: string,
+    extra: Partial<React.ComponentProps<typeof TextInput>> = {},
+  ) => (
+    <TextInput
+      label={label}
+      value={values[key] as string}
+      onChangeText={set(key) as (text: string) => void}
+      error={errors[key]}
+      {...extra}
+    />
+  );
+
+  const hasErrors = Object.values(errors).some(Boolean);
+
+  return (
+    <View style={{ gap: spacing.xxl }}>
+      <Section title="Photos">
+        <PhotoPicker photos={photos} onChange={setPhotos} />
+      </Section>
+
+      <Section title="What is it?">
+        <View style={{ gap: spacing.xs }}>
+          <AppText variant="labelMedium" color={errors.category ? 'error' : 'textSecondary'}>
+            Category *
+          </AppText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {CATEGORIES.map((category) => (
+              <Chip
+                key={category}
+                label={CATEGORY_LABELS[category]}
+                variant={values.category === category ? 'active' : 'default'}
+                onPress={() => set('category')(category)}
+              />
+            ))}
+          </View>
+          {errors.category ? (
+            <AppText variant="bodySmall" color="error">
+              {errors.category}
+            </AppText>
+          ) : null}
+        </View>
+        {field('name', 'Name', { required: true, placeholder: 'Dell Latitude 5430' })}
+        {field('brand', 'Brand', { placeholder: 'Dell' })}
+        {field('model', 'Model', { placeholder: 'Latitude 5430' })}
+        {field('description', 'Description', {
+          required: true,
+          multiline: true,
+          placeholder: 'What it is good for, and anything the renter should know',
+        })}
+      </Section>
+
+      <Section title="Condition">
+        <View style={{ gap: spacing.xs }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {CONDITIONS.map((condition) => (
+              <Chip
+                key={condition}
+                label={CONDITION_LABELS[condition]}
+                variant={values.condition === condition ? 'active' : 'default'}
+                onPress={() => set('condition')(condition)}
+              />
+            ))}
+          </View>
+          {errors.condition ? (
+            <AppText variant="bodySmall" color="error">
+              {errors.condition}
+            </AppText>
+          ) : null}
+        </View>
+      </Section>
+
+      {values.category && SPEC_CATEGORIES.includes(values.category) ? (
+        <Section title="Specifications">
+          {field('cpu', 'Processor', { placeholder: 'Intel Core i5-1235U' })}
+          {field('ram', 'RAM', { placeholder: '16 GB' })}
+          {field('storage', 'Storage', { placeholder: '512 GB SSD' })}
+          {field('screenSize', 'Screen size', { placeholder: '14 inch' })}
+          {field('os', 'Operating system', { placeholder: 'Windows 11 Pro' })}
+        </Section>
+      ) : null}
+
+      <Section title="What comes in the box">
+        {field('includedComponents', 'Included items', {
+          placeholder: 'Charger, Laptop bag',
+          hint: 'Separate items with commas',
+        })}
+      </Section>
+
+      <Section title="Prices (Rs)">
+        {field('dailyPrice', 'Rent per day', {
+          required: true,
+          keyboardType: 'numeric',
+          placeholder: '2500',
+        })}
+        {field('depositAmount', 'Security deposit', {
+          required: true,
+          keyboardType: 'numeric',
+          placeholder: '85000',
+          hint: 'Held at your shop and returned with the item',
+        })}
+        {field('damageFee', 'Fixed damage fee', {
+          required: true,
+          keyboardType: 'numeric',
+          placeholder: '5000',
+          hint: 'Agreed in advance if the item comes back damaged',
+        })}
+        {field('salePrice', 'Buy price (optional)', {
+          keyboardType: 'numeric',
+          placeholder: '85000',
+          hint: 'Leave empty if this item is for rent only',
+        })}
+        {field('replacementValue', 'Replacement value', {
+          keyboardType: 'numeric',
+          placeholder: 'Same as buy price if left empty',
+        })}
+      </Section>
+
+      <Section title="Pickup">
+        {field('pickupArea', 'Pickup location', {
+          placeholder: 'Blue Area, Islamabad - Shop 12',
+        })}
+      </Section>
+
+      {saveError ? (
+        <AppText variant="bodyMedium" color="error" accessibilityRole="alert">
+          {saveError}
+        </AppText>
+      ) : null}
+      {hasErrors ? (
+        <AppText variant="bodyMedium" color="error" accessibilityRole="alert">
+          Please fix the highlighted fields.
+        </AppText>
+      ) : null}
+
+      <View style={{ gap: spacing.md }}>
+        <AppButton
+          title={isPublished ? 'Save changes' : 'Publish listing'}
+          onPress={() => submit(true)}
+          loading={saving}
+          disabled={saving}
+          fullWidth
+        />
+        <AppButton
+          title={isPublished ? 'Unpublish and save as draft' : 'Save as draft'}
+          onPress={() => submit(false)}
+          variant="secondary"
+          disabled={saving}
+          fullWidth
+        />
+      </View>
+    </View>
+  );
+}

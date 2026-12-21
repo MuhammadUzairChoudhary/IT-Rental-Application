@@ -39,9 +39,9 @@ describe('Price Calculation', () => {
 
   describe('formatMoney', () => {
     it('should format minor units correctly', () => {
-      expect(formatMoney(2550)).toBe('$25.50');
-      expect(formatMoney(54900)).toBe('$549.00');
-      expect(formatMoney(8000)).toBe('$80.00');
+      expect(formatMoney(2550)).toBe('Rs 25.50');
+      expect(formatMoney(54900)).toBe('Rs 549');
+      expect(formatMoney(8000)).toBe('Rs 80');
     });
   });
 });

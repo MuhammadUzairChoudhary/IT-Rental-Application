@@ -25,8 +25,8 @@ export function headerActionContainer(
     case 'overContent':
       return {
         borderWidth: 1,
-        borderColor: isDark ? colors.graphite700 : '#DDE1E3',
-        backgroundColor: isDark ? 'rgba(23,26,28,0.9)' : 'rgba(255,255,255,0.9)',
+        borderColor: isDark ? colors.graphite700 : '#E6E0D6',
+        backgroundColor: isDark ? 'rgba(22,35,59,0.9)' : 'rgba(255,255,255,0.9)',
       };
     case 'solid':
     default:
@@ -47,9 +47,9 @@ export function headerActionPressed(
     case 'bare':
       // A visible veil (≈ titanium100 on the grey field) so the press reads
       // immediately without drawing a pill.
-      return { backgroundColor: isDark ? 'rgba(236,238,239,0.12)' : 'rgba(31,34,37,0.1)' };
+      return { backgroundColor: isDark ? 'rgba(236,230,221,0.12)' : 'rgba(22,35,59,0.1)' };
     case 'overContent':
-      return { backgroundColor: isDark ? 'rgba(23,26,28,0.6)' : 'rgba(255,255,255,0.6)' };
+      return { backgroundColor: isDark ? 'rgba(22,35,59,0.6)' : 'rgba(255,255,255,0.6)' };
     case 'solid':
     default:
       return { backgroundColor: colors.surface };

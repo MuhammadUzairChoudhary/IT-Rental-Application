@@ -28,6 +28,9 @@ export interface ShopProfile {
   verified: boolean;
 }
 
+/** What the shop setup form saves. */
+export type ShopProfileInput = Omit<ShopProfile, 'verified'>;
+
 export type ProfileUpdateInput = Partial<
   Pick<Profile, 'fullName' | 'avatarUrl' | 'location' | 'bio'>
 >;

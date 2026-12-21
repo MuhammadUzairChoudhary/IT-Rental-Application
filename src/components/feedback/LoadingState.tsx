@@ -28,7 +28,7 @@ export function LoadingState({ message, size = 'large', testID }: LoadingStatePr
       accessibilityLabel={message ?? 'Loading'}
       accessibilityRole="progressbar"
     >
-      <ActivityIndicator size={size} color={colors.signalLime} />
+      <ActivityIndicator size={size} color={colors.primary} />
       {message && (
         <AppText variant="bodyMedium" color="textSecondary" align="center">
           {message}

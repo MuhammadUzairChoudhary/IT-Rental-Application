@@ -2,6 +2,8 @@ import type { Conversation, Message, SendMessageInput } from '../types/message';
 import type { Rental } from '../types/rental';
 import { mockMessages, mockRentals } from '../mocks/data';
 import { generateId, formatShortDate } from '../utils/format';
+import { camelizeKeys } from '../utils/camelize';
+import { db, RENTAL_SELECT, toRental, unwrap } from './supabase/shared';
 
 /**
  * Builds a short pickup/return context for the conversation subline, e.g.
@@ -157,35 +159,144 @@ export class MockMessagesRepository implements MessagesRepository {
 }
 
 export class SupabaseMessagesRepository implements MessagesRepository {
-  async getRentalMessages(_rentalId: string): Promise<Message[]> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async getRentalMessages(rentalId: string): Promise<Message[]> {
+    const rows = unwrap(
+      await db()
+        .from('messages')
+        .select('*')
+        .eq('rental_id', rentalId)
+        .order('created_at', { ascending: true }),
+    );
+    return camelizeKeys<Message[]>(rows ?? []);
   }
 
-  async getConversations(_userId: string): Promise<Conversation[]> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async getConversations(userId: string): Promise<Conversation[]> {
+    const rentalRows = unwrap(
+      await db()
+        .from('rentals')
+        .select(RENTAL_SELECT)
+        .or(`renter_id.eq.${userId},owner_id.eq.${userId}`),
+    );
+    const rentals = (rentalRows ?? []).map(toRental);
+    if (rentals.length === 0) return [];
+    const rentalIds = rentals.map((r) => r.id);
+
+    const messageRows = unwrap(
+      await db()
+        .from('messages')
+        .select('*')
+        .in('rental_id', rentalIds)
+        .order('created_at', { ascending: true }),
+    );
+    const messages = camelizeKeys<Message[]>(messageRows ?? []);
+    const stateRows = unwrap(
+      await db().from('conversation_states').select('*').eq('user_id', userId).in('rental_id', rentalIds),
+    );
+    const states = new Map(
+      camelizeKeys<{ rentalId: string; archived: boolean; deleted: boolean }[]>(stateRows ?? []).map(
+        (s) => [s.rentalId, s],
+      ),
+    );
+
+    const conversations: Conversation[] = [];
+    for (const rental of rentals) {
+      const state = states.get(rental.id);
+      if (state?.deleted) continue;
+      const thread = messages.filter((m) => m.rentalId === rental.id);
+      if (thread.length === 0) continue;
+
+      const isRenter = rental.renterId === userId;
+      const otherParty = isRenter ? rental.owner : rental.renter;
+      if (!otherParty) continue;
+      const lastMessage = thread[thread.length - 1] ?? null;
+
+      conversations.push({
+        rentalId: rental.id,
+        otherParty,
+        listingName: rental.listing?.gearItem?.name ?? 'Rental',
+        listingImageUrl: rental.listing?.images?.[0]?.storagePath ?? null,
+        status: rental.status,
+        contextLabel: buildContextLabel(rental),
+        lastMessage,
+        unreadCount: thread.filter((m) => m.senderId !== userId && m.readAt === null).length,
+        updatedAt: lastMessage?.createdAt ?? rental.updatedAt,
+        archived: state?.archived ?? false,
+      });
+    }
+    return conversations.sort(
+      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+    );
   }
 
-  async sendMessage(_input: SendMessageInput & { senderId: string }): Promise<Message> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async sendMessage(input: SendMessageInput & { senderId: string }): Promise<Message> {
+    const row = unwrap(
+      await db()
+        .from('messages')
+        .insert({
+          rental_id: input.rentalId,
+          sender_id: input.senderId,
+          body: input.body,
+          message_type: input.messageType ?? 'text',
+        })
+        .select('*')
+        .single(),
+    );
+    return camelizeKeys<Message>(row);
   }
 
-  async archiveConversations(_rentalIds: string[]): Promise<void> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  // The archive and delete flags are per user, so each person manages their own inbox.
+  private async setState(rentalIds: string[], flags: { archived: boolean; deleted: boolean }) {
+    if (rentalIds.length === 0) return;
+    const { data: auth } = await db().auth.getUser();
+    const userId = auth.user?.id;
+    if (!userId) throw new Error('Sign in to manage conversations');
+    unwrap(
+      await db()
+        .from('conversation_states')
+        .upsert(
+          rentalIds.map((rentalId) => ({ user_id: userId, rental_id: rentalId, ...flags })),
+          { onConflict: 'user_id,rental_id' },
+        ),
+    );
   }
 
-  async unarchiveConversations(_rentalIds: string[]): Promise<void> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async archiveConversations(rentalIds: string[]): Promise<void> {
+    await this.setState(rentalIds, { archived: true, deleted: false });
   }
 
-  async deleteConversations(_rentalIds: string[]): Promise<void> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async unarchiveConversations(rentalIds: string[]): Promise<void> {
+    await this.setState(rentalIds, { archived: false, deleted: false });
   }
 
-  async markConversationsUnread(_rentalIds: string[], _userId: string): Promise<void> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async deleteConversations(rentalIds: string[]): Promise<void> {
+    await this.setState(rentalIds, { archived: false, deleted: true });
   }
 
-  async markConversationsRead(_rentalIds: string[], _userId: string): Promise<void> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async markConversationsUnread(rentalIds: string[], userId: string): Promise<void> {
+    for (const rentalId of rentalIds) {
+      const latest = unwrap(
+        await db()
+          .from('messages')
+          .select('id')
+          .eq('rental_id', rentalId)
+          .neq('sender_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ) as { id: string } | null;
+      if (latest) unwrap(await db().from('messages').update({ read_at: null }).eq('id', latest.id));
+    }
+  }
+
+  async markConversationsRead(rentalIds: string[], userId: string): Promise<void> {
+    if (rentalIds.length === 0) return;
+    unwrap(
+      await db()
+        .from('messages')
+        .update({ read_at: new Date().toISOString() })
+        .in('rental_id', rentalIds)
+        .neq('sender_id', userId)
+        .is('read_at', null),
+    );
   }
 }

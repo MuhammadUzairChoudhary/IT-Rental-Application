@@ -5,6 +5,8 @@ export interface ReviewRating {
   equipmentCondition: number;
 }
 
+import type { Profile } from './profile';
+
 export interface Review {
   id: string;
   rentalId: string;
@@ -15,6 +17,7 @@ export interface Review {
   feedback: string | null;
   createdAt: string;
   updatedAt: string;
+  reviewer?: Profile;
 }
 
 export type CreateReviewInput = Pick<

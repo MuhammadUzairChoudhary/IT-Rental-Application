@@ -6,7 +6,6 @@ import { spacing } from '../../theme/spacing';
 import { AppText } from './AppText';
 import { Avatar } from './Avatar';
 import { Card } from './Card';
-import { Chip } from './Chip';
 import type { Profile } from '../../types/profile';
 
 interface OwnerSummaryCardProps {
@@ -36,7 +35,7 @@ export function OwnerSummaryCard({
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
               <AppText variant="titleSmall">{owner.fullName}</AppText>
               {isVerified && (
-                <Ionicons name="checkmark-circle" size={16} color={colors.signalLime} />
+                <Ionicons name="checkmark-circle" size={16} color={colors.verified} />
               )}
             </View>
             {owner.location && (
@@ -50,25 +49,15 @@ export function OwnerSummaryCard({
         {/* Rating */}
         {owner.ratingAverage !== null && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Ionicons name="star" size={14} color={colors.warning} />
+            <Ionicons name="star" size={14} color={colors.accent} />
             <AppText variant="bodyMedium" mono>
               {owner.ratingAverage.toFixed(1)}
             </AppText>
             <AppText variant="bodySmall" color="textTertiary">
-              ({owner.ratingCount} rental{owner.ratingCount !== 1 ? 's' : ''})
+              ({owner.ratingCount} review{owner.ratingCount !== 1 ? 's' : ''})
             </AppText>
           </View>
         )}
-
-        {/* Verification */}
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          {owner.verificationStatus === 'verified' ? (
-            <Chip label="Verified" variant="accent" />
-          ) : (
-            <Chip label="Unverified" variant="default" />
-          )}
-          {owner.isOwner && <Chip label="Owner" variant="default" />}
-        </View>
 
         {/* Bio */}
         {owner.bio && !compact && (

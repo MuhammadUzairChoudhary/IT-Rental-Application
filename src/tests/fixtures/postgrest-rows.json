@@ -1,0 +1,230 @@
+{
+  "listing": {
+    "id": "00000000-0000-0000-0002-000000000001",
+    "owner": {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "bio": "IT equipment retailer in Blue Area, Islamabad. Laptops, desktops, and networking gear.",
+      "is_owner": true,
+      "location": "Blue Area, Islamabad",
+      "full_name": "Ahmed Raza",
+      "is_renter": true,
+      "avatar_url": "https://randomuser.me/api/portraits/men/32.jpg",
+      "created_at": "2026-12-15T18:29:58.342+00:00",
+      "updated_at": "2026-12-15T18:29:58.342+00:00",
+      "rating_count": 24,
+      "last_active_at": null,
+      "rating_average": 4.8,
+      "verification_status": "verified"
+    },
+    "images": [
+      {
+        "id": "00000000-0000-0000-0004-000000000001",
+        "created_at": "2026-12-15T18:29:58.342+00:00",
+        "image_type": "primary",
+        "listing_id": "00000000-0000-0000-0002-000000000001",
+        "sort_order": 0,
+        "storage_path": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format"
+      },
+      {
+        "id": "00000000-0000-0000-0004-000000000002",
+        "created_at": "2026-12-15T18:29:58.342+00:00",
+        "image_type": "gallery",
+        "listing_id": "00000000-0000-0000-0002-000000000001",
+        "sort_order": 1,
+        "storage_path": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&h=800&fit=crop&auto=format"
+      }
+    ],
+    "owner_id": "00000000-0000-0000-0000-000000000001",
+    "policies": [
+      "ID required at pickup",
+      "Inspect device before leaving shop",
+      "Return by closing time"
+    ],
+    "gear_item": {
+      "id": "00000000-0000-0000-0001-000000000001",
+      "name": "Dell Latitude 5430",
+      "brand": "Dell",
+      "model": "Latitude 5430",
+      "status": "available",
+      "category": "laptops",
+      "owner_id": "00000000-0000-0000-0000-000000000001",
+      "condition": "a",
+      "created_at": "2026-12-15T18:29:58.342+00:00",
+      "deleted_at": null,
+      "updated_at": "2026-12-15T18:29:58.342+00:00",
+      "description": "Business-grade 14-inch laptop. Intel Core i5, 16GB RAM, 512GB SSD. Perfect for office work and student use.",
+      "serial_number": "DLT5430-2022-001",
+      "specifications": {
+        "os": "Windows 11 Pro",
+        "cpu": "Intel Core i5-1235U",
+        "gpu": "Intel Iris Xe",
+        "ram": "16 GB",
+        "ports": "USB-C, HDMI, USB-A, Ethernet",
+        "storage": "512 GB SSD",
+        "screenSize": "14 inch",
+        "batteryHealth": 85
+      },
+      "replacement_value": 8500000,
+      "included_components": [
+        "Laptop",
+        "Charger",
+        "Laptop Bag"
+      ]
+    },
+    "created_at": "2026-12-15T18:29:58.342+00:00",
+    "deleted_at": null,
+    "sale_price": 8500000,
+    "updated_at": "2026-12-15T18:29:58.342+00:00",
+    "daily_price": 250000,
+    "pickup_area": "Blue Area, Islamabad - Shop 12",
+    "gear_item_id": "00000000-0000-0000-0001-000000000001",
+    "credit_percent": 100,
+    "deposit_amount": 8500000,
+    "damage_fee_fixed": 5000000,
+    "published_status": "published",
+    "credit_window_days": 7,
+    "availability_status": "available",
+    "min_rental_duration": 1,
+    "credit_percent_after_window": 50
+  },
+  "rental": {
+    "id": "00000000-0000-0000-0003-000000000001",
+    "fees": 50000,
+    "owner": {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "bio": "IT equipment retailer in Blue Area, Islamabad. Laptops, desktops, and networking gear.",
+      "is_owner": true,
+      "location": "Blue Area, Islamabad",
+      "full_name": "Ahmed Raza",
+      "is_renter": true,
+      "avatar_url": "https://randomuser.me/api/portraits/men/32.jpg",
+      "created_at": "2026-12-15T18:29:58.342+00:00",
+      "updated_at": "2026-12-15T18:29:58.342+00:00",
+      "rating_count": 24,
+      "last_active_at": null,
+      "rating_average": 4.8,
+      "verification_status": "verified"
+    },
+    "renter": {
+      "id": "00000000-0000-0000-0000-000000000002",
+      "bio": "Freelance graphic designer. Needs gear for short-term projects.",
+      "is_owner": false,
+      "location": "F-7, Islamabad",
+      "full_name": "Sara Malik",
+      "is_renter": true,
+      "avatar_url": "https://randomuser.me/api/portraits/women/85.jpg",
+      "created_at": "2026-12-15T18:29:58.342+00:00",
+      "updated_at": "2026-12-15T18:29:58.342+00:00",
+      "rating_count": 12,
+      "last_active_at": null,
+      "rating_average": 4.9,
+      "verification_status": "verified"
+    },
+    "status": "confirmed",
+    "due_date": "2026-08-18T00:00:00+00:00",
+    "end_date": "2026-08-18",
+    "owner_id": "00000000-0000-0000-0000-000000000001",
+    "renter_id": "00000000-0000-0000-0000-000000000002",
+    "created_at": "2026-12-15T18:29:58.342+00:00",
+    "listing_id": "00000000-0000-0000-0002-000000000001",
+    "start_date": "2026-08-15",
+    "updated_at": "2026-12-15T18:29:58.342+00:00",
+    "deposit_hold": 8500000,
+    "intended_use": "Client presentation at local conference",
+    "pickup_window": "2026-08-15 09:00 - 11:00",
+    "rental_charge": 750000,
+    "return_window": "2026-08-18 17:00 - 19:00",
+    "late_fee_per_day": 50000,
+    "accepted_terms_snapshot": null,
+    "converted_to_purchase_at": null,
+    "rent_to_own_credit_applied": 0,
+    "listing": {
+      "id": "00000000-0000-0000-0002-000000000001",
+      "owner": {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "bio": "IT equipment retailer in Blue Area, Islamabad. Laptops, desktops, and networking gear.",
+        "is_owner": true,
+        "location": "Blue Area, Islamabad",
+        "full_name": "Ahmed Raza",
+        "is_renter": true,
+        "avatar_url": "https://randomuser.me/api/portraits/men/32.jpg",
+        "created_at": "2026-12-15T18:29:58.342+00:00",
+        "updated_at": "2026-12-15T18:29:58.342+00:00",
+        "rating_count": 24,
+        "last_active_at": null,
+        "rating_average": 4.8,
+        "verification_status": "verified"
+      },
+      "images": [
+        {
+          "id": "00000000-0000-0000-0004-000000000001",
+          "created_at": "2026-12-15T18:29:58.342+00:00",
+          "image_type": "primary",
+          "listing_id": "00000000-0000-0000-0002-000000000001",
+          "sort_order": 0,
+          "storage_path": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format"
+        },
+        {
+          "id": "00000000-0000-0000-0004-000000000002",
+          "created_at": "2026-12-15T18:29:58.342+00:00",
+          "image_type": "gallery",
+          "listing_id": "00000000-0000-0000-0002-000000000001",
+          "sort_order": 1,
+          "storage_path": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&h=800&fit=crop&auto=format"
+        }
+      ],
+      "owner_id": "00000000-0000-0000-0000-000000000001",
+      "policies": [
+        "ID required at pickup",
+        "Inspect device before leaving shop",
+        "Return by closing time"
+      ],
+      "gear_item": {
+        "id": "00000000-0000-0000-0001-000000000001",
+        "name": "Dell Latitude 5430",
+        "brand": "Dell",
+        "model": "Latitude 5430",
+        "status": "available",
+        "category": "laptops",
+        "owner_id": "00000000-0000-0000-0000-000000000001",
+        "condition": "a",
+        "created_at": "2026-12-15T18:29:58.342+00:00",
+        "deleted_at": null,
+        "updated_at": "2026-12-15T18:29:58.342+00:00",
+        "description": "Business-grade 14-inch laptop. Intel Core i5, 16GB RAM, 512GB SSD. Perfect for office work and student use.",
+        "serial_number": "DLT5430-2022-001",
+        "specifications": {
+          "os": "Windows 11 Pro",
+          "cpu": "Intel Core i5-1235U",
+          "gpu": "Intel Iris Xe",
+          "ram": "16 GB",
+          "ports": "USB-C, HDMI, USB-A, Ethernet",
+          "storage": "512 GB SSD",
+          "screenSize": "14 inch",
+          "batteryHealth": 85
+        },
+        "replacement_value": 8500000,
+        "included_components": [
+          "Laptop",
+          "Charger",
+          "Laptop Bag"
+        ]
+      },
+      "created_at": "2026-12-15T18:29:58.342+00:00",
+      "deleted_at": null,
+      "sale_price": 8500000,
+      "updated_at": "2026-12-15T18:29:58.342+00:00",
+      "daily_price": 250000,
+      "pickup_area": "Blue Area, Islamabad - Shop 12",
+      "gear_item_id": "00000000-0000-0000-0001-000000000001",
+      "credit_percent": 100,
+      "deposit_amount": 8500000,
+      "damage_fee_fixed": 5000000,
+      "published_status": "published",
+      "credit_window_days": 7,
+      "availability_status": "available",
+      "min_rental_duration": 1,
+      "credit_percent_after_window": 50
+    }
+  }
+}

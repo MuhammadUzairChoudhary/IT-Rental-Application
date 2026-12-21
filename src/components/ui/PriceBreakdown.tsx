@@ -44,14 +44,12 @@ export function PriceBreakdown({
           label="Service fee"
           value={<MoneyText minorUnits={serviceFee} variant="amount" />}
         />
-        <Row
-          label="Protection fee"
-          value={<MoneyText minorUnits={protectionFee} variant="amount" />}
-        />
-        <Row
-          label="Taxes"
-          value={<MoneyText minorUnits={taxes} variant="amount" />}
-        />
+        {protectionFee > 0 && (
+          <Row label="Protection fee" value={<MoneyText minorUnits={protectionFee} variant="amount" />} />
+        )}
+        {taxes > 0 && (
+          <Row label="Taxes" value={<MoneyText minorUnits={taxes} variant="amount" />} />
+        )}
       </View>
 
       <View
@@ -62,7 +60,7 @@ export function PriceBreakdown({
           paddingTop: spacing.sm,
         }}
       >
-        <AppText variant="titleSmall">Charged</AppText>
+        <AppText variant="titleSmall">Total rent</AppText>
         <MoneyText minorUnits={totalCharge} variant="amount" />
       </View>
 

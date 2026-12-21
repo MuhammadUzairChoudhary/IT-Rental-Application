@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatMoney } from '../../utils/money';
 import { View, ScrollView, Text, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { fontFamilies } from '../../theme/typography';
@@ -71,19 +72,19 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
 
   if (draft.minPrice !== undefined) {
     activeChips.push({
-      label: `Min Rs.${draft.minPrice / 100}`,
+      label: `Min ${formatMoney(draft.minPrice)}`,
       onRemove: () => setDraft((prev) => ({ ...prev, minPrice: undefined })),
     });
   }
   if (draft.maxPrice !== undefined) {
     activeChips.push({
-      label: `Max Rs.${draft.maxPrice / 100}`,
+      label: `Max ${formatMoney(draft.maxPrice)}`,
       onRemove: () => setDraft((prev) => ({ ...prev, maxPrice: undefined })),
     });
   }
   if (draft.maxDeposit !== undefined) {
     activeChips.push({
-      label: `Deposit ≤Rs.${draft.maxDeposit / 100}`,
+      label: `Deposit ≤${formatMoney(draft.maxDeposit)}`,
       onRemove: () => setDraft((prev) => ({ ...prev, maxDeposit: undefined })),
     });
   }
@@ -152,7 +153,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
                   gap: 6,
                   paddingHorizontal: 12,
                   height: 32,
-                  backgroundColor: colors.signalLime,
+                  backgroundColor: colors.primary,
                   borderRadius: 9999,
                 }}
               >
@@ -163,7 +164,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
                     lineHeight: rf(15),
                     letterSpacing: 1,
                     textTransform: 'uppercase',
-                    color: colors.carbon950,
+                    color: colors.white,
                   }}
                 >
                   {chip.label}
@@ -180,7 +181,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
                       fontFamily: fontFamilies.inter.bold,
                       fontSize: rf(12),
                       lineHeight: rf(15),
-                      color: colors.carbon950,
+                      color: colors.white,
                     }}
                   >
                     ✕
@@ -368,7 +369,7 @@ function PriceInput({
         }}
       >
         <AppText variant="bodyMedium" color="textTertiary">
-          Rs.
+          Rs
         </AppText>
         <DollarInput value={value} onChange={onChange} />
       </View>

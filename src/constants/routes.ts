@@ -26,6 +26,9 @@ export const ROUTES = {
   // Owner routes
   OWNER: {
     INDEX: '/owner',
+    LISTINGS: '/owner/listings',
+    REQUESTS: '/owner/requests',
+    SHOP: '/owner/shop',
     NEW_LISTING: '/owner/listing/new',
     EDIT_LISTING: (id: string) => `/owner/listing/${id}` as const,
   },

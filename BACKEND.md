@@ -1,4 +1,4 @@
-# GearShare Backend
+# RentIT Backend
 
 ## Why Supabase
 
@@ -16,7 +16,9 @@ The database schema is defined in `supabase/migrations/00001_initial_schema.sql`
 
 ### Tables
 
-- **profiles** - User profiles with renter/owner roles
+- **profiles** - User profiles with renter/owner roles (created automatically at sign-up)
+- **shop_profiles** - Shop name, area, contact details, opening hours, verified flag
+- **renter_verifications** - In-person ID check recorded by the shop
 - **gear_items** - Equipment catalog
 - **listings** - Rental listings with pricing and availability
 - **listing_images** - Equipment photos
@@ -28,42 +30,45 @@ The database schema is defined in `supabase/migrations/00001_initial_schema.sql`
 - **reviews** - Ratings and feedback
 - **issues** - Dispute and issue reporting
 
-All monetary amounts stored as integer minor units (cents).
+All monetary amounts stored as integer minor units (paisa).
 
 ### Rental Statuses
 
 | User-Facing Label | Database Value |
 |---|---|
 | Request Sent | `request_sent` |
-| Waiting for Owner | `waiting_for_owner` |
-| Action Required | `action_required` |
 | Confirmed | `confirmed` |
-| Pickup Due | `pickup_due` |
+| Picked Up | `picked_up` |
 | Active | `active` |
-| Return Due | `return_due` |
-| Under Review | `under_review` |
-| Completed | `completed` |
+| Returned | `returned` |
+| Checked | `checked` |
+| Complete | `completed` |
 | Cancelled | `cancelled` |
+| Overdue | `overdue` |
+| Converted to Purchase | `converted_to_purchase` |
 
 ## RLS Strategy
 
 Row Level Security is enabled on all tables. Policies follow least privilege:
 
-- **Profiles**: Public read, self-update
-- **Gear Items**: Public read for available/listed, owner full access
+- **Profiles**: Public read, self-update; `verification_status` and ratings can only be set by an admin
+- **Shop Profiles**: Public read, self-managed; `verified` can only be set by an admin
+- **Gear Items**: Public read except unlisted, owner full access
+- **Renter Verifications**: Renter reads own; shops with a rental from that renter read and record
 - **Listings**: Public read for published, owner full access
-- **Rentals**: Participants only (renter or owner)
-- **Messages**: Rental participants, sender authentication
+- **Rentals**: Participants only. A trigger sets a new request's status and price from the listing; after that the renter can edit pickup/return notes and cancel before pickup, and only the shop changes money, dates, terms and other statuses
+- **Messages**: Only the rental's renter or shop can read or post
 - **Condition Records**: Rental participants
 - **Saved Listings**: Self-managed
 - **Reviews**: Public read, create for completed rentals only
-- **Issues**: Participants and authorized roles
+- **Issues**: Only the rental's renter or shop can report
 
 ## Storage Buckets
 
 - `listing-images` - Public, for equipment photos
 - `condition-images` - Public, for condition documentation
 - `avatars` - Public, for profile pictures
+- `id-photos` - Private; the renter and shops they rent from can view
 
 ## Edge Function Responsibilities
 

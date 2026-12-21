@@ -37,7 +37,7 @@ describe('IconButton', () => {
     const { getByLabelText } = renderButton({ icon: 'call', overContent: true });
     const style = baseStyle(getByLabelText('Action'));
     expect(style.borderWidth).toBe(1);
-    expect(style.borderColor).toBe('#DDE1E3');
+    expect(style.borderColor).toBe('#E6E0D6');
     expect(style.backgroundColor).toBe('rgba(255,255,255,0.9)');
   });
 

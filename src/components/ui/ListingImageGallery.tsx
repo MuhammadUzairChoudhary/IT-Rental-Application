@@ -93,7 +93,7 @@ export function ListingImageGallery({
                 width: 8,
                 height: 8,
                 borderRadius: 4,
-                backgroundColor: index === activeIndex ? colors.signalLime : colors.graphite500,
+                backgroundColor: index === activeIndex ? colors.primary : colors.graphite500,
               }}
             />
           ))}

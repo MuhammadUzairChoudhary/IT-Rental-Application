@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import * as Font from 'expo-font';
 
 /**
@@ -13,9 +14,8 @@ import * as Font from 'expo-font';
  * Fonts are loaded lazily inside the effect to avoid Node.js module resolution
  * failures in Jest (where .ttf files can't be require()'d).
  */
-function getFontsToLoad(): Record<string, number> {
+function getFontsToLoad(): Record<string, Font.FontSource> {
   // Space Grotesk
-  const SpaceGrotesk_300Light = require('@expo-google-fonts/space-grotesk/300Light/SpaceGrotesk_300Light.ttf');
   const SpaceGrotesk_400Regular = require('@expo-google-fonts/space-grotesk/400Regular/SpaceGrotesk_400Regular.ttf');
   const SpaceGrotesk_500Medium = require('@expo-google-fonts/space-grotesk/500Medium/SpaceGrotesk_500Medium.ttf');
   const SpaceGrotesk_600SemiBold = require('@expo-google-fonts/space-grotesk/600SemiBold/SpaceGrotesk_600SemiBold.ttf');
@@ -32,8 +32,7 @@ function getFontsToLoad(): Record<string, number> {
   const IBMPlexMono_500Medium = require('@expo-google-fonts/ibm-plex-mono/500Medium/IBMPlexMono_500Medium.ttf');
   const IBMPlexMono_600SemiBold = require('@expo-google-fonts/ibm-plex-mono/600SemiBold/IBMPlexMono_600SemiBold.ttf');
 
-  return {
-    SpaceGrotesk_300Light,
+  const fonts: Record<string, number> = {
     SpaceGrotesk_400Regular,
     SpaceGrotesk_500Medium,
     SpaceGrotesk_600SemiBold,
@@ -46,6 +45,13 @@ function getFontsToLoad(): Record<string, number> {
     IBMPlexMono_500Medium,
     IBMPlexMono_600SemiBold,
   };
+
+  if (Platform.OS !== 'web') return fonts;
+
+  // On web, show fallback text while a font downloads instead of invisible text.
+  return Object.fromEntries(
+    Object.entries(fonts).map(([name, uri]) => [name, { uri, display: Font.FontDisplay.SWAP }]),
+  );
 }
 
 export function useAppFonts() {

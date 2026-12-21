@@ -1,6 +1,6 @@
-# GearShare Interaction System
+# RentIT Interaction System
 
-The interaction system for the Alpine Instrument design language. It defines how GearShare feels: **reliable, calm, precise, fast, familiar, premium without being theatrical, and appropriate for trust-sensitive transactions.**
+The interaction system for the Alpine Instrument design language. It defines how RentIT feels: **reliable, calm, precise, fast, familiar, premium without being theatrical, and appropriate for trust-sensitive transactions.**
 
 This is the companion to `DESIGN_SYSTEM.md` (visual tokens) — this file covers **behaviour**.
 

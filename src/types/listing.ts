@@ -1,4 +1,4 @@
-import type { GearItem } from './gear';
+import type { GearItem, GearItemCreateInput } from './gear';
 import type { Profile } from './profile';
 import type { ListingSortOption } from './search';
 import type { GearCondition } from './gear';
@@ -86,6 +86,12 @@ export type ListingUpdateInput = Partial<
     | 'creditPercentAfterWindow'
   >
 >;
+
+/** What the shop's add/edit form saves: the item plus its listing terms. */
+export interface ListingSaveInput {
+  gear: GearItemCreateInput;
+  listing: Omit<ListingCreateInput, 'gearItemId'>;
+}
 
 export interface SavedListing {
   userId: string;

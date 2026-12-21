@@ -108,6 +108,6 @@ describe('OptionsMenu', () => {
       </OptionsMenu>,
     );
     const label = getByText('Delete');
-    expect(label.props.style).toEqual(expect.objectContaining({ color: '#FF6B65' }));
+    expect(label.props.style).toEqual(expect.objectContaining({ color: '#B3261E' }));
   });
 });

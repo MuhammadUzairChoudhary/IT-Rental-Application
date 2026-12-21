@@ -164,7 +164,7 @@ export function AppIcon({ name, size, color }: AppIconProps) {
   const xml = ICON_REGISTRY[name];
   if (!xml) return null;
 
-  const safeColor = color ?? '#1F2225';
+  const safeColor = color ?? '#16233B';
   const coloredXml = xml.replace(/FILL_COLOR/g, safeColor);
   return <SvgXml xml={coloredXml} width={size} height={size} />;
 }

@@ -181,7 +181,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   <Text
                     style={[
                       typography.labelMedium,
-                      { color: colors.signalLime, textTransform: 'uppercase' },
+                      { color: colors.accent, textTransform: 'uppercase' },
                     ]}
                   >
                     {toast.action.label}

@@ -20,9 +20,12 @@ import { getAnalyticsService } from '../../services/analytics';
 import { formatMoney } from '../../utils/money';
 import type { Listing } from '../../types/listing';
 
+import { CATEGORY_LABELS } from '../../utils/listingForm';
+import type { GearCategory } from '../../types/gear';
+
 export default function SearchResultsScreen() {
   const { colors, isDark } = useTheme();
-  const params = useLocalSearchParams<{ query?: string; activity?: string; categoryId?: string }>();
+  const params = useLocalSearchParams<{ query?: string; activity?: string; category?: GearCategory }>();
 
   const [filters, setFilters] = useState<FilterState>({
     minPrice: undefined,
@@ -41,16 +44,16 @@ export default function SearchResultsScreen() {
     () => ({
       query: params.query,
       activity: params.activity as any,
-      categoryId: params.categoryId,
+      category: params.category,
       sort: appliedFilters.sort,
       minimumDailyPriceMinor: appliedFilters.minPrice,
       maximumDailyPriceMinor: appliedFilters.maxPrice,
       maximumDepositMinor: appliedFilters.maxDeposit,
       verifiedOwnersOnly: appliedFilters.verifiedOwnersOnly,
       minimumRating: appliedFilters.minRating,
-      conditions: appliedFilters.conditions.length > 0 ? appliedFilters.conditions : undefined,
+      condition: appliedFilters.conditions.length > 0 ? appliedFilters.conditions : undefined,
     }),
-    [params.query, params.activity, params.categoryId, appliedFilters],
+    [params.query, params.activity, params.category, appliedFilters],
   );
 
   const { data: listings, isLoading, isError, refetch } = useSearchListings(searchInput);
@@ -86,15 +89,14 @@ export default function SearchResultsScreen() {
       const reviewCount = listing.owner?.ratingCount ?? 0;
       const priceMinor = listing.dailyPrice;
       const depositMinor = listing.depositAmount;
-      const distance = `${(1.2 + ((listing.id.charCodeAt(listing.id.length - 1) % 20) + 1) * 0.1).toFixed(1)} km away`;
-      const location = listing.pickupArea?.split(',')[0] ?? 'Chamonix';
+      const location = listing.pickupArea?.split(',')[0] ?? 'Islamabad';
 
-      const figmaCardBg = isDark ? colors.carbon850 : '#F8F9F9';
-      const figmaBorder = isDark ? colors.graphite700 : '#DDE1E3';
-      const figmaTextDark = isDark ? colors.titanium100 : '#1F2225';
-      const figmaTextLabel = isDark ? 'rgba(236,238,239,0.4)' : 'rgba(44,48,52,0.4)';
-      const figmaTextSecondary = isDark ? 'rgba(236,238,239,0.6)' : 'rgba(44,48,52,0.6)';
-      const figmaWhite = isDark ? 'rgba(23,26,28,0.9)' : 'rgba(255,255,255,0.9)';
+      const figmaCardBg = isDark ? colors.carbon850 : '#F7F4EF';
+      const figmaBorder = isDark ? colors.graphite700 : '#E6E0D6';
+      const figmaTextDark = isDark ? colors.titanium100 : '#16233B';
+      const figmaTextLabel = isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)';
+      const figmaTextSecondary = isDark ? 'rgba(236,230,221,0.6)' : 'rgba(22,35,59,0.68)';
+      const figmaWhite = isDark ? 'rgba(22,35,59,0.9)' : 'rgba(255,255,255,0.9)';
 
       return (
         <TouchableOpacity
@@ -180,7 +182,7 @@ export default function SearchResultsScreen() {
                   left: 16,
                   paddingHorizontal: 12,
                   paddingVertical: 4,
-                  backgroundColor: '#1F2225',
+                  backgroundColor: '#16233B',
                   borderRadius: 4,
                 }}
               >
@@ -225,7 +227,7 @@ export default function SearchResultsScreen() {
                 color: figmaTextSecondary,
               }}
             >
-              {distance} • {location}
+              {location}
             </Text>
 
             {/* Spacer before pricing */}
@@ -271,7 +273,7 @@ export default function SearchResultsScreen() {
       {/* ── Header with blur backdrop ──────────────────────────────── */}
       <View
         style={{
-          backgroundColor: isDark ? 'rgba(23,26,28,0.8)' : 'rgba(255,255,255,0.8)',
+          backgroundColor: isDark ? 'rgba(22,35,59,0.8)' : 'rgba(255,255,255,0.8)',
           paddingTop: spacing.xxxxxl,
           paddingHorizontal: 0,
         }}
@@ -316,7 +318,8 @@ export default function SearchResultsScreen() {
                 letterSpacing: 0.003,
               }}
             >
-              {params.query || params.activity || 'All Gear'}
+              {params.query ||
+                (params.category ? CATEGORY_LABELS[params.category] : 'All equipment')}
             </Text>
             <TouchableOpacity
               onPress={() => router.back()}
@@ -340,7 +343,7 @@ export default function SearchResultsScreen() {
             }}
             accessibilityLabel="Open filters"
           >
-            <AppIcon name="filters" size={14} color={colors.signalLime} />
+            <AppIcon name="filters" size={14} color={colors.accent} />
           </TouchableOpacity>
         </View>
 
@@ -379,7 +382,7 @@ export default function SearchResultsScreen() {
                   lineHeight: rf(15),
                   letterSpacing: 0.5,
                   textTransform: 'uppercase',
-                  color: isDark ? 'rgba(236,238,239,0.4)' : 'rgba(44,48,52,0.4)',
+                  color: isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)',
                 }}
               >
                 Search Results
@@ -413,7 +416,7 @@ export default function SearchResultsScreen() {
                 style={{
                   paddingHorizontal: 16,
                   paddingVertical: 6,
-                  backgroundColor: !showMap ? (isDark ? colors.carbon950 : '#1F2225') : 'transparent',
+                  backgroundColor: !showMap ? (isDark ? colors.carbon950 : '#16233B') : 'transparent',
                   borderRadius: 7,
                 }}
               >
@@ -424,7 +427,7 @@ export default function SearchResultsScreen() {
                     lineHeight: rf(15),
                     letterSpacing: 1,
                     textTransform: 'uppercase',
-                    color: !showMap ? colors.white : (isDark ? 'rgba(236,238,239,0.4)' : 'rgba(44,48,52,0.4)'),
+                    color: !showMap ? colors.white : (isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)'),
                   }}
                 >
                   List
@@ -435,7 +438,7 @@ export default function SearchResultsScreen() {
                 style={{
                   paddingHorizontal: 16,
                   paddingVertical: 6,
-                  backgroundColor: showMap ? (isDark ? colors.carbon950 : '#1F2225') : 'transparent',
+                  backgroundColor: showMap ? (isDark ? colors.carbon950 : '#16233B') : 'transparent',
                   borderRadius: 7,
                 }}
               >
@@ -446,7 +449,7 @@ export default function SearchResultsScreen() {
                     lineHeight: rf(15),
                     letterSpacing: 1,
                     textTransform: 'uppercase',
-                    color: showMap ? colors.white : (isDark ? 'rgba(236,238,239,0.4)' : 'rgba(44,48,52,0.4)'),
+                    color: showMap ? colors.white : (isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)'),
                   }}
                 >
                   Map
@@ -663,7 +666,7 @@ function MapPreview({
             padding: 4,
             backgroundColor: colors.white,
             borderWidth: 1,
-            borderColor: '#DDE1E3',
+            borderColor: '#E6E0D6',
             borderRadius: radius.card,
             gap: 0,
           }}
@@ -704,7 +707,7 @@ function MapPreview({
                 lineHeight: rf(15),
                 letterSpacing: 1,
                 textTransform: 'uppercase',
-                color: 'rgba(44,48,52,0.4)',
+                color: 'rgba(22,35,59,0.68)',
               }}
             >
               Map
@@ -855,7 +858,7 @@ function MapPreview({
                       color: '#0F172A',
                     }}
                   >
-                    ${(previewListing.dailyPrice / 100).toFixed(0)}
+                    {formatMoney(previewListing.dailyPrice)}
                   </Text>
                   <TouchableOpacity
                     onPress={() => onListingPress(previewListing.id)}

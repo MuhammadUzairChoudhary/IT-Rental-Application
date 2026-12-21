@@ -19,7 +19,7 @@ export default function IssueDetailScreen() {
           headerTitle: `Issue ${issueId ? issueId.slice(0, 8) : ''}`,
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.textPrimary,
-          headerLeft: () => <BackButton />,
+          headerLeft: () => <BackButton inHeader />,
         }}
       />
       <EmptyState

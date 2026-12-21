@@ -1,3 +1,6 @@
+import { Image, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { radius } from '../../../theme/spacing';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
@@ -24,9 +27,8 @@ import { getAnalyticsService } from '../../../services/analytics';
 import { calculateRentalDays, formatMoney } from '../../../utils/money';
 import type { PendingAuthIntent } from '../../../types/auth-intent';
 
-const FEE_RATE = 0.1;
-const PROTECTION_RATE = 0.03;
-const TAX_RATE = 0.05;
+import { RentalCalendar } from '../../../components/rental/RentalCalendar';
+import { calculateRentalTerms } from '../../../utils/rentalTerms';
 
 export default function RentalRequestScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
@@ -40,8 +42,6 @@ export default function RentalRequestScreen() {
   const [endDate, setEndDate] = useState(draft.endDate ?? '');
   const [pickupWindow, setPickupWindow] = useState('');
   const [intendedUse, setIntendedUse] = useState(draft.intendedUse ?? '');
-  const [destination, setDestination] = useState('');
-  const [messageToOwner, setMessageToOwner] = useState('');
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -63,11 +63,11 @@ export default function RentalRequestScreen() {
   }, [startDate, endDate]);
 
   const dailyPrice = listing?.dailyPrice ?? 0;
-  const rentalCharge = dailyPrice * days;
-  const serviceFee = Math.round(rentalCharge * FEE_RATE);
-  const protectionFee = Math.round(rentalCharge * PROTECTION_RATE);
-  const taxes = Math.round(rentalCharge * TAX_RATE);
-  const totalCharge = rentalCharge + serviceFee + protectionFee + taxes;
+  // The same sums the saved request uses, so the total shown is the total kept.
+  const terms = listing && days > 0 ? calculateRentalTerms(listing, startDate, endDate) : null;
+  const rentalCharge = terms?.rentalCharge ?? 0;
+  const serviceFee = terms?.fees ?? 0;
+  const totalCharge = rentalCharge + serviceFee;
   const depositAmount = listing?.depositAmount ?? 0;
 
   const isDateValid = days > 0;
@@ -156,7 +156,7 @@ export default function RentalRequestScreen() {
             headerTitle: 'Rental Request',
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.textPrimary,
-            headerLeft: () => <BackButton />,
+            headerLeft: () => <BackButton inHeader />,
           }}
         />
         <ErrorState onRetry={() => refetch()} />
@@ -165,6 +165,32 @@ export default function RentalRequestScreen() {
   }
 
   const gearItem = listing.gearItem;
+
+  if (user && listing.ownerId === user.id) {
+    return (
+      <Screen>
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            headerTitle: 'Rental Request',
+            headerStyle: { backgroundColor: colors.background },
+            headerTintColor: colors.textPrimary,
+            headerLeft: () => <BackButton inHeader />,
+          }}
+        />
+        <View style={{ paddingTop: spacing.xxxl, gap: spacing.md }}>
+          <AppText variant="titleLarge" align="center">
+            This is your own item
+          </AppText>
+          <AppButton
+            title="Edit this item"
+            onPress={() => router.replace(ROUTES.OWNER.EDIT_LISTING(listing.id))}
+            fullWidth
+          />
+        </View>
+      </Screen>
+    );
+  }
 
   // ── Blocked state — a listing of the requester is currently rented out ──
   if (hostingBlock.length > 0) {
@@ -180,7 +206,7 @@ export default function RentalRequestScreen() {
             headerTitle: 'Rental Request',
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.textPrimary,
-            headerLeft: () => <BackButton />,
+            headerLeft: () => <BackButton inHeader />,
           }}
         />
         <View style={{ paddingTop: spacing.xxxl, gap: spacing.md }}>
@@ -212,24 +238,29 @@ export default function RentalRequestScreen() {
           headerTitle: 'Rental Request',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.textPrimary,
-          headerLeft: () => <BackButton />,
+          headerLeft: () => <BackButton inHeader />,
         }}
       />
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxxxl, gap: spacing.xxl }}>
         {/* Equipment summary */}
-        <Card>
-          <View style={{ gap: spacing.md }}>
+        <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', paddingTop: spacing.lg }}>
+          {listing.images?.[0] ? (
+            <Image
+              source={{ uri: listing.images[0].storagePath }}
+              accessibilityLabel={`Photo of ${gearItem?.name ?? 'item'}`}
+              style={{ width: 88, height: 88, borderRadius: radius.image, backgroundColor: colors.surface }}
+            />
+          ) : null}
+          <View style={{ flex: 1, gap: spacing.xs }}>
             <AppText variant="titleMedium">{gearItem?.name ?? 'Equipment'}</AppText>
-            {(gearItem?.brand || gearItem?.model) && (
-              <AppText variant="bodyMedium" color="textSecondary">
-                {[gearItem?.brand, gearItem?.model].filter(Boolean).join(' ')}
-              </AppText>
-            )}
-            <AppText variant="bodySmall" color="textTertiary">
-              {formatMoney(dailyPrice)}/day · Deposit: {formatMoney(depositAmount)}
+            <AppText variant="bodyMedium" mono>
+              {formatMoney(dailyPrice)}/day
+            </AppText>
+            <AppText variant="bodySmall" color="textSecondary">
+              Deposit {formatMoney(depositAmount)}
             </AppText>
           </View>
-        </Card>
+        </View>
 
         {/* Owner summary */}
         {listing.owner && <OwnerSummaryCard owner={listing.owner} compact />}
@@ -240,9 +271,20 @@ export default function RentalRequestScreen() {
         <View style={{ gap: spacing.md }}>
           <AppText variant="titleSmall">Rental Dates</AppText>
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
-            <DateInput label="Pickup date" value={startDate} onChange={setStartDate} />
-            <DateInput label="Return date" value={endDate} onChange={setEndDate} />
+            <DateInput label="Pickup date" value={startDate} />
+            <DateInput label="Return date" value={endDate} />
           </View>
+          <RentalCalendar
+            startDate={startDate}
+            endDate={endDate}
+            onChange={(start, end) => {
+              setStartDate(start);
+              setEndDate(end);
+            }}
+          />
+          <AppText variant="bodySmall" color="textTertiary">
+            Tap your pickup day, then your return day.
+          </AppText>
           {days > 0 && (
             <AppText variant="bodyMedium" color="textSecondary">
               {days} day{days > 1 ? 's' : ''}
@@ -266,27 +308,9 @@ export default function RentalRequestScreen() {
           label="How will you use this equipment?"
           value={intendedUse}
           onChangeText={setIntendedUse}
-          placeholder="e.g. Backpacking trip in the Wallowas"
+          placeholder="e.g. Laptops for a two-day training"
           multiline
           hint="This helps the owner understand your needs"
-        />
-
-        {/* Destination */}
-        <TextInput
-          label="General destination (optional)"
-          value={destination}
-          onChangeText={setDestination}
-          placeholder="e.g. Wallowa Mountains, OR"
-          hint="Where will you be taking the equipment?"
-        />
-
-        {/* Message to owner */}
-        <TextInput
-          label="Message to owner (optional)"
-          value={messageToOwner}
-          onChangeText={setMessageToOwner}
-          placeholder="Any questions or special requests?"
-          multiline
         />
 
         <Divider />
@@ -298,8 +322,8 @@ export default function RentalRequestScreen() {
             days={days}
             rentalCharge={rentalCharge}
             serviceFee={serviceFee}
-            protectionFee={protectionFee}
-            taxes={taxes}
+            protectionFee={0}
+            taxes={0}
             totalCharge={totalCharge}
             depositAmount={depositAmount}
           />
@@ -310,7 +334,7 @@ export default function RentalRequestScreen() {
           <View style={{ gap: spacing.sm }}>
             <AppText variant="titleSmall">Payment method</AppText>
             <AppText variant="bodyMedium" color="textTertiary">
-              Payment integration will be available in a future update.
+              No online payment. You pay the shop when you pick up.
             </AppText>
           </View>
         </Card>
@@ -319,15 +343,22 @@ export default function RentalRequestScreen() {
 
         {/* Terms acceptance */}
         <View style={{ gap: spacing.md }}>
-          <AppButton
-            title={agreeToTerms ? '✓ I agree to the terms' : 'I agree to the terms'}
+          <Pressable
             onPress={() => setAgreeToTerms(!agreeToTerms)}
-            variant={agreeToTerms ? 'primary' : 'secondary'}
-            fullWidth
-          />
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: agreeToTerms }}
+            accessibilityLabel="I agree to the terms"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 }}
+          >
+            <Ionicons
+              name={agreeToTerms ? 'checkbox' : 'square-outline'}
+              size={24}
+              color={agreeToTerms ? colors.textPrimary : colors.textTertiary}
+            />
+            <AppText variant="bodyMedium">I agree to the terms</AppText>
+          </Pressable>
           <AppText variant="bodySmall" color="textTertiary">
-            By agreeing, you accept the cancellation, damage, and cleaning policies set by the
-            owner.
+            By agreeing, you accept the shop's rental rules.
           </AppText>
         </View>
 
@@ -349,22 +380,14 @@ export default function RentalRequestScreen() {
           loading={createRental.isPending}
         />
         <AppText variant="bodySmall" color="textTertiary" align="center">
-          You won't be charged yet. The owner will confirm your request.
+          You won't be charged yet. The shop will confirm your request.
         </AppText>
       </ScrollView>
     </Screen>
   );
 }
 
-function DateInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (val: string) => void;
-}) {
+function DateInput({ label, value }: { label: string; value: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, gap: spacing.xs }}>
@@ -383,7 +406,7 @@ function DateInput({
         }}
       >
         <AppText variant="bodyMedium" mono color={value ? 'textPrimary' : 'textTertiary'}>
-          {value || 'Select date'}
+          {value || 'Not picked'}
         </AppText>
       </View>
     </View>

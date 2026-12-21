@@ -163,13 +163,13 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
                   width: 24,
                   height: 24,
                   borderRadius: 12,
-                  backgroundColor: colors.signalLime,
+                  backgroundColor: colors.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                   opacity: nodeOpacity,
                 }}
               >
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.carbon950 }} />
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.white }} />
               </Animated.View>
             </View>
             {!isLast && (
@@ -186,7 +186,7 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
                   style={{
                     width: '100%',
                     height: 2,
-                    backgroundColor: colors.signalLime,
+                    backgroundColor: colors.primary,
                     transform: [{ scaleX: segmentScale }],
                     transformOrigin: 'left center',
                   }}

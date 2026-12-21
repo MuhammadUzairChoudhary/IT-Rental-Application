@@ -1,6 +1,8 @@
+import { db, defined, LISTING_SELECT, RENTAL_SELECT, toListing, toRental, unwrap } from './supabase/shared';
 import type { Rental, CreateRentalRequestInput, UpdateRentalInput } from '../types/rental';
 import { mockRentals, mockListings } from '../mocks/data';
 import { generateId } from '../utils/format';
+import { calculateRentalTerms } from '../utils/rentalTerms';
 import { isUserActivelyHosting, isUserActivelyRenting } from '../utils/rentalConflict';
 
 export interface RentalsRepository {
@@ -44,12 +46,7 @@ export class MockRentalsRepository implements RentalsRepository {
       );
     }
 
-    const startDate = new Date(input.startDate);
-    const endDate = new Date(input.endDate);
-    const days = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / 86400000));
-    const rentalCharge = listing.dailyPrice * days;
-    const feeRate = 0.1;
-    const fees = Math.round(rentalCharge * feeRate);
+    const terms = calculateRentalTerms(listing, input.startDate, input.endDate);
 
     const rental: Rental = {
       id: `rental-${generateId()}`,
@@ -62,10 +59,7 @@ export class MockRentalsRepository implements RentalsRepository {
       pickupWindow: input.pickupWindow ?? null,
       returnWindow: input.returnWindow ?? null,
       intendedUse: input.intendedUse ?? null,
-      rentalCharge,
-      fees,
-      depositHold: listing.depositAmount,
-      lateFeePerDay: Math.round(listing.dailyPrice * 0.05),
+      ...terms,
       status: 'request_sent',
       rentToOwnCreditApplied: 0,
       convertedToPurchaseAt: null,
@@ -92,19 +86,80 @@ export class MockRentalsRepository implements RentalsRepository {
 }
 
 export class SupabaseRentalsRepository implements RentalsRepository {
-  async getUserRentals(_userId: string): Promise<Rental[]> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async getUserRentals(userId: string): Promise<Rental[]> {
+    const rows = unwrap(
+      await db()
+        .from('rentals')
+        .select(RENTAL_SELECT)
+        .or(`renter_id.eq.${userId},owner_id.eq.${userId}`)
+        .order('created_at', { ascending: false }),
+    );
+    return (rows ?? []).map(toRental);
   }
 
-  async getRentalById(_id: string): Promise<Rental | null> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async getRentalById(id: string): Promise<Rental | null> {
+    const row = unwrap(await db().from('rentals').select(RENTAL_SELECT).eq('id', id).maybeSingle());
+    return row ? toRental(row) : null;
   }
 
-  async createRentalRequest(_input: CreateRentalRequestInput): Promise<Rental> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async createRentalRequest(input: CreateRentalRequestInput): Promise<Rental> {
+    const listingRow = unwrap(
+      await db().from('listings').select(LISTING_SELECT).eq('id', input.listingId).maybeSingle(),
+    );
+    if (!listingRow) throw new Error('Listing not found');
+    const listing = toListing(listingRow);
+    if (listing.availabilityStatus !== 'available' || listing.publishedStatus !== 'published') {
+      throw new Error('Listing is not available');
+    }
+    if (listing.ownerId === input.renterId) throw new Error('You cannot rent your own listing');
+
+    const terms = calculateRentalTerms(listing, input.startDate, input.endDate);
+    const created = unwrap(
+      await db()
+        .from('rentals')
+        .insert({
+          listing_id: input.listingId,
+          renter_id: input.renterId,
+          owner_id: listing.ownerId,
+          start_date: input.startDate,
+          end_date: input.endDate,
+          due_date: input.endDate,
+          pickup_window: input.pickupWindow ?? null,
+          return_window: input.returnWindow ?? null,
+          intended_use: input.intendedUse ?? null,
+          rental_charge: terms.rentalCharge,
+          fees: terms.fees,
+          deposit_hold: terms.depositHold,
+          late_fee_per_day: terms.lateFeePerDay,
+        })
+        .select('id')
+        .single(),
+    ) as { id: string };
+    const rental = await this.getRentalById(created.id);
+    if (!rental) throw new Error('The request was saved but could not be loaded');
+    return rental;
   }
 
-  async updateRental(_id: string, _input: UpdateRentalInput): Promise<Rental> {
-    throw new Error('Not implemented. Connect Supabase when ready.');
+  async updateRental(id: string, input: UpdateRentalInput): Promise<Rental> {
+    unwrap(
+      await db()
+        .from('rentals')
+        .update(
+          defined({
+            status: input.status,
+            pickup_window: input.pickupWindow,
+            return_window: input.returnWindow,
+            due_date: input.dueDate,
+            late_fee_per_day: input.lateFeePerDay,
+            rent_to_own_credit_applied: input.rentToOwnCreditApplied,
+            converted_to_purchase_at: input.convertedToPurchaseAt,
+            accepted_terms_snapshot: input.acceptedTermsSnapshot,
+          }),
+        )
+        .eq('id', id),
+    );
+    const rental = await this.getRentalById(id);
+    if (!rental) throw new Error(`Rental ${id} not found`);
+    return rental;
   }
 }

@@ -229,8 +229,8 @@ export default function RentalsScreen() {
             <EmptyState
               icon="calendar-outline"
               title="No rentals yet"
-              description="Rent gear from nearby owners — requests, pickups, and returns will appear here."
-              actionLabel="Find Gear"
+              description="Rent equipment from nearby shops — requests, pickups, and returns will appear here."
+              actionLabel="Find Equipment"
               onAction={() => router.push(ROUTES.TABS.DISCOVER)}
             />
           </View>
@@ -243,16 +243,16 @@ export default function RentalsScreen() {
               <EmptyState
                 icon="bag-handle-outline"
                 title="Nothing borrowed yet"
-                description="Gear you're renting from owners — requests, pickups, and returns will appear here."
-                actionLabel="Find Gear"
+                description="Equipment you're renting from shops — requests, pickups, and returns will appear here."
+                actionLabel="Find Equipment"
                 onAction={() => router.push(ROUTES.TABS.DISCOVER)}
               />
             ) : (
               <EmptyState
                 icon="pricetag-outline"
                 title="Nothing lent out yet"
-                description="When someone books your listed gear, the rental will appear here."
-                actionLabel="List Gear"
+                description="When someone books your listed equipment, the rental will appear here."
+                actionLabel="Add Equipment"
                 onAction={() => router.push('/owner/listing/new')}
               />
             )}
@@ -282,7 +282,7 @@ export default function RentalsScreen() {
               refreshing={isFetching}
               onRefresh={refetch}
               tintColor={colors.graphite500}
-              colors={[colors.signalLime]}
+              colors={[colors.primary]}
             />
           }
         />

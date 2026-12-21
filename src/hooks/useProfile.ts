@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS, QUERY_CONFIG } from '../constants/api';
 import { getRepositories } from '../repositories';
-import type { ProfileUpdateInput } from '../types/profile';
+import type { ProfileUpdateInput, ShopProfileInput } from '../types/profile';
 
 export function useProfile(userId: string) {
   return useQuery({
@@ -12,6 +12,27 @@ export function useProfile(userId: string) {
     staleTime: QUERY_CONFIG.defaultStaleTime,
     gcTime: QUERY_CONFIG.defaultGcTime,
     enabled: Boolean(userId),
+  });
+}
+
+export function useShopProfile(userId: string) {
+  return useQuery({
+    queryKey: QUERY_KEYS.profile.shop(userId),
+    queryFn: () => getRepositories().profiles.getShopProfile(userId),
+    staleTime: 0,
+    enabled: Boolean(userId),
+  });
+}
+
+export function useSaveShopProfile(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ShopProfileInput) =>
+      getRepositories().profiles.saveShopProfile(userId, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profile.shop(userId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profile.byId(userId) });
+    },
   });
 }
 

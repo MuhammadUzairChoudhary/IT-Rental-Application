@@ -11,9 +11,9 @@ interface AvailabilityBadgeProps {
 }
 
 const STATUS_CONFIG: Record<AvailabilityStatus, { label: string; bg: string; dot: string }> = {
-  available: { label: 'Available', bg: '#14291B', dot: '#73D98B' },
-  unavailable: { label: 'Unavailable', bg: '#321817', dot: '#FF6B65' },
-  booked: { label: 'Booked', bg: '#2F2914', dot: '#F2C94C' },
+  available: { label: 'Available', bg: '#E7F4EC', dot: '#1E7A46' },
+  unavailable: { label: 'Unavailable', bg: '#FDECEA', dot: '#B3261E' },
+  booked: { label: 'Booked', bg: '#FDF1DC', dot: '#8A5A00' },
 };
 
 export function AvailabilityBadge({ status, testID }: AvailabilityBadgeProps) {

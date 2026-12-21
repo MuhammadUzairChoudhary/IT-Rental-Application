@@ -86,7 +86,7 @@ export function ConversationCard({
                 borderRadius: 10,
                 borderWidth: 2,
                 borderColor: selected ? colors.white : colors.graphite300,
-                backgroundColor: selected ? colors.signalLime : colors.white,
+                backgroundColor: selected ? colors.primary : colors.white,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -98,7 +98,7 @@ export function ConversationCard({
                     fontFamily: fontFamilies.inter.bold,
                     fontSize: rf(10),
                     lineHeight: rf(12),
-                    color: colors.carbon950,
+                    color: colors.white,
                   }}
                 >
                   ✓

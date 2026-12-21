@@ -1,23 +1,28 @@
-import { TextStyle } from 'react-native';
+import { Platform, TextStyle } from 'react-native';
 import { rf, rlh } from './responsiveFont';
+
+// Web needs a fallback list, or text is drawn in a serif until the font arrives.
+const family = (name: string, fallback = 'system-ui, sans-serif') =>
+  Platform.OS === 'web' ? `${name}, ${fallback}` : name;
+const mono = (name: string) => family(name, 'ui-monospace, monospace');
 
 export const fontFamilies = {
   spaceGrotesk: {
-    regular: 'SpaceGrotesk_400Regular',
-    medium: 'SpaceGrotesk_500Medium',
-    semiBold: 'SpaceGrotesk_600SemiBold',
-    bold: 'SpaceGrotesk_700Bold',
+    regular: family('SpaceGrotesk_400Regular'),
+    medium: family('SpaceGrotesk_500Medium'),
+    semiBold: family('SpaceGrotesk_600SemiBold'),
+    bold: family('SpaceGrotesk_700Bold'),
   },
   inter: {
-    regular: 'Inter_400Regular',
-    medium: 'Inter_500Medium',
-    semiBold: 'Inter_600SemiBold',
-    bold: 'Inter_700Bold',
+    regular: family('Inter_400Regular'),
+    medium: family('Inter_500Medium'),
+    semiBold: family('Inter_600SemiBold'),
+    bold: family('Inter_700Bold'),
   },
   ibmPlexMono: {
-    regular: 'IBMPlexMono_400Regular',
-    medium: 'IBMPlexMono_500Medium',
-    semiBold: 'IBMPlexMono_600SemiBold',
+    regular: mono('IBMPlexMono_400Regular'),
+    medium: mono('IBMPlexMono_500Medium'),
+    semiBold: mono('IBMPlexMono_600SemiBold'),
   },
 } as const;
 

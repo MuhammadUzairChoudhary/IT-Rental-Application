@@ -114,7 +114,7 @@ export function CustomTabBar({ state, descriptors, navigation, insets, badgeCoun
                   width: 28,
                   height: 2,
                   borderRadius: 1,
-                  backgroundColor: colors.signalLime,
+                  backgroundColor: colors.primary,
                 }}
               />
             )}

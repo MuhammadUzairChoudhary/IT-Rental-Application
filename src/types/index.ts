@@ -1,6 +1,6 @@
 export type { VerificationStatus, Profile, ProfileUpdateInput } from './profile';
 
-export type { ShopProfile } from './profile';
+export type { ShopProfile, ShopProfileInput } from './profile';
 
 export type {
   GearCategory,
@@ -19,6 +19,7 @@ export type {
   Listing,
   ListingCreateInput,
   ListingUpdateInput,
+  ListingSaveInput,
   SavedListing,
 } from './listing';
 

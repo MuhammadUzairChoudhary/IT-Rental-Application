@@ -8,6 +8,7 @@ import type {
   Review,
   ConditionRecord,
   Issue,
+  ShopProfile,
 } from '../types';
 import type { GearCategory } from '../types/gear';
 
@@ -26,7 +27,7 @@ export const mockProfiles: Profile[] = [
     fullName: 'Ahmed Raza',
     avatarUrl: 'https://randomuser.me/api/portraits/men/32.jpg',
     location: 'Blue Area, Islamabad',
-    bio: 'IT equipment retailer in Blue Area, Islamabad. Laptops, desktops, and networking gear.',
+    bio: 'IT equipment retailer in Blue Area, Islamabad. Laptops, desktops, and networking equipment.',
     isRenter: true,
     isOwner: true,
     verificationStatus: 'verified',
@@ -99,6 +100,14 @@ export const mockProfiles: Profile[] = [
 ];
 
 export const mockProfile = mockProfiles[0]!;
+
+/** Shop details for the owners above, keyed by user id. */
+export const mockShopProfiles: Record<string, ShopProfile> = {
+  'user-1': { shopName: 'Ahmed Raza IT', area: 'Blue Area, Islamabad', address: 'Shop 12, Blue Area, Islamabad', contactPhone: '+92 300 0000001', whatsappNumber: '+92 300 0000001', openingHours: 'Mon-Sat 10:00-20:00', verified: true },
+  'user-3': { shopName: 'Ali Computers', area: 'Blue Area, Islamabad', address: null, contactPhone: null, whatsappNumber: null, openingHours: null, verified: true },
+  'user-4': { shopName: 'Fatima Sheikh IT', area: 'G-10, Islamabad', address: null, contactPhone: null, whatsappNumber: null, openingHours: null, verified: true },
+  'user-5': { shopName: 'Usman Tech', area: 'Blue Area, Islamabad', address: null, contactPhone: null, whatsappNumber: null, openingHours: null, verified: false },
+};
 
 // ============================================================================
 // GEAR ITEMS — IT equipment (Blue Area shops)
@@ -409,44 +418,43 @@ function gearImage(listingId: string, id: string, photoId: string, sortOrder = 0
 // ============================================================================
 const listingImages: Record<string, ListingImage[]> = {
   'listing-1': [ // Dell Latitude 5430
-    gearImage('listing-1', 'img-1', '1527040417692-9c1e2e6c9b2a', 0, 'primary'),
-    gearImage('listing-1', 'img-2', '1550684968-5d2f2a9a0b6c', 1, 'gallery'),
+    gearImage('listing-1', 'img-1', '1588872657578-7efd1f1555ed', 0, 'primary'),
+    gearImage('listing-1', 'img-2', '1593642632823-8f785ba67e45', 1, 'gallery'),
   ],
   'listing-2': [ // MacBook Pro M2
-    gearImage('listing-2', 'img-3', '1550009158-9a26797783b2', 0, 'primary'),
+    gearImage('listing-2', 'img-3', '1541807084-5c52b6b3adef', 0, 'primary'),
     gearImage('listing-2', 'img-4', '1517336714731-489689fd1ca8', 1, 'gallery'),
   ],
   'listing-3': [ // HP Pavilion Desktop
-    gearImage('listing-3', 'img-5', '1587203397464-5de4dd864b1c', 0, 'primary'),
-    gearImage('listing-3', 'img-6', '1555195906-d7d0f6c4b2c8', 1, 'gallery'),
+    gearImage('listing-3', 'img-5', '1593640408182-31c70c8268f5', 0, 'primary'),
+    gearImage('listing-3', 'img-6', '1547082299-de196ea013d6', 1, 'gallery'),
   ],
   'listing-4': [ // LG 4K Monitor
-    gearImage('listing-4', 'img-7', '1527443224154-c4a3942dacac', 0, 'primary'),
-    gearImage('listing-4', 'img-8', '1541963463532-d68292c34b19', 1, 'gallery'),
+    gearImage('listing-4', 'img-7', '1586210579191-33b45e38fa2c', 0, 'primary'),
+    gearImage('listing-4', 'img-8', '1587831990711-23ca6441447b', 1, 'gallery'),
   ],
   'listing-5': [ // Epson Projector
-    gearImage('listing-5', 'img-9', '1519682329280-fd3c2e3f8c7b', 0, 'primary'),
-    gearImage('listing-5', 'img-10', '1545054190-7b7c9f7e6c2a', 1, 'gallery'),
+    gearImage('listing-5', 'img-9', '1535016120720-40c646be5580', 0, 'primary'),
+    gearImage('listing-5', 'img-10', '1478720568477-152d9b164e26', 1, 'gallery'),
   ],
   'listing-6': [ // TP-Link Router
-    gearImage('listing-6', 'img-11', '1544964631-f5c9b3a1b4a8', 0, 'primary'),
-    gearImage('listing-6', 'img-12', '1550751827-4bd374c3f58b', 1, 'gallery'),
+    gearImage('listing-6', 'img-11', '1606904825846-647eb07f5be2', 0, 'primary'),
+    gearImage('listing-6', 'img-12', '1544197150-b99a580bb7a8', 1, 'gallery'),
   ],
   'listing-7': [ // HP LaserJet Printer
-    gearImage('listing-7', 'img-13', '1587845999248-523c0b6924f6', 0, 'primary'),
-    gearImage('listing-7', 'img-14', '1527040417692-9c1e2e6c9b2a', 1, 'gallery'),
+    gearImage('listing-7', 'img-13', '1612815154858-60aa4c59eaa6', 0, 'primary'),
   ],
   'listing-8': [ // JBL Speaker
-    gearImage('listing-8', 'img-15', '1519389950473-47ba0277781c', 0, 'primary'),
-    gearImage('listing-8', 'img-16', '1529165726371-408b6e7e76d2', 1, 'gallery'),
+    gearImage('listing-8', 'img-15', '1608043152269-423dbba4e7e1', 0, 'primary'),
+    gearImage('listing-8', 'img-16', '1545454675-3531b543be5d', 1, 'gallery'),
   ],
   'listing-9': [ // Logitech Mouse
-    gearImage('listing-9', 'img-17', '1542362567-b07994427982', 0, 'primary'),
-    gearImage('listing-9', 'img-18', '1561618604-19fda29261f5', 1, 'gallery'),
+    gearImage('listing-9', 'img-17', '1527864550417-7fd91fc51a46', 0, 'primary'),
+    gearImage('listing-9', 'img-18', '1615663245857-ac93bb7c39e7', 1, 'gallery'),
   ],
   'listing-10': [ // Lenovo ThinkPad
-    gearImage('listing-10', 'img-19', '1527040417692-9c1e2e6c9b2a', 0, 'primary'),
-    gearImage('listing-10', 'img-20', '1550684968-5d2f2a9a0b6c', 1, 'gallery'),
+    gearImage('listing-10', 'img-19', '1593642632823-8f785ba67e45', 0, 'primary'),
+    gearImage('listing-10', 'img-20', '1588872657578-7efd1f1555ed', 1, 'gallery'),
   ],
 };
 

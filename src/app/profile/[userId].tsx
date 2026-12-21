@@ -26,7 +26,7 @@ import { rf } from '../../theme/responsiveFont';
 import { formatPresence, formatRelativeTime } from '../../utils/format';
 import { formatMoney } from '../../utils/money';
 import { ROUTES } from '../../constants/routes';
-import { mockReviews, mockProfiles } from '../../mocks/data';
+import { useUserReviews } from '../../hooks/useReviews';
 import { getProfileTrustBadges } from '../../utils/profile';
 import type { Review } from '../../types/review';
 import type { Listing } from '../../types/listing';
@@ -116,7 +116,7 @@ function ListingRow({
 /** Single review — reviewer identity, rating breakdown, feedback, date. */
 function ReviewCard({ review }: { review: Review }) {
   const { colors } = useTheme();
-  const reviewer = mockProfiles.find((p) => p.id === review.reviewerId);
+  const reviewer = review.reviewer;
 
   const breakdown: { label: string; value: number }[] = [
     { label: 'Communication', value: review.rating.communication },
@@ -195,10 +195,8 @@ export default function ProfileScreen() {
   const listingsHidden = isUserActivelyRenting(userRentals ?? [], userId ?? '');
   const visibleListings = listingsHidden ? [] : listings;
 
-  const reviews = useMemo(
-    () => mockReviews.filter((r) => r.reviewedUserId === userId),
-    [userId],
-  );
+  const { data: fetchedReviews } = useUserReviews(userId ?? '');
+  const reviews = fetchedReviews ?? [];
 
   const presence = formatPresence(profile?.lastActiveAt ?? null);
   const trustBadges = profile ? getProfileTrustBadges(profile) : [];

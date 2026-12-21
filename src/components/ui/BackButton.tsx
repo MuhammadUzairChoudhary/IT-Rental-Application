@@ -1,7 +1,8 @@
+import { Platform } from 'react-native';
 import React from 'react';
 import { router } from 'expo-router';
 import { useTheme } from '../../theme/ThemeContext';
-import { radius } from '../../theme/spacing';
+import { radius, spacing } from '../../theme/spacing';
 import { AlpinePressable } from './AlpinePressable';
 import { AppIcon } from './Icons';
 import {
@@ -26,6 +27,8 @@ interface BackButtonProps {
    */
   bare?: boolean;
   testID?: string;
+  /** Set when used as a navigation header's left button. */
+  inHeader?: boolean;
 }
 
 /**
@@ -36,7 +39,7 @@ interface BackButtonProps {
  * - Over an image (overContent): translucent fill + hairline, like the hero actions.
  * The visual is 40px, but hit slop keeps the touch target ≥44px.
  */
-export function BackButton({ onPress, overContent = false, bare = false, testID }: BackButtonProps) {
+export function BackButton({ onPress, overContent = false, bare = false, testID, inHeader = false }: BackButtonProps) {
   const { colors, isDark } = useTheme();
   const mode = resolveHeaderActionMode(bare, overContent);
 
@@ -45,6 +48,8 @@ export function BackButton({ onPress, overContent = false, bare = false, testID 
       onPress={onPress ?? (() => router.back())}
       hitSlopSize="sm"
       style={{
+        // Native headers inset their buttons; the web one does not.
+        marginHorizontal: inHeader && Platform.OS === 'web' ? spacing.md : 0,
         width: 40,
         height: 40,
         borderRadius: radius.card,

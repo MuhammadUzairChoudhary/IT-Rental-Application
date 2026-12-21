@@ -18,6 +18,9 @@ import { EmptyState } from '../../../components/feedback/EmptyState';
 import { useSearchListings } from '../../../hooks/useListings';
 import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { useSearchStore } from '../../../stores/useSearchStore';
+import { useLocationStore } from '../../../stores/useLocationStore';
+import { CityPicker } from '../../../components/ui/CityPicker';
+import { isInCity } from '../../../constants/cities';
 import { fontFamilies } from '../../../theme/typography';
 import { rf } from '../../../theme/responsiveFont';
 import { ROUTES } from '../../../constants/routes';
@@ -47,7 +50,7 @@ const CATEGORY_TABS: { type: GearCategory | null; label: string; icon: keyof typ
 
 const TRUST_POINTS: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string }[] = [
   { icon: 'shield-checkmark-outline', title: 'Verified shops', text: 'Look for the Verified badge on shops we have checked.' },
-  { icon: 'storefront-outline', title: 'Pick up at the shop', text: 'Collect and return in Blue Area, no couriers.' },
+  { icon: 'storefront-outline', title: 'Pick up at the shop', text: 'Collect and return at the shop, no couriers.' },
   { icon: 'receipt-outline', title: 'Clear prices', text: 'Rent, fees and deposit shown before you ask.' },
 ];
 
@@ -180,7 +183,9 @@ export default function DiscoverScreen() {
   const [selectedCategory, setSelectedCategory] = useState<GearCategory | null>(null);
 
   const { data, isLoading, isError, refetch } = useSearchListings({});
-  const listings = useMemo(() => data ?? [], [data]);
+  const { city, setCity } = useLocationStore();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const listings = useMemo(() => (data ?? []).filter((l) => isInCity(l.pickupArea, city)), [data, city]);
 
   const visible = useMemo(
     () => (selectedCategory ? listings.filter((l) => l.gearItem?.category === selectedCategory) : listings),
@@ -238,6 +243,7 @@ export default function DiscoverScreen() {
 
   return (
     <Screen safeArea={false} padded={false} scrollable={false}>
+      <CityPicker visible={pickerOpen} selected={city} onSelect={setCity} onClose={() => setPickerOpen(false)} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40, backgroundColor: colors.background }}>
         {/* ===== Hero: photo, headline, big search ===== */}
         <View style={{ backgroundColor: INK, paddingTop: 52, paddingBottom: 72, overflow: 'hidden' }}>
@@ -251,17 +257,23 @@ export default function DiscoverScreen() {
           ) : null}
           <View style={{ paddingHorizontal: SIDE, gap: 22 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel="Blue Area, Islamabad">
+              <TouchableOpacity
+                onPress={() => setPickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={`Location: ${city ?? 'All cities'}. Tap to change`}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+              >
                 <Ionicons name="location" size={16} color={AMBER} />
-                <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(14), color: '#FFFFFF' }}>Blue Area, Islamabad</Text>
-              </View>
+                <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(14), color: '#FFFFFF' }}>{city ?? 'All cities'}</Text>
+                <Ionicons name="chevron-down" size={14} color="#FFFFFF" />
+              </TouchableOpacity>
               <NotificationButton />
             </View>
             <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(27), lineHeight: rf(33), letterSpacing: -0.4, color: '#FFFFFF' }}>
               Need a laptop or projector? Rent it from a shop near you
             </Text>
             <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(15), lineHeight: rf(22), color: '#E6E0D6', marginTop: -8 }}>
-              Pick it up in Blue Area, use it for a day or a month, and bring it back. No couriers, no hassle.
+              Pick it up from the shop, use it for a day or a month, and bring it back. No couriers, no hassle.
             </Text>
           </View>
         </View>
@@ -356,7 +368,7 @@ export default function DiscoverScreen() {
           ) : (
             <>
               <TileRow
-                title={selectedCategory ? CATEGORY_LABELS[selectedCategory] : 'Popular in Blue Area'}
+                title={selectedCategory ? CATEGORY_LABELS[selectedCategory] : city ? `Popular in ${city}` : 'Popular near you'}
                 subtitle="Price per day, with the total for 3 days"
                 listings={visible}
                 onOpen={handleListingPress}
@@ -396,7 +408,7 @@ export default function DiscoverScreen() {
                   Own an IT shop?
                 </Text>
                 <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(15), lineHeight: rf(22), color: '#E6E0D6' }}>
-                  List your equipment and reach renters in Blue Area.
+                  List your equipment and reach renters in your city.
                 </Text>
                 <TouchableOpacity
                   onPress={handleListGear}

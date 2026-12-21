@@ -432,7 +432,7 @@ export default function ListingDetailScreen() {
             }}
             accessibilityLabel="Rent Now"
           >
-            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.2, textTransform: 'uppercase', color: colors.white }}>
+            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(15), lineHeight: rf(20), letterSpacing: 0.2, color: colors.white }}>
               Rent Now
             </Text>
             <AppIcon name="chevron-right" size={6.25} color={colors.white} />

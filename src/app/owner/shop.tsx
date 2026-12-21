@@ -27,7 +27,7 @@ interface ShopForm {
 
 const EMPTY: ShopForm = {
   shopName: '',
-  area: 'Blue Area, Islamabad',
+  area: '',
   address: '',
   contactPhone: '',
   whatsappNumber: '',
@@ -137,8 +137,8 @@ export default function ShopSetupScreen() {
           </AppText>
         </View>
         {field('shopName', 'Shop name', { required: true, placeholder: 'Ali Computers' })}
-        {field('area', 'Area', { placeholder: 'Blue Area, Islamabad' })}
-        {field('address', 'Address', { placeholder: 'Shop 12, Plot 5, Blue Area' })}
+        {field('area', 'Area and city', { placeholder: 'Gulberg, Lahore' })}
+        {field('address', 'Address', { placeholder: 'Shop 12, Plot 5, your market' })}
         {field('contactPhone', 'Phone', { keyboardType: 'phone-pad', placeholder: '+92 300 1234567' })}
         {field('whatsappNumber', 'WhatsApp number', {
           keyboardType: 'phone-pad',

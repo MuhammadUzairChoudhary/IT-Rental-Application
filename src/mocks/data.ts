@@ -99,6 +99,23 @@ export const mockProfiles: Profile[] = [
   },
 ];
 
+
+// More shops outside Islamabad, so the app is not tied to one area.
+const extraOwners: [string, string, string, string, number, number, boolean][] = [
+  // id, name, city label, bio, rating, count, verified
+  ['user-6', 'Hamza Butt', 'Gulberg, Lahore', 'Laptops and projectors on rent in Gulberg, Lahore.', 4.6, 17, true],
+  ['user-7', 'Zainab Qureshi', 'Saddar, Karachi', 'Office computers and networking gear, Saddar Karachi.', 4.9, 42, true],
+  ['user-8', 'Bilal Ahmed', 'Saddar, Rawalpindi', 'Printers, sound and laptops near Saddar, Rawalpindi.', 4.4, 9, true],
+  ['user-9', 'Imran Shah', 'University Road, Peshawar', 'Student laptops and projectors, University Road Peshawar.', 4.7, 13, true],
+];
+for (const [id, fullName, location, bio, ratingAverage, ratingCount, ok] of extraOwners) {
+  mockProfiles.push({
+    id, fullName, avatarUrl: null, location, bio, isRenter: true, isOwner: true,
+    verificationStatus: ok ? 'verified' : 'unverified', ratingAverage, ratingCount,
+    lastActiveAt: hoursAgo(3), createdAt: daysAgo(150), updatedAt: daysAgo(4),
+  } as Profile);
+}
+
 export const mockProfile = mockProfiles[0]!;
 
 /** Shop details for the owners above, keyed by user id. */
@@ -106,6 +123,10 @@ export const mockShopProfiles: Record<string, ShopProfile> = {
   'user-1': { shopName: 'Ahmed Raza IT', area: 'Blue Area, Islamabad', address: 'Shop 12, Blue Area, Islamabad', contactPhone: '+92 300 0000001', whatsappNumber: '+92 300 0000001', openingHours: 'Mon-Sat 10:00-20:00', verified: true },
   'user-3': { shopName: 'Ali Computers', area: 'Blue Area, Islamabad', address: null, contactPhone: null, whatsappNumber: null, openingHours: null, verified: true },
   'user-4': { shopName: 'Fatima Sheikh IT', area: 'G-10, Islamabad', address: null, contactPhone: null, whatsappNumber: null, openingHours: null, verified: true },
+  'user-6': { shopName: 'Butt Computers', area: 'Gulberg, Lahore', address: 'Shop 4, Gulberg III, Lahore', contactPhone: null, whatsappNumber: null, openingHours: 'Mon-Sat 11:00-21:00', verified: true },
+  'user-7': { shopName: 'Zainab Tech Hub', area: 'Saddar, Karachi', address: 'Shop 21, Saddar, Karachi', contactPhone: null, whatsappNumber: null, openingHours: 'Mon-Sat 10:00-20:00', verified: true },
+  'user-8': { shopName: 'Bilal Electronics', area: 'Saddar, Rawalpindi', address: null, contactPhone: null, whatsappNumber: null, openingHours: null, verified: true },
+  'user-9': { shopName: 'Imran Computers', area: 'University Road, Peshawar', address: null, contactPhone: null, whatsappNumber: null, openingHours: null, verified: true },
   'user-5': { shopName: 'Usman Tech', area: 'Blue Area, Islamabad', address: null, contactPhone: null, whatsappNumber: null, openingHours: null, verified: false },
 };
 
@@ -461,14 +482,14 @@ const listingImages: Record<string, ListingImage[]> = {
 // ============================================================================
 // LISTINGS — IT equipment (Blue Area, Islamabad)
 // ============================================================================
-export const mockListings: Listing[] = [
+const baseListings: Listing[] = [
   // Ahmed's listings
   {
     id: 'listing-1',
     gearItemId: 'gear-1',
     ownerId: 'user-1',
     dailyPrice: 250000,
-    depositAmount: 8500000,
+    depositAmount: 1500000,
     salePrice: 8500000,
     damageFeeFixed: 5000000,
     pickupArea: 'Blue Area, Islamabad - Shop 12',
@@ -491,7 +512,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-2',
     ownerId: 'user-1',
     dailyPrice: 750000,
-    depositAmount: 24000000,
+    depositAmount: 4000000,
     salePrice: 24000000,
     damageFeeFixed: 12000000,
     pickupArea: 'Blue Area, Islamabad - Shop 12',
@@ -515,7 +536,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-3',
     ownerId: 'user-3',
     dailyPrice: 150000,
-    depositAmount: 9500000,
+    depositAmount: 2000000,
     salePrice: 9500000,
     damageFeeFixed: 4000000,
     pickupArea: 'Blue Area, Islamabad - Ali Computers',
@@ -538,7 +559,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-4',
     ownerId: 'user-3',
     dailyPrice: 200000,
-    depositAmount: 6500000,
+    depositAmount: 1500000,
     salePrice: 6500000,
     damageFeeFixed: 3000000,
     pickupArea: 'Blue Area, Islamabad - Ali Computers',
@@ -562,7 +583,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-5',
     ownerId: 'user-4',
     dailyPrice: 300000,
-    depositAmount: 5500000,
+    depositAmount: 1500000,
     salePrice: 5500000,
     damageFeeFixed: 2500000,
     pickupArea: 'G-10 Markaz, Islamabad',
@@ -586,7 +607,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-6',
     ownerId: 'user-5',
     dailyPrice: 100000,
-    depositAmount: 1800000,
+    depositAmount: 500000,
     salePrice: 1800000,
     damageFeeFixed: 800000,
     pickupArea: 'Blue Area, Islamabad - Usman Tech',
@@ -609,7 +630,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-7',
     ownerId: 'user-5',
     dailyPrice: 180000,
-    depositAmount: 7500000,
+    depositAmount: 1500000,
     salePrice: 7500000,
     damageFeeFixed: 3500000,
     pickupArea: 'Blue Area, Islamabad - Usman Tech',
@@ -632,7 +653,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-8',
     ownerId: 'user-5',
     dailyPrice: 120000,
-    depositAmount: 4200000,
+    depositAmount: 1000000,
     salePrice: 4200000,
     damageFeeFixed: 2000000,
     pickupArea: 'Blue Area, Islamabad - Usman Tech',
@@ -655,7 +676,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-9',
     ownerId: 'user-1',
     dailyPrice: 50000,
-    depositAmount: 1500000,
+    depositAmount: 300000,
     salePrice: 1500000,
     damageFeeFixed: 500000,
     pickupArea: 'Blue Area, Islamabad - Shop 12',
@@ -679,7 +700,7 @@ export const mockListings: Listing[] = [
     gearItemId: 'gear-10',
     ownerId: 'user-3',
     dailyPrice: 400000,
-    depositAmount: 18000000,
+    depositAmount: 3000000,
     salePrice: 18000000,
     damageFeeFixed: 8000000,
     pickupArea: 'Blue Area, Islamabad - Ali Computers',
@@ -702,6 +723,55 @@ export const mockListings: Listing[] = [
 // ============================================================================
 // RENTALS
 // ============================================================================
+
+// ============================================================================
+// MORE LISTINGS — other cities (compact helper so each item is one line of data)
+// ============================================================================
+type ExtraSpec = {
+  n: number; owner: number; category: GearCategory; name: string; brand: string; model: string;
+  daily: number; deposit: number; sale: number | null; pickup: string; photo: string; photo2: string;
+  specs: Record<string, string | number>; about: string; condition?: 'a' | 'b' | 'c';
+};
+const EXTRA: ExtraSpec[] = [
+  { n: 11, owner: 5, category: 'laptops', name: 'Lenovo ThinkPad T14', brand: 'Lenovo', model: 'T14 Gen 3', daily: 200000, deposit: 1500000, sale: 7500000, pickup: 'Gulberg III, Lahore - Butt Computers', photo: '1588872657578-7efd1f1555ed', photo2: '1593642632823-8f785ba67e45', specs: { ram: '16 GB', storage: '512 GB SSD', cpu: 'Intel Core i5-1245U', os: 'Windows 11 Pro', screenSize: '14 inch', batteryHealth: 88 }, about: 'Tough business laptop with a great keyboard. Good for a week of office work or a university project.' },
+  { n: 12, owner: 5, category: 'monitors', name: 'Samsung 27" Full HD Monitor', brand: 'Samsung', model: 'S27', daily: 80000, deposit: 500000, sale: 3200000, pickup: 'Gulberg III, Lahore - Butt Computers', photo: '1586210579191-33b45e38fa2c', photo2: '1587831990711-23ca6441447b', specs: { screenSize: '27 inch', ports: 'HDMI, VGA' }, about: 'Clear 27-inch screen for a second display at your desk or a small event.' },
+  { n: 13, owner: 5, category: 'projectors', name: 'Epson Meeting Projector', brand: 'Epson', model: 'EB-X06', daily: 350000, deposit: 2500000, sale: null, pickup: 'Gulberg III, Lahore - Butt Computers', photo: '1535016120720-40c646be5580', photo2: '1478720568477-152d9b164e26', specs: { ports: 'HDMI, VGA, USB' }, about: 'Bright projector for presentations, workshops and film nights. Comes with a carry bag and HDMI cable.' },
+  { n: 14, owner: 6, category: 'laptops', name: 'HP EliteBook 840', brand: 'HP', model: 'EliteBook 840 G8', daily: 220000, deposit: 1800000, sale: 8500000, pickup: 'Saddar, Karachi - Zainab Tech Hub', photo: '1593642632823-8f785ba67e45', photo2: '1588872657578-7efd1f1555ed', specs: { ram: '16 GB', storage: '256 GB SSD', cpu: 'Intel Core i7-1165G7', os: 'Windows 11 Pro', screenSize: '14 inch', batteryHealth: 84 }, about: 'Light and fast. A good pick for meetings, travel and remote work.', condition: 'b' },
+  { n: 15, owner: 6, category: 'desktops', name: 'Dell OptiPlex Desktop', brand: 'Dell', model: 'OptiPlex 7090', daily: 150000, deposit: 1500000, sale: 6000000, pickup: 'Saddar, Karachi - Zainab Tech Hub', photo: '1593640408182-31c70c8268f5', photo2: '1547082299-de196ea013d6', specs: { ram: '16 GB', storage: '512 GB SSD', cpu: 'Intel Core i5-10500', os: 'Windows 11 Pro' }, about: 'Reliable office desktop. Good for a temporary workstation or a training room.' },
+  { n: 16, owner: 6, category: 'networking', name: 'TP-Link Wi-Fi 6 Router', brand: 'TP-Link', model: 'Archer AX23', daily: 60000, deposit: 400000, sale: 1800000, pickup: 'Saddar, Karachi - Zainab Tech Hub', photo: '1606904825846-647eb07f5be2', photo2: '1544197150-b99a580bb7a8', specs: { ports: '4x Gigabit LAN, 1x WAN' }, about: 'Fast Wi-Fi 6 router for events, pop-up offices and short stays.' },
+  { n: 17, owner: 7, category: 'printers', name: 'Canon Laser Printer', brand: 'Canon', model: 'LBP6030', daily: 70000, deposit: 700000, sale: 2200000, pickup: 'Saddar, Rawalpindi - Bilal Electronics', photo: '1612815154858-60aa4c59eaa6', photo2: '1612815154858-60aa4c59eaa6', specs: { ports: 'USB' }, about: 'Compact black-and-white laser printer, ideal for exam season or office rush weeks.' },
+  { n: 18, owner: 7, category: 'audio_video', name: 'JBL Party Speaker', brand: 'JBL', model: 'PartyBox 110', daily: 250000, deposit: 1500000, sale: null, pickup: 'Saddar, Rawalpindi - Bilal Electronics', photo: '1608043152269-423dbba4e7e1', photo2: '1545454675-3531b543be5d', specs: { ports: 'Bluetooth, USB, AUX' }, about: 'Loud, clear sound for weddings, mehndi nights and office events.' },
+  { n: 19, owner: 7, category: 'laptops', name: 'Apple MacBook Air M1', brand: 'Apple', model: 'MacBook Air M1', daily: 500000, deposit: 3000000, sale: 15500000, pickup: 'Saddar, Rawalpindi - Bilal Electronics', photo: '1541807084-5c52b6b3adef', photo2: '1517336714731-489689fd1ca8', specs: { ram: '8 GB', storage: '256 GB SSD', cpu: 'Apple M1', os: 'macOS', screenSize: '13.3 inch', batteryHealth: 91 }, about: 'Quiet, light and long on battery. Perfect for designers and students.' },
+  { n: 20, owner: 8, category: 'laptops', name: 'ASUS VivoBook 15', brand: 'ASUS', model: 'VivoBook X515', daily: 140000, deposit: 1000000, sale: 5200000, pickup: 'University Road, Peshawar - Imran Computers', photo: '1588872657578-7efd1f1555ed', photo2: '1593642632823-8f785ba67e45', specs: { ram: '8 GB', storage: '512 GB SSD', cpu: 'Intel Core i3-1115G4', os: 'Windows 11', screenSize: '15.6 inch', batteryHealth: 80 }, about: 'An easy, affordable laptop for assignments, online classes and everyday work.', condition: 'b' },
+  { n: 21, owner: 8, category: 'projectors', name: 'BenQ Classroom Projector', brand: 'BenQ', model: 'MS550', daily: 300000, deposit: 2000000, sale: null, pickup: 'University Road, Peshawar - Imran Computers', photo: '1535016120720-40c646be5580', photo2: '1478720568477-152d9b164e26', specs: { ports: 'HDMI, VGA' }, about: 'Reliable projector for classes, seminars and society events.' },
+];
+const extraGear: GearItem[] = [];
+const extraListings: Listing[] = EXTRA.map((e) => {
+  const ownerId = `user-${e.owner + 1}`;
+  const g: GearItem = {
+    id: `gear-${e.n}`, ownerId, category: e.category, name: e.name, brand: e.brand, model: e.model,
+    description: e.about,
+    specifications: { ram: '', storage: '', cpu: '', gpu: '', screenSize: '', os: '', batteryHealth: 0, ports: '', ...e.specs },
+    condition: e.condition ?? 'a', serialNumber: null, replacementValue: e.sale ?? e.deposit * 3,
+    includedComponents: ['Item', 'Power cable / charger'], status: 'available',
+    createdAt: daysAgo(30), updatedAt: daysAgo(2), deletedAt: null,
+  };
+  extraGear.push(g);
+  const id = `listing-${e.n}`;
+  return {
+    id, gearItemId: g.id, ownerId, dailyPrice: e.daily, depositAmount: e.deposit, salePrice: e.sale,
+    damageFeeFixed: Math.round(e.deposit / 2), pickupArea: e.pickup, availabilityStatus: 'available',
+    minRentalDuration: 1,
+    policies: ['ID required at pickup', 'Inspect the item before leaving the shop', 'Return by closing time'],
+    publishedStatus: 'published', creditPercent: 100, creditWindowDays: 7, creditPercentAfterWindow: 50,
+    createdAt: daysAgo(30), updatedAt: daysAgo(2), deletedAt: null,
+    gearItem: g, owner: mockProfiles[e.owner]!,
+    images: [gearImage(id, `img-${e.n}a`, e.photo, 0, 'primary'), gearImage(id, `img-${e.n}b`, e.photo2, 1, 'gallery')],
+  } as Listing;
+});
+
+export const mockListings: Listing[] = [...baseListings, ...extraListings];
+
 export const mockRentals: Rental[] = [
   {
     id: 'rental-1',

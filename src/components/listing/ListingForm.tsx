@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CITIES, cityOf } from '../../constants/cities';
 import { View } from 'react-native';
 import { AppText } from '../ui/AppText';
 import { AppButton } from '../ui/AppButton';
@@ -47,6 +48,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       {children}
     </View>
   );
+}
+
+/** Puts the chosen city into the pickup text, swapping any city already there. */
+function withCity(text: string, city: string): string {
+  const current = cityOf(text);
+  if (current) return text.replace(new RegExp(current, 'i'), city);
+  const base = text.trim().replace(/[,\s-]+$/, '');
+  return base ? `${base}, ${city}` : city;
 }
 
 export function ListingForm({
@@ -205,8 +214,24 @@ export function ListingForm({
       </Section>
 
       <Section title="Pickup">
+        <View style={{ gap: spacing.xs }}>
+          <AppText variant="labelMedium" color="textSecondary">
+            City
+          </AppText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {CITIES.map((city) => (
+              <Chip
+                key={city}
+                label={city}
+                variant={cityOf(values.pickupArea) === city ? 'active' : 'default'}
+                onPress={() => set('pickupArea')(withCity(values.pickupArea, city))}
+              />
+            ))}
+          </View>
+        </View>
         {field('pickupArea', 'Pickup location', {
-          placeholder: 'Blue Area, Islamabad - Shop 12',
+          placeholder: 'Gulberg III, Lahore - Shop 4',
+          hint: 'Area and shop name. Pick your city above.',
         })}
       </Section>
 

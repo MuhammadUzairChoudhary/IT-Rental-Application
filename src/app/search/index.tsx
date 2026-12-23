@@ -18,6 +18,7 @@ import { useSearchListings } from '../../hooks/useListings';
 import { ROUTES } from '../../constants/routes';
 import { getAnalyticsService } from '../../services/analytics';
 import { formatMoney } from '../../utils/money';
+import { specEntries } from '../../utils/specs';
 import type { Listing } from '../../types/listing';
 
 import { CATEGORY_LABELS } from '../../utils/listingForm';
@@ -91,12 +92,13 @@ export default function SearchResultsScreen() {
       const depositMinor = listing.depositAmount;
       const location = listing.pickupArea?.split(',')[0] ?? 'Islamabad';
 
-      const figmaCardBg = isDark ? colors.carbon850 : '#F7F4EF';
-      const figmaBorder = isDark ? colors.graphite700 : '#E6E0D6';
-      const figmaTextDark = isDark ? colors.titanium100 : '#14302E';
-      const figmaTextLabel = isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)';
-      const figmaTextSecondary = isDark ? 'rgba(236,230,221,0.6)' : 'rgba(22,35,59,0.68)';
-      const figmaWhite = isDark ? 'rgba(22,35,59,0.9)' : 'rgba(255,255,255,0.9)';
+      const figmaCardBg = colors.surfaceElevated;
+      const figmaBorder = colors.border;
+      const figmaTextDark = colors.textPrimary;
+      const figmaTextLabel = colors.textSecondary;
+      const figmaTextSecondary = colors.textSecondary;
+      const figmaWhite = isDark ? 'rgba(11,18,32,0.88)' : 'rgba(255,255,255,0.92)';
+      const specs = specEntries(gear?.specifications).slice(0, 3);
 
       return (
         <TouchableOpacity
@@ -182,8 +184,8 @@ export default function SearchResultsScreen() {
                   left: 16,
                   paddingHorizontal: 12,
                   paddingVertical: 4,
-                  backgroundColor: '#14302E',
-                  borderRadius: 4,
+                  backgroundColor: colors.carbon950,
+                  borderRadius: 6,
                 }}
               >
                 <Text
@@ -208,15 +210,36 @@ export default function SearchResultsScreen() {
             <Text
               numberOfLines={2}
               style={{
-                fontFamily: fontFamilies.spaceGrotesk.bold,
-                fontSize: rf(16),
-                lineHeight: rf(24),
-                letterSpacing: -0.4,
+                fontFamily: fontFamilies.inter.semiBold,
+                fontSize: rf(14),
+                lineHeight: rf(19),
                 color: figmaTextDark,
               }}
             >
               {gear?.name ?? 'Unknown Item'}
             </Text>
+
+            {specs.length > 0 && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {specs.map(([label, val]) => (
+                  <View
+                    key={label}
+                    style={{
+                      backgroundColor: colors.surface,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                      borderRadius: 6,
+                      paddingHorizontal: 8,
+                      paddingVertical: 3,
+                    }}
+                  >
+                    <Text style={{ fontFamily: fontFamilies.inter.medium, fontSize: rf(11), color: colors.textSecondary }}>
+                      {val}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
 
             {/* Location */}
             <Text
@@ -236,13 +259,13 @@ export default function SearchResultsScreen() {
             {/* Daily rate — prominent */}
             <Text
               style={{
-                fontFamily: fontFamilies.spaceGrotesk.bold,
-                fontSize: rf(20),
-                lineHeight: rf(28),
+                fontFamily: fontFamilies.inter.bold,
+                fontSize: rf(16),
+                lineHeight: rf(22),
                 color: figmaTextDark,
               }}
             >
-              {formatMoney(priceMinor)}<Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(11), color: figmaTextSecondary }}> /day</Text>
+              {formatMoney(priceMinor)}<Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(12), color: figmaTextSecondary }}> /day</Text>
             </Text>
 
             {/* Est. total + deposit — same line, muted */}
@@ -416,7 +439,7 @@ export default function SearchResultsScreen() {
                 style={{
                   paddingHorizontal: 16,
                   paddingVertical: 6,
-                  backgroundColor: !showMap ? (isDark ? colors.carbon950 : '#14302E') : 'transparent',
+                  backgroundColor: !showMap ? colors.primary : 'transparent',
                   borderRadius: 7,
                 }}
               >
@@ -427,7 +450,7 @@ export default function SearchResultsScreen() {
                     lineHeight: rf(15),
                     letterSpacing: 1,
                     textTransform: 'uppercase',
-                    color: !showMap ? colors.white : (isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)'),
+                    color: !showMap ? colors.white : colors.textSecondary,
                   }}
                 >
                   List
@@ -438,7 +461,7 @@ export default function SearchResultsScreen() {
                 style={{
                   paddingHorizontal: 16,
                   paddingVertical: 6,
-                  backgroundColor: showMap ? (isDark ? colors.carbon950 : '#14302E') : 'transparent',
+                  backgroundColor: showMap ? colors.primary : 'transparent',
                   borderRadius: 7,
                 }}
               >
@@ -449,7 +472,7 @@ export default function SearchResultsScreen() {
                     lineHeight: rf(15),
                     letterSpacing: 1,
                     textTransform: 'uppercase',
-                    color: showMap ? colors.white : (isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)'),
+                    color: showMap ? colors.white : colors.textSecondary,
                   }}
                 >
                   Map

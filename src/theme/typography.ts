@@ -7,11 +7,13 @@ const family = (name: string, fallback = 'system-ui, sans-serif') =>
 const mono = (name: string) => family(name, 'ui-monospace, monospace');
 
 export const fontFamilies = {
+  // Unified on Inter (OLX-inspired compact, clean sans-serif).
+  // Kept under spaceGrotesk / ibmPlexMono keys so existing components stay compatible.
   spaceGrotesk: {
-    regular: family('SpaceGrotesk_400Regular'),
-    medium: family('SpaceGrotesk_500Medium'),
-    semiBold: family('SpaceGrotesk_600SemiBold'),
-    bold: family('SpaceGrotesk_700Bold'),
+    regular: family('Inter_400Regular'),
+    medium: family('Inter_500Medium'),
+    semiBold: family('Inter_600SemiBold'),
+    bold: family('Inter_700Bold'),
   },
   inter: {
     regular: family('Inter_400Regular'),
@@ -19,8 +21,6 @@ export const fontFamilies = {
     semiBold: family('Inter_600SemiBold'),
     bold: family('Inter_700Bold'),
   },
-  // Was IBM Plex Mono. The monospace look read as "machine-made", so these
-  // keys now use Inter. Kept under the old name so no screen has to change.
   ibmPlexMono: {
     regular: family('Inter_400Regular'),
     medium: family('Inter_500Medium'),

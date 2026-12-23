@@ -14,7 +14,14 @@ const valid: ListingFormValues = {
   brand: 'Dell',
   description: 'Business laptop with a long battery life',
   condition: 'a',
-  ram: '16 GB',
+  specs: {
+    cpu: 'Intel Core i5',
+    ram: '16 GB',
+    storage: '512 GB SSD',
+    gpu: 'Integrated',
+    screenSize: '14"',
+    os: 'Windows 11 Pro',
+  },
   includedComponents: 'Charger, , Bag ',
   dailyPrice: '2,500',
   depositAmount: '85000',
@@ -50,7 +57,14 @@ describe('validateListingForm', () => {
     expect(errors).toEqual({});
     expect(input?.gear.name).toBe('Dell Latitude 5430');
     expect(input?.gear.includedComponents).toEqual(['Charger', 'Bag']);
-    expect(input?.gear.specifications).toEqual({ ram: '16 GB' });
+    expect(input?.gear.specifications).toEqual({
+      cpu: 'Intel Core i5',
+      ram: '16 GB',
+      storage: '512 GB SSD',
+      gpu: 'Integrated',
+      screenSize: '14"',
+      os: 'Windows 11 Pro',
+    });
     expect(input?.gear.brand).toBe('Dell');
     expect(input?.gear.model).toBeNull();
     expect(input?.listing.dailyPrice).toBe(250000);
@@ -74,6 +88,20 @@ describe('validateListingForm', () => {
 
   it('rejects a zero rent', () => {
     expect(validateListingForm({ ...valid, dailyPrice: '0' }, true).errors.dailyPrice).toBeDefined();
+  });
+
+  it('requires all fixed specs for the chosen category and rejects free-text values', () => {
+    const missing = validateListingForm({ ...valid, specs: { ram: '16 GB' } }, true);
+    expect(missing.input).toBeNull();
+    expect(missing.errors.specs?.cpu).toBeDefined();
+    expect(missing.errors.specs?.storage).toBeDefined();
+
+    const freeText = validateListingForm(
+      { ...valid, specs: { ...valid.specs, ram: 'custom 99GB' } },
+      true,
+    );
+    expect(freeText.input).toBeNull();
+    expect(freeText.errors.specs?.ram).toBeDefined();
   });
 });
 

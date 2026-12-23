@@ -105,7 +105,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
             style={{
               width: 40,
               height: 4,
-              backgroundColor: '#E6E0D6',
+              backgroundColor: '#E2E8F0',
               borderRadius: 2,
               alignSelf: 'center',
               marginTop: spacing.sm,
@@ -173,7 +173,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     style={{
                       width: 6,
                       height: 6,
-                      backgroundColor: j === activeImage ? '#0F5B57' : 'rgba(255,255,255,0.5)',
+                      backgroundColor: j === activeImage ? '#2563EB' : 'rgba(255,255,255,0.5)',
                       borderRadius: 9999,
                     }}
                   />
@@ -192,14 +192,14 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 height: 40,
                 backgroundColor: 'rgba(255,255,255,0.9)',
                 borderWidth: 1,
-                borderColor: '#E6E0D6',
+                borderColor: '#E2E8F0',
                 borderRadius: 10,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
               accessibilityLabel="Close item details"
             >
-              <Ionicons name="close" size={16} color="#14302E" />
+              <Ionicons name="close" size={16} color="#0B1220" />
             </TouchableOpacity>
           </View>
 
@@ -227,7 +227,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                   fontSize: rf(24),
                   lineHeight: rf(32),
                   letterSpacing: -0.6,
-                  color: '#14302E',
+                  color: '#0B1220',
                 }}
               >
                 {gear?.name ?? 'Product Details'}
@@ -245,7 +245,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                       paddingVertical: 4,
                       backgroundColor: colors.white,
                       borderWidth: 1,
-                      borderColor: '#E6E0D6',
+                      borderColor: '#E2E8F0',
                       borderRadius: 4,
                     }}
                   >
@@ -256,7 +256,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                         fontSize: rf(10),
                         lineHeight: rf(15),
                         letterSpacing: -0.009,
-                        color: '#14302E',
+                        color: '#0B1220',
                       }}
                     >
                       {rating.toFixed(1)} ({ratingCount} reviews)
@@ -266,7 +266,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
 
                 {/* ID badge */}
                 {listing?.id ? (
-                  <View style={{ paddingHorizontal: 8, paddingVertical: 4, backgroundColor: '#14302E', borderRadius: 4 }}>
+                  <View style={{ paddingHorizontal: 8, paddingVertical: 4, backgroundColor: '#0B1220', borderRadius: 4 }}>
                     <Text
                       style={{
                         fontFamily: fontFamilies.ibmPlexMono.regular,
@@ -290,9 +290,9 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 marginHorizontal: spacing.xl,
                 marginTop: 20,
                 padding: spacing.xl,
-                backgroundColor: '#F7F4EF',
+                backgroundColor: '#F4F6F8',
                 borderWidth: 1,
-                borderColor: '#E6E0D6',
+                borderColor: '#E2E8F0',
                 borderRadius: radius.card,
               }}
             >
@@ -319,7 +319,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     fontSize: rf(28),
                     lineHeight: rf(34),
                     letterSpacing: -0.5,
-                    color: '#14302E',
+                    color: '#0B1220',
                   }}
                 >
                   {formatMoney(estTotal)}
@@ -377,7 +377,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     fontSize: rf(16),
                     lineHeight: rf(22),
                     letterSpacing: 0.015,
-                    color: '#14302E',
+                    color: '#0B1220',
                   }}
                 >
                   {formatMoney(deposit)}
@@ -395,7 +395,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     lineHeight: rf(16),
                     letterSpacing: 1.2,
                     textTransform: 'uppercase',
-                    color: '#14302E',
+                    color: '#0B1220',
                     paddingBottom: 8,
                   }}
                 >
@@ -404,9 +404,9 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 <View
                   style={{
                     padding: spacing.lg,
-                    backgroundColor: '#F7F4EF',
+                    backgroundColor: '#F4F6F8',
                     borderWidth: 1,
-                    borderColor: '#E6E0D6',
+                    borderColor: '#E2E8F0',
                     borderRadius: radius.card,
                   }}
                 >
@@ -434,7 +434,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                                   fontFamily: fontFamilies.ibmPlexMono.semiBold,
                                   fontSize: rf(12),
                                   lineHeight: rf(20),
-                                  color: '#14302E',
+                                  color: '#0B1220',
                                 }}
                               >
                                 {value}
@@ -459,7 +459,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     lineHeight: rf(16),
                     letterSpacing: 1.2,
                     textTransform: 'uppercase',
-                    color: '#14302E',
+                    color: '#0B1220',
                     paddingBottom: 8,
                   }}
                 >
@@ -470,9 +470,9 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     flexDirection: 'row',
                     gap: 16,
                     padding: spacing.lg,
-                    backgroundColor: '#F7F4EF',
+                    backgroundColor: '#F4F6F8',
                     borderWidth: 1,
-                    borderColor: '#E6E0D6',
+                    borderColor: '#E2E8F0',
                     borderRadius: radius.card,
                   }}
                 >
@@ -486,7 +486,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                       justifyContent: 'center',
                     }}
                   >
-                    <AppIcon name="flash" size={24} color="#14302E" />
+                    <AppIcon name="flash" size={24} color="#0B1220" />
                   </View>
                   <View style={{ flex: 1, gap: 4.5 }}>
                     <Text
@@ -495,7 +495,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                         fontSize: rf(14),
                         lineHeight: rf(20),
                         textTransform: 'uppercase',
-                        color: '#14302E',
+                        color: '#0B1220',
                       }}
                     >
                       {CONDITION_LABELS[gear.condition] ?? titleCase(gear.condition)}
@@ -527,7 +527,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     lineHeight: rf(16),
                     letterSpacing: 1.2,
                     textTransform: 'uppercase',
-                    color: '#14302E',
+                    color: '#0B1220',
                     paddingBottom: 8,
                   }}
                 >
@@ -536,9 +536,9 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 <View
                   style={{
                     padding: spacing.lg,
-                    backgroundColor: '#F7F4EF',
+                    backgroundColor: '#F4F6F8',
                     borderWidth: 1,
-                    borderColor: '#E6E0D6',
+                    borderColor: '#E2E8F0',
                     borderRadius: radius.card,
                   }}
                 >
@@ -564,7 +564,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                             height: 20,
                             backgroundColor: colors.primary,
                             borderWidth: 2,
-                            borderColor: '#F7F4EF',
+                            borderColor: '#F4F6F8',
                             borderRadius: 9999,
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -581,7 +581,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                           fontFamily: fontFamilies.spaceGrotesk.bold,
                           fontSize: rf(14),
                           lineHeight: rf(20),
-                          color: '#14302E',
+                          color: '#0B1220',
                         }}
                       >
                         {owner.fullName}
@@ -630,7 +630,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                       lineHeight: rf(16),
                       letterSpacing: 1.2,
                       textTransform: 'uppercase',
-                      color: '#14302E',
+                      color: '#0B1220',
                     }}
                   >
                     Description
@@ -642,7 +642,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     fontFamily: fontFamilies.inter.regular,
                     fontSize: rf(14),
                     lineHeight: rf(23),
-                    color: '#14302E',
+                    color: '#0B1220',
                   }}
                 >
                   {gear.description}
@@ -661,7 +661,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                       lineHeight: rf(16),
                       letterSpacing: 1.2,
                       textTransform: 'uppercase',
-                      color: '#14302E',
+                      color: '#0B1220',
                     }}
                   >
                     Platform Policies
@@ -670,9 +670,9 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 </View>
                 <View
                   style={{
-                    backgroundColor: '#F7F4EF',
+                    backgroundColor: '#F4F6F8',
                     borderWidth: 1,
-                    borderColor: '#E6E0D6',
+                    borderColor: '#E2E8F0',
                     borderRadius: radius.card,
                     paddingHorizontal: spacing.lg,
                   }}
@@ -689,7 +689,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                       }}
                     >
                       <View style={{ marginTop: 2 }}>
-                        <Ionicons name="checkmark-circle-outline" size={15} color="#14302E" />
+                        <Ionicons name="checkmark-circle-outline" size={15} color="#0B1220" />
                       </View>
                       <Text
                         style={{

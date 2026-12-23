@@ -1,10 +1,24 @@
-export type GearCategory =
+export type ProductCategory =
   | 'laptops'
+  | 'macbooks'
   | 'desktops'
   | 'monitors'
   | 'projectors'
-  | 'networking'
   | 'printers'
+  | 'scanners'
+  | 'cameras'
+  | 'microphones'
+  | 'routers'
+  | 'tablets'
+  | 'keyboards'
+  | 'headphones'
+  | 'webcams'
+  | 'ups_power'
+  | 'vr_headsets';
+
+export type GearCategory =
+  | ProductCategory
+  | 'networking'
   | 'audio_video'
   | 'accessories'
   | 'other';

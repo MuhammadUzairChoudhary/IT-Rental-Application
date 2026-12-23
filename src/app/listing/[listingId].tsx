@@ -145,8 +145,8 @@ export default function ListingDetailScreen() {
       <StatusBar barStyle="light-content" />
 
       {/* ── Header background (animated) ───────────────────── */}
-      <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 9, height: 100, backgroundColor: colors.white, opacity: headerBgOpacity }}>
-        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 1, backgroundColor: '#E6E0D6' }} />
+      <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 9, height: 100, backgroundColor: colors.surfaceElevated, opacity: headerBgOpacity }}>
+        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 1, backgroundColor: colors.border }} />
       </Animated.View>
 
       {/* ── Fixed header overlay (back, share, save, collapsed title) ── */}
@@ -156,7 +156,7 @@ export default function ListingDetailScreen() {
 
         {/* Collapsed title (appears on scroll) — vertically centered with icons */}
         <Animated.View style={{ position: 'absolute', left: 76, right: 116, top: 48, bottom: 16, opacity: collapsedTitleOpacity, justifyContent: 'center', alignItems: 'center' }}>
-          <Text numberOfLines={1} style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(16), lineHeight: rf(22), color: '#14302E' }}>
+          <Text numberOfLines={1} style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(16), lineHeight: rf(22), color: colors.textPrimary }}>
             {gear?.name ?? 'Listing'}
           </Text>
         </Animated.View>
@@ -165,17 +165,17 @@ export default function ListingDetailScreen() {
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <TouchableOpacity
             onPress={handleShareListing}
-            style={{ width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: '#E6E0D6', borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: colors.border, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
             accessibilityLabel="Share listing"
           >
-            <AppIcon name="share" size={14} color="#14302E" />
+            <AppIcon name="share" size={14} color={colors.carbon950} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSaveListing}
-            style={{ width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: '#E6E0D6', borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: colors.border, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
             accessibilityLabel={isSaved ? 'Remove from saved' : 'Save listing'}
           >
-            <AppIcon name={isSaved ? 'heart' : 'heart-outline'} size={16} color={isSaved ? '#EF4444' : '#14302E'} />
+            <AppIcon name={isSaved ? 'heart' : 'heart-outline'} size={16} color={isSaved ? '#EF4444' : colors.carbon950} />
           </TouchableOpacity>
         </View>
       </View>
@@ -192,7 +192,7 @@ export default function ListingDetailScreen() {
         scrollEventThrottle={16}
       >
         {/* ── Hero Image gallery — 2/5 of screen height ──────────── */}
-        <View style={{ width: '100%', height: IMAGE_HEIGHT, backgroundColor: '#E6E0D6' }}>
+        <View style={{ width: '100%', height: IMAGE_HEIGHT, backgroundColor: colors.surface }}>
           {heroImages.length > 0 ? (
             <ScrollView
               horizontal
@@ -224,30 +224,30 @@ export default function ListingDetailScreen() {
               {heroImages.map((_, i) => (
                 <View
                   key={i}
-                  style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: i === heroIndex ? '#0F5B57' : 'rgba(255,255,255,0.5)' }}
+                  style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: i === heroIndex ? colors.primary : 'rgba(255,255,255,0.5)' }}
                 />
               ))}
             </View>
           )}
         </View>
         {/* ── Listing Info ─────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 32, gap: 16 }}>
+        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 28, gap: 14 }}>
           {/* Category */}
-          <Text style={{ fontFamily: fontFamilies.ibmPlexMono.semiBold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 1, textTransform: 'uppercase', color: 'rgba(22,35,59,0.68)' }}>
+          <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(11), lineHeight: rf(15), letterSpacing: 0.8, textTransform: 'uppercase', color: colors.primary }}>
             {gear?.category?.replace('_', ' / ').replace(/\b\w/g, (l) => l.toUpperCase()) ?? ''}
           </Text>
 
           {/* Title (fades out as user scrolls past image) */}
-          <Animated.Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(24), lineHeight: rf(32), letterSpacing: -0.6, color: '#14302E', opacity: mainTitleOpacity }}>
+          <Animated.Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(20), lineHeight: rf(26), letterSpacing: -0.3, color: colors.textPrimary, opacity: mainTitleOpacity }}>
             {gear?.name ?? 'Listing'}
           </Animated.Text>
 
           {/* Rating + ID badges */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             {/* Rating badge */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: colors.white, borderWidth: 1, borderColor: '#E6E0D6', borderRadius: 4 }}>
-              <Text style={{ fontSize: rf(11.25), color: '#FACC15', lineHeight: rf(12) }}>★</Text>
-              <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: -0.009, color: '#14302E' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 6 }}>
+              <Text style={{ fontSize: rf(11.25), color: '#F59E0B', lineHeight: rf(12) }}>★</Text>
+              <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(11), lineHeight: rf(15), color: colors.textPrimary }}>
                 {owner?.ratingCount
                   ? `${owner.ratingAverage?.toFixed(1)} (${owner.ratingCount} reviews)`
                   : 'No reviews yet'}
@@ -258,39 +258,39 @@ export default function ListingDetailScreen() {
         </View>
 
         {/* ── Pricing Card ─────────────────────────────────────────── */}
-        <View style={{ marginHorizontal: spacing.xl, marginTop: 20, padding: spacing.xl, backgroundColor: '#F7F4EF', borderWidth: 1, borderColor: '#E6E0D6', borderRadius: radius.card }}>
+        <View style={{ marginHorizontal: spacing.xl, marginTop: 20, padding: spacing.xl, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card }}>
           {/* — Estimated Total Section — */}
-          <Text style={{ fontFamily: fontFamilies.ibmPlexMono.semiBold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 1, textTransform: 'uppercase', color: 'rgba(22,35,59,0.68)', marginBottom: 8 }}>
+          <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textSecondary, marginBottom: 8 }}>
             Estimated Total
           </Text>
 
-          {/* Price row: €96.00  for 3 days */}
+          {/* Price row */}
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 4, flexShrink: 1 }}>
-            <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(28), lineHeight: rf(34), letterSpacing: -0.5, color: '#14302E' }}>
+            <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.inter.bold, fontSize: rf(22), lineHeight: rf(28), letterSpacing: -0.3, color: colors.textPrimary }}>
               {formatMoney(estTotal)}
             </Text>
-            <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.inter.semiBold, fontSize: rf(14), lineHeight: rf(20), color: 'rgba(22,35,59,0.7)' }}>
+            <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.inter.semiBold, fontSize: rf(14), lineHeight: rf(20), color: colors.textSecondary }}>
               for 3 days
             </Text>
           </View>
 
-          {/* Sub-text: (€32.00 / day) */}
-          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.inter.regular, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 0.2, color: 'rgba(22,35,59,0.68)', marginBottom: 20 }}>
+          {/* Sub-text */}
+          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.inter.regular, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 0.2, color: colors.textSecondary, marginBottom: 20 }}>
             ({formatMoney(listing.dailyPrice)} / day)
           </Text>
 
           {/* — Divider — */}
-          <View style={{ height: 1, backgroundColor: '#ECE6DD', marginBottom: 20 }} />
+          <View style={{ height: 1, backgroundColor: colors.border, marginBottom: 20 }} />
 
           {/* — Security Deposit Section — */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <Text style={{ fontFamily: fontFamilies.ibmPlexMono.semiBold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 1, textTransform: 'uppercase', color: 'rgba(22,35,59,0.68)' }}>
+              <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textSecondary }}>
                 Security Deposit
               </Text>
-              <AppIcon name="info" size={10} color="rgba(22,35,59,0.68)" />
+              <AppIcon name="info" size={10} color={colors.textSecondary} />
             </View>
-            <Text style={{ fontFamily: fontFamilies.ibmPlexMono.semiBold, fontSize: rf(16), lineHeight: rf(22), letterSpacing: 0.015, color: '#14302E' }}>
+            <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(15), lineHeight: rf(22), color: colors.textPrimary }}>
               {formatMoney(listing.depositAmount)}
             </Text>
           </View>
@@ -298,11 +298,11 @@ export default function ListingDetailScreen() {
 
         {/* ── Specifications the shop entered ─────────────────────── */}
         {specs.length > 0 && (
-          <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 16 }}>
-            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.2, textTransform: 'uppercase', color: '#14302E', paddingBottom: 8 }}>
+          <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12 }}>
+            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
               Specifications
             </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: spacing.lg, backgroundColor: '#F7F4EF', borderWidth: 1, borderColor: '#E6E0D6', borderRadius: radius.card }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: spacing.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card }}>
               {specs.map(([label, value]) => (
                 <SpecItem key={label} label={label} value={value} />
               ))}
@@ -311,18 +311,18 @@ export default function ListingDetailScreen() {
         )}
 
         {/* ── Gear Condition ────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 16 }}>
-          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.2, textTransform: 'uppercase', color: '#14302E', paddingBottom: 8 }}>
+        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12 }}>
+          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
             Condition
           </Text>
-          <View style={{ flexDirection: 'row', gap: 16, padding: spacing.lg, backgroundColor: '#F7F4EF', borderWidth: 1, borderColor: '#E6E0D6', borderRadius: radius.card }}>
+          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: spacing.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card }}>
             {/* Icon box */}
-            <View style={{ width: 48, height: 48, backgroundColor: 'rgba(31,58,95,0.4)', borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon name="flash" size={24} color="#14302E" />
+            <View style={{ width: 44, height: 44, backgroundColor: colors.informationBackground, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}>
+              <AppIcon name="flash" size={20} color={colors.primary} />
             </View>
             {/* Text */}
-            <View style={{ flex: 1, gap: 4.5 }}>
-              <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(14), lineHeight: rf(20), letterSpacing: 0.002, textTransform: 'uppercase', color: '#14302E' }}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(14), lineHeight: rf(20), textTransform: 'uppercase', color: colors.textPrimary }}>
                 {gear?.condition ? CONDITION_LABELS[gear.condition] : 'Not stated'}
               </Text>
             </View>
@@ -330,16 +330,16 @@ export default function ListingDetailScreen() {
         </View>
 
         {/* ── Shop ───────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 16 }}>
-          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.2, textTransform: 'uppercase', color: '#14302E', paddingBottom: 8 }}>
+        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12 }}>
+          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
             Shop
           </Text>
-          <View style={{ padding: spacing.lg, backgroundColor: '#F7F4EF', borderWidth: 1, borderColor: '#E6E0D6', borderRadius: radius.card }}>
-            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
-              <View style={{ width: 56, height: 56 }}>
-                <Avatar uri={owner?.avatarUrl ?? null} name={owner?.fullName ?? 'Shop'} size={56} />
+          <View style={{ padding: spacing.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card }}>
+            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+              <View style={{ width: 52, height: 52 }}>
+                <Avatar uri={owner?.avatarUrl ?? null} name={owner?.fullName ?? 'Shop'} size={52} />
                 {owner?.verificationStatus === 'verified' && (
-                  <View style={{ position: 'absolute', right: -4, bottom: -4, width: 20, height: 20, backgroundColor: colors.primary, borderWidth: 2, borderColor: '#F7F4EF', borderRadius: 9999, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ position: 'absolute', right: -4, bottom: -4, width: 20, height: 20, backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.surface, borderRadius: 9999, alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ fontSize: rf(7), color: colors.white, fontWeight: '700' }}>✓</Text>
                   </View>
                 )}
@@ -347,11 +347,11 @@ export default function ListingDetailScreen() {
 
               {/* Info */}
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(14), lineHeight: rf(20), letterSpacing: 0.007, color: '#14302E' }}>
+                <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(15), lineHeight: rf(20), color: colors.textPrimary }}>
                   {shop?.shopName ?? owner?.fullName ?? 'Shop'}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 0.006, color: 'rgba(22,35,59,0.68)' }}>
+                  <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(11), lineHeight: rf(15), color: colors.textSecondary }}>
                     {owner?.verificationStatus === 'verified' ? 'Verified' : 'Member'}
                   </Text>
                 </View>
@@ -361,29 +361,29 @@ export default function ListingDetailScreen() {
         </View>
 
         {/* ── Description ──────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 15 }}>
-          <View style={{ gap: 4 }}>
-            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.2, textTransform: 'uppercase', color: '#14302E' }}>
+        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12 }}>
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
               Description
             </Text>
-            <View style={{ height: 1, backgroundColor: '#ECE6DD' }} />
+            <View style={{ height: 1, backgroundColor: colors.border }} />
           </View>
-          <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(14), lineHeight: rf(23), color: '#14302E' }}>
+          <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(14), lineHeight: rf(22), color: colors.textPrimary }}>
             {gear?.description ?? 'No description available.'}
           </Text>
         </View>
 
         {/* ── The shop's own rental rules ────────────────────────── */}
         {(listing.policies?.length ?? 0) > 0 && (
-          <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12, paddingBottom: 32 }}>
-            <View style={{ gap: 4 }}>
-              <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.2, textTransform: 'uppercase', color: '#14302E' }}>
+          <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 10, paddingBottom: 32 }}>
+            <View style={{ gap: 6 }}>
+              <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
                 Rental Rules
               </Text>
-              <View style={{ height: 1, backgroundColor: '#ECE6DD' }} />
+              <View style={{ height: 1, backgroundColor: colors.border }} />
             </View>
             {listing.policies?.map((policy) => (
-              <Text key={policy} style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(12), lineHeight: rf(18), color: 'rgba(22,35,59,0.7)' }}>
+              <Text key={policy} style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), lineHeight: rf(20), color: colors.textSecondary }}>
                 • {policy}
               </Text>
             ))}
@@ -392,20 +392,20 @@ export default function ListingDetailScreen() {
       </Animated.ScrollView>
 
       {/* ── Fixed Bottom Action Bar ────────────────────────────────── */}
-      <View style={{ paddingHorizontal: spacing.xl, paddingVertical: 18, backgroundColor: 'rgba(255,255,255,0.9)', borderTopWidth: 1, borderTopColor: '#E6E0D6' }}>
+      <View style={{ paddingHorizontal: spacing.xl, paddingVertical: 16, backgroundColor: colors.surfaceElevated, borderTopWidth: 1, borderTopColor: colors.border }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           {/* Left: Total + price + deposit hint */}
           <View style={{ flex: 1, marginRight: 12 }}>
-            <Text style={{ fontFamily: fontFamilies.ibmPlexMono.semiBold, fontSize: rf(9), lineHeight: rf(14), letterSpacing: 0.9, textTransform: 'uppercase', color: 'rgba(22,35,59,0.68)' }}>
+            <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(14), letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textSecondary }}>
               TOTAL (3 DAYS)
             </Text>
             <Text
               numberOfLines={1}
-              style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(24), lineHeight: rf(32), letterSpacing: 0.001, color: '#14302E' }}
+              style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(18), lineHeight: rf(24), color: colors.textPrimary }}
             >
               {formatMoney(estTotal)}
             </Text>
-            <Text numberOfLines={1} style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(9), lineHeight: rf(14), color: 'rgba(22,35,59,0.68)' }}>
+            <Text numberOfLines={1} style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(11), lineHeight: rf(15), color: colors.textSecondary }}>
               ({formatMoney(listing.depositAmount)} deposit hold)
             </Text>
           </View>
@@ -415,8 +415,8 @@ export default function ListingDetailScreen() {
             onPress={handleRequestRental}
             activeOpacity={0.85}
             style={{
-              paddingHorizontal: 24,
-              height: 56,
+              paddingHorizontal: 20,
+              height: 48,
               backgroundColor: colors.primary,
               borderWidth: 1,
               borderColor: colors.primary,
@@ -445,12 +445,13 @@ export default function ListingDetailScreen() {
 
 // ── One spec, half the card wide ──
 function SpecItem({ label, value }: { label: string; value: string }): React.JSX.Element {
+  const { colors } = useTheme();
   return (
     <View style={{ width: '50%', paddingVertical: 8, paddingRight: 8 }}>
-      <Text style={{ fontFamily: fontFamilies.ibmPlexMono.semiBold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 1, textTransform: 'uppercase', color: 'rgba(22,35,59,0.68)' }}>
+      <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(14), letterSpacing: 0.6, textTransform: 'uppercase', color: colors.textSecondary }}>
         {label}
       </Text>
-      <Text style={{ paddingTop: 4, fontFamily: fontFamilies.ibmPlexMono.semiBold, fontSize: rf(12), lineHeight: rf(20), color: '#14302E' }}>
+      <Text style={{ paddingTop: 3, fontFamily: fontFamilies.inter.semiBold, fontSize: rf(13), lineHeight: rf(19), color: colors.textPrimary }}>
         {value}
       </Text>
     </View>

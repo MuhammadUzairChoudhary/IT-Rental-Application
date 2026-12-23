@@ -20,9 +20,12 @@ import type { ListingSaveInput } from '../../../types/listing';
 export default function NewListingScreen() {
   const { colors } = useTheme();
   const { isAuthenticated, user } = useAuthContext();
-  const create = useCreateListing(user?.id ?? '');
+  const isMockMode = process.env.EXPO_PUBLIC_USE_MOCK_DATA === 'true';
+  const effectiveUserId = user?.id ?? (isMockMode ? 'user-1' : '');
+  const canCreate = isAuthenticated || isMockMode;
+  const create = useCreateListing(effectiveUserId);
   const photoUpload = useListingPhotos();
-  const { data: shop, isLoading: shopLoading } = useShopProfile(user?.id ?? '');
+  const { data: shop, isLoading: shopLoading } = useShopProfile(effectiveUserId);
   const { showToast } = useToast();
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -60,9 +63,9 @@ export default function NewListingScreen() {
           headerLeft: () => <BackButton inHeader />,
         }}
       />
-      {isAuthenticated && shopLoading ? (
+      {canCreate && shopLoading ? (
         <LoadingState />
-      ) : isAuthenticated && !shop ? (
+      ) : canCreate && !shop && !isMockMode ? (
         <EmptyState
           icon="storefront-outline"
           title="Set up your shop first"
@@ -70,7 +73,7 @@ export default function NewListingScreen() {
           actionLabel="Set up shop"
           onAction={() => router.replace(ROUTES.OWNER.SHOP)}
         />
-      ) : isAuthenticated ? (
+      ) : canCreate ? (
         <ScrollView
           contentContainerStyle={{ gap: spacing.xxl, paddingBottom: spacing.xxxxl }}
           keyboardShouldPersistTaps="handled"

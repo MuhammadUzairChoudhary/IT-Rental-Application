@@ -1,5 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { AppIcon, type IconName } from './Icons';
 import { fontFamilies } from '../../theme/typography';
@@ -41,9 +43,9 @@ export function CustomTabBar({ state, descriptors, navigation, insets, badgeCoun
         // Minimal side padding so the four tabs spread evenly across the full
         // width instead of bunching toward the centre with dead edge space.
         paddingHorizontal: 8,
-        height: 80 + (insets?.bottom ?? 0),
+        height: 72 + (insets?.bottom ?? 0),
         paddingBottom: insets?.bottom ?? 0,
-        backgroundColor: colors.white,
+        backgroundColor: colors.surfaceElevated,
         borderTopWidth: 1,
         borderTopColor: colors.border,
       }}
@@ -78,8 +80,8 @@ export function CustomTabBar({ state, descriptors, navigation, insets, badgeCoun
         const badgeCount = badgeCounts?.[config.key] ?? 0;
         const showBadge = badgeCount > 0;
 
-        const iconColor = isFocused ? colors.textPrimary : colors.graphite500;
-        const labelColor = isFocused ? colors.textPrimary : colors.graphite500;
+        const iconColor = isFocused ? colors.primary : colors.graphite500;
+        const labelColor = isFocused ? colors.primary : colors.graphite500;
 
         // Account icon is 25×20, others are 20×20
         const iconSize = config.icon === 'account' ? 25 : 20;
@@ -89,22 +91,22 @@ export function CustomTabBar({ state, descriptors, navigation, insets, badgeCoun
           : '';
 
         return (
-          <TouchableOpacity
-            key={route.key}
-            onPress={onPress}
-            onLongPress={onLongPress}
-            accessibilityRole="tab"
-            accessibilityState={isFocused ? { selected: true } : {}}
-            accessibilityLabel={`${descriptor?.options?.tabBarAccessibilityLabel ?? config.label}${badgeLabel}`}
-            activeOpacity={0.7}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 4,
-              height: '100%',
-            }}
-          >
+          <React.Fragment key={route.key}>
+            <TouchableOpacity
+              onPress={onPress}
+              onLongPress={onLongPress}
+              accessibilityRole="tab"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              accessibilityLabel={`${descriptor?.options?.tabBarAccessibilityLabel ?? config.label}${badgeLabel}`}
+              activeOpacity={0.7}
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                height: '100%',
+              }}
+            >
             {/* Active top rail — the single focused signal, no glow, no bounce */}
             {isFocused && (
               <View
@@ -171,6 +173,37 @@ export function CustomTabBar({ state, descriptors, navigation, insets, badgeCoun
               {config.label}
             </Text>
           </TouchableOpacity>
+            {config.key === 'rentals' && (
+              <TouchableOpacity
+                onPress={() => {
+                  haptics.selection();
+                  router.push('/owner/listing/new');
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Create listing"
+                activeOpacity={0.85}
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  height: '100%',
+                }}
+              >
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 22,
+                    backgroundColor: colors.accent,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name="add" size={26} color="#212121" />
+                </View>
+              </TouchableOpacity>
+            )}
+          </React.Fragment>
         );
       })}
     </View>

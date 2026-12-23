@@ -7,10 +7,13 @@ import { Chip } from '../ui/Chip';
 import { TextInput } from '../ui/TextInput';
 import { PhotoPicker, type PhotoItem } from './PhotoPicker';
 import { spacing } from '../../theme/spacing';
-import type { GearCategory, GearCondition } from '../../types/gear';
+import type { GearCondition, ProductCategory } from '../../types/gear';
 import type { ListingImage, ListingSaveInput } from '../../types/listing';
 import {
-  CATEGORY_LABELS,
+  getCategorySpecs,
+  PRODUCT_CATEGORY_LABELS,
+} from '../../constants/categorySpecs';
+import {
   CONDITION_LABELS,
   validateListingForm,
   type ListingFormErrors,
@@ -37,9 +40,8 @@ interface ListingFormProps {
   onSubmit: (input: ListingSaveInput, photos: PhotoChanges) => void;
 }
 
-const CATEGORIES = Object.keys(CATEGORY_LABELS) as GearCategory[];
+const CATEGORIES = Object.keys(PRODUCT_CATEGORY_LABELS) as ProductCategory[];
 const CONDITIONS = Object.keys(CONDITION_LABELS) as GearCondition[];
-const SPEC_CATEGORIES: GearCategory[] = ['laptops', 'desktops'];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -79,6 +81,31 @@ export function ListingForm({
       setErrors((prev) => ({ ...prev, [key]: undefined }));
     };
 
+  const selectCategory = (category: ProductCategory) => {
+    setValues((prev) => ({
+      ...prev,
+      category,
+      specs: prev.category === category ? prev.specs : {},
+    }));
+    setErrors((prev) => ({ ...prev, category: undefined, specs: undefined }));
+  };
+
+  const setSpec = (specKey: string, option: string) => {
+    setValues((prev) => ({
+      ...prev,
+      specs: { ...prev.specs, [specKey]: option },
+    }));
+    setErrors((prev) => {
+      if (!prev.specs?.[specKey]) return prev;
+      const nextSpecs = { ...prev.specs };
+      delete nextSpecs[specKey];
+      return {
+        ...prev,
+        specs: Object.keys(nextSpecs).length > 0 ? nextSpecs : undefined,
+      };
+    });
+  };
+
   const submit = (publish: boolean) => {
     const result = validateListingForm(values, publish);
     setErrors(result.errors);
@@ -95,7 +122,7 @@ export function ListingForm({
   };
 
   const field = (
-    key: keyof ListingFormValues,
+    key: Exclude<keyof ListingFormValues, 'specs'>,
     label: string,
     extra: Partial<React.ComponentProps<typeof TextInput>> = {},
   ) => (
@@ -108,7 +135,11 @@ export function ListingForm({
     />
   );
 
-  const hasErrors = Object.values(errors).some(Boolean);
+  const hasErrors =
+    Object.entries(errors).some(([k, v]) =>
+      k === 'specs' ? Boolean(v && Object.keys(v).length > 0) : Boolean(v),
+    );
+  const categorySpecs = getCategorySpecs(values.category);
 
   return (
     <View style={{ gap: spacing.xxl }}>
@@ -125,9 +156,9 @@ export function ListingForm({
             {CATEGORIES.map((category) => (
               <Chip
                 key={category}
-                label={CATEGORY_LABELS[category]}
+                label={PRODUCT_CATEGORY_LABELS[category]}
                 variant={values.category === category ? 'active' : 'default'}
-                onPress={() => set('category')(category)}
+                onPress={() => selectCategory(category)}
               />
             ))}
           </View>
@@ -167,15 +198,43 @@ export function ListingForm({
         </View>
       </Section>
 
-      {values.category && SPEC_CATEGORIES.includes(values.category) ? (
-        <Section title="Specifications">
-          {field('cpu', 'Processor', { placeholder: 'Intel Core i5-1235U' })}
-          {field('ram', 'RAM', { placeholder: '16 GB' })}
-          {field('storage', 'Storage', { placeholder: '512 GB SSD' })}
-          {field('screenSize', 'Screen size', { placeholder: '14 inch' })}
-          {field('os', 'Operating system', { placeholder: 'Windows 11 Pro' })}
-        </Section>
-      ) : null}
+      <Section title="Required specifications">
+        {categorySpecs.length === 0 ? (
+          <AppText variant="bodySmall" color="textSecondary">
+            Choose a category above to select its required specifications.
+          </AppText>
+        ) : (
+          <View style={{ gap: spacing.lg }}>
+            {categorySpecs.map((specField) => {
+              const selected = values.specs[specField.key] ?? '';
+              const specErr = errors.specs?.[specField.key];
+              return (
+                <View key={specField.key} style={{ gap: spacing.xs }}>
+                  <AppText variant="labelMedium" color={specErr ? 'error' : 'textSecondary'}>
+                    {specField.label}
+                    {specField.required ? ' *' : ''}
+                  </AppText>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                    {specField.options.map((option) => (
+                      <Chip
+                        key={option}
+                        label={option}
+                        variant={selected === option ? 'active' : 'default'}
+                        onPress={() => setSpec(specField.key, option)}
+                      />
+                    ))}
+                  </View>
+                  {specErr ? (
+                    <AppText variant="bodySmall" color="error">
+                      {specErr}
+                    </AppText>
+                  ) : null}
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </Section>
 
       <Section title="What comes in the box">
         {field('includedComponents', 'Included items', {

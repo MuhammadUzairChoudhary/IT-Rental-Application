@@ -1,40 +1,40 @@
 export const colors = {
   // Core palette
-  carbon950: '#14302E',
-  carbon850: '#1C3A38',
-  titanium100: '#ECE6DD',
-  titanium50: '#F7F4EF',
+  carbon950: '#333333',
+  carbon850: '#1F1F1F',
+  titanium100: '#E5E5E5',
+  titanium50: '#F6F6F6',
   white: '#FFFFFF',
 
   // Signal colors
-  primary: '#0F5B57',
-  primaryDark: '#0A3F3C',
-  accent: '#F0A83A',
-  iceBlue: '#2A7A74',
+  primary: '#333333',
+  primaryDark: '#1A1A1A',
+  accent: '#F7CC0F',
+  iceBlue: '#06EFA5',
   // Trust — verification blue, the recognizable "verified" tick.
   verified: '#1D9BF0',
 
-  // Graphite neutrals
-  graphite700: '#3A4F4D',
-  graphite500: '#5B6866',
-  graphite300: '#8C9A98',
+  // Neutral grays
+  graphite700: '#4A4A4A',
+  graphite500: '#6E6E6E',
+  graphite300: '#9E9E9E',
 
   // Semantic colors
-  success: '#1E7A46',
-  successBackground: '#E7F4EC',
-  warning: '#8A5A00',
-  warningBackground: '#FDF1DC',
-  error: '#B3261E',
-  errorBackground: '#FDECEA',
-  information: '#0F5B57',
-  informationBackground: '#E3F1EF',
+  success: '#059669',
+  successBackground: '#E6FBF3',
+  warning: '#B45309',
+  warningBackground: '#FEF7D6',
+  error: '#DC2626',
+  errorBackground: '#FEE2E2',
+  information: '#333333',
+  informationBackground: '#F6F6F6',
 } as const;
 
 export type ColorToken = keyof typeof colors;
 
 export const themeColors = {
   light: {
-    background: '#FDFCFA',
+    background: '#FFFFFF',
     surface: colors.titanium50,
     surfaceElevated: colors.white,
     textPrimary: colors.carbon950,

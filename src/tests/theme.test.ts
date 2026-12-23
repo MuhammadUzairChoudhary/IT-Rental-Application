@@ -3,23 +3,23 @@ import { colors, themeColors, spacing, radius, typography } from '../theme';
 describe('Theme Tokens', () => {
   describe('colors', () => {
     it('should have core palette colors', () => {
-      expect(colors.carbon950).toBe('#14302E');
-      expect(colors.carbon850).toBe('#1C3A38');
-      expect(colors.primary).toBe('#0F5B57');
+      expect(colors.carbon950).toBe('#333333');
+      expect(colors.carbon850).toBe('#1F1F1F');
+      expect(colors.primary).toBe('#333333');
       expect(colors.white).toBe('#FFFFFF');
     });
 
     it('should have semantic colors', () => {
-      expect(colors.success).toBe('#1E7A46');
-      expect(colors.warning).toBe('#8A5A00');
-      expect(colors.error).toBe('#B3261E');
-      expect(colors.information).toBe('#0F5B57');
+      expect(colors.success).toBe('#059669');
+      expect(colors.warning).toBe('#B45309');
+      expect(colors.error).toBe('#DC2626');
+      expect(colors.information).toBe('#333333');
     });
   });
 
   describe('themeColors', () => {
     it('should have light theme', () => {
-      expect(themeColors.light.background).toBe('#FDFCFA');
+      expect(themeColors.light.background).toBe('#FFFFFF');
       expect(themeColors.light.textPrimary).toBe(colors.carbon950);
     });
 

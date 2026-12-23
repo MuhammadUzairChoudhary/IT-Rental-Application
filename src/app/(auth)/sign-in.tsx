@@ -35,14 +35,14 @@ export default function SignInScreen() {
 
   // Figma light-mode colors (hardcoded for precise match)
   const figma = {
-    textDark: '#14302E',
-    textLabel: 'rgba(22,35,59,0.68)',
-    textSubtitle: 'rgba(22,35,59,0.68)',
-    textPlaceholder: '#9CA3AF',
-    textMuted: '#9CA3AF',
-    border: '#E6E0D6',
-    darkBg: '#171A1C',
-    darkBorder: '#14302E',
+    textDark: '#0B1220',
+    textLabel: '#475569',
+    textSubtitle: '#475569',
+    textPlaceholder: '#94A3B8',
+    textMuted: '#94A3B8',
+    border: '#E2E8F0',
+    darkBg: '#131C2E',
+    darkBorder: '#0B1220',
   };
 
   // Derive mode-aware values

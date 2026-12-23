@@ -58,8 +58,8 @@ describe('BackButton', () => {
     const { getByLabelText } = renderButton({ overContent: true });
     const style = baseStyle(getByLabelText('Go back'));
     expect(style.borderWidth).toBe(1);
-    expect(style.borderColor).toBe('#E6E0D6');
-    expect(style.backgroundColor).toBe('rgba(255,255,255,0.9)');
+    expect(style.borderColor).toBe('#E5E5E5');
+    expect(style.backgroundColor).toBe('rgba(255,255,255,0.92)');
   });
 
   it('is exposed as an accessible button with a label', () => {

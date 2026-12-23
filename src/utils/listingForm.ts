@@ -1,17 +1,12 @@
 import type { GearCategory, GearCondition } from '../types/gear';
 import type { Listing, ListingSaveInput } from '../types/listing';
+import {
+  ALL_CATEGORY_LABELS,
+  getCategorySpecs,
+  validateCategorySpecs,
+} from '../constants/categorySpecs';
 
-export const CATEGORY_LABELS: Record<GearCategory, string> = {
-  laptops: 'Laptops',
-  desktops: 'Desktops',
-  monitors: 'Monitors',
-  projectors: 'Projectors',
-  networking: 'Networking',
-  printers: 'Printers',
-  audio_video: 'Audio & Video',
-  accessories: 'Accessories',
-  other: 'Other',
-};
+export const CATEGORY_LABELS: Record<GearCategory, string> = ALL_CATEGORY_LABELS;
 
 export const CONDITION_LABELS: Record<GearCondition, string> = {
   a: 'Grade A - like new',
@@ -27,11 +22,7 @@ export interface ListingFormValues {
   model: string;
   description: string;
   condition: GearCondition | null;
-  ram: string;
-  storage: string;
-  cpu: string;
-  screenSize: string;
-  os: string;
+  specs: Record<string, string>;
   includedComponents: string;
   dailyPrice: string;
   depositAmount: string;
@@ -41,7 +32,9 @@ export interface ListingFormValues {
   pickupArea: string;
 }
 
-export type ListingFormErrors = Partial<Record<keyof ListingFormValues, string>>;
+export type ListingFormErrors = Partial<Record<Exclude<keyof ListingFormValues, 'specs'>, string>> & {
+  specs?: Record<string, string>;
+};
 
 export function emptyListingForm(pickupArea = ''): ListingFormValues {
   return {
@@ -51,11 +44,7 @@ export function emptyListingForm(pickupArea = ''): ListingFormValues {
     model: '',
     description: '',
     condition: null,
-    ram: '',
-    storage: '',
-    cpu: '',
-    screenSize: '',
-    os: '',
+    specs: {},
     includedComponents: '',
     dailyPrice: '',
     depositAmount: '',
@@ -69,13 +58,12 @@ export function emptyListingForm(pickupArea = ''): ListingFormValues {
 const toRupees = (minor: number | null | undefined): string =>
   minor === null || minor === undefined ? '' : String(minor / 100);
 
-const spec = (listing: Listing, key: string): string => {
-  const value = listing.gearItem?.specifications?.[key];
-  return value === undefined || value === null ? '' : String(value);
-};
-
 export function listingToForm(listing: Listing): ListingFormValues {
   const gear = listing.gearItem;
+  const specs: Record<string, string> = {};
+  for (const [k, v] of Object.entries(gear?.specifications ?? {})) {
+    if (v !== undefined && v !== null && v !== '') specs[k] = String(v);
+  }
   return {
     category: gear?.category ?? null,
     name: gear?.name ?? '',
@@ -83,11 +71,7 @@ export function listingToForm(listing: Listing): ListingFormValues {
     model: gear?.model ?? '',
     description: gear?.description ?? '',
     condition: gear?.condition ?? null,
-    ram: spec(listing, 'ram'),
-    storage: spec(listing, 'storage'),
-    cpu: spec(listing, 'cpu'),
-    screenSize: spec(listing, 'screenSize'),
-    os: spec(listing, 'os'),
+    specs,
     includedComponents: (gear?.includedComponents ?? []).join(', '),
     dailyPrice: toRupees(listing.dailyPrice),
     depositAmount: toRupees(listing.depositAmount),
@@ -149,13 +133,19 @@ export function validateListingForm(
     errors.replacementValue = 'Enter what it costs to replace';
   }
 
+  if (values.category) {
+    const specErrors = validateCategorySpecs(values.category, values.specs);
+    if (Object.keys(specErrors).length > 0) {
+      errors.specs = specErrors;
+    }
+  }
+
   if (Object.keys(errors).length > 0) return { errors, input: null };
 
   const specifications: Record<string, string> = {};
-  const specFields = ['ram', 'storage', 'cpu', 'screenSize', 'os'] as const;
-  for (const key of specFields) {
-    const text = clean(values[key]);
-    if (text) specifications[key] = text;
+  for (const field of getCategorySpecs(values.category)) {
+    const val = (values.specs[field.key] ?? '').trim();
+    if (val) specifications[field.key] = val;
   }
 
   const components = values.includedComponents

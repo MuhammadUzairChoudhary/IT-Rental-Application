@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from 'reac
 import { Ionicons } from '@expo/vector-icons';
 import { CITIES } from '../../constants/cities';
 import { fontFamilies } from '../../theme/typography';
+import { useTheme } from '../../theme/ThemeContext';
 
 interface Props {
   visible: boolean;
@@ -16,18 +17,19 @@ interface Props {
 
 /** A simple sheet listing cities. Used to browse by city and to place a listing. */
 export function CityPicker({ visible, selected, onSelect, onClose, allowAll = true, title = 'Where are you?' }: Props) {
+  const { colors } = useTheme();
   const rows: (string | null)[] = allowAll ? [null, ...CITIES] : [...CITIES];
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable
         onPress={onClose}
         accessibilityLabel="Close city list"
-        style={{ flex: 1, backgroundColor: 'rgba(10,30,28,0.45)', justifyContent: 'flex-end' }}
+        style={{ flex: 1, backgroundColor: 'rgba(11,18,32,0.45)', justifyContent: 'flex-end' }}
       >
         <Pressable
           onPress={() => {}}
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: colors.surfaceElevated,
             borderTopLeftRadius: 22,
             borderTopRightRadius: 22,
             paddingTop: 18,
@@ -38,7 +40,7 @@ export function CityPicker({ visible, selected, onSelect, onClose, allowAll = tr
             alignSelf: 'center',
           }}
         >
-          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: 20, color: '#14302E', paddingHorizontal: 20, paddingBottom: 8 }}>
+          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: 20, color: colors.textPrimary, paddingHorizontal: 20, paddingBottom: 8 }}>
             {title}
           </Text>
           <ScrollView>
@@ -55,18 +57,18 @@ export function CityPicker({ visible, selected, onSelect, onClose, allowAll = tr
                   accessibilityState={{ selected: active }}
                   style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14, gap: 12 }}
                 >
-                  <Ionicons name={c ? 'location-outline' : 'globe-outline'} size={20} color="#0F5B57" />
+                  <Ionicons name={c ? 'location-outline' : 'globe-outline'} size={20} color={colors.primary} />
                   <Text
                     style={{
                       flex: 1,
                       fontFamily: active ? fontFamilies.inter.bold : fontFamilies.inter.regular,
                       fontSize: 16,
-                      color: '#14302E',
+                      color: colors.textPrimary,
                     }}
                   >
                     {c ?? 'All cities'}
                   </Text>
-                  {active ? <Ionicons name="checkmark" size={20} color="#0F5B57" /> : null}
+                  {active ? <Ionicons name="checkmark" size={20} color={colors.primary} /> : null}
                 </TouchableOpacity>
               );
             })}

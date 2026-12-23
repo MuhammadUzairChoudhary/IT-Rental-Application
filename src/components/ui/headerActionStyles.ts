@@ -25,8 +25,8 @@ export function headerActionContainer(
     case 'overContent':
       return {
         borderWidth: 1,
-        borderColor: isDark ? colors.graphite700 : '#E6E0D6',
-        backgroundColor: isDark ? 'rgba(22,35,59,0.9)' : 'rgba(255,255,255,0.9)',
+        borderColor: isDark ? colors.graphite700 : colors.border,
+        backgroundColor: isDark ? 'rgba(11,18,32,0.9)' : 'rgba(255,255,255,0.92)',
       };
     case 'solid':
     default:

@@ -147,9 +147,9 @@ const gearItems: GearItem[] = [
     specifications: {
       ram: '16 GB',
       storage: '512 GB SSD',
-      cpu: 'Intel Core i5-1235U',
-      gpu: 'Intel Iris Xe',
-      screenSize: '14 inch',
+      cpu: 'Intel Core i5',
+      gpu: 'Integrated',
+      screenSize: '14"',
       os: 'Windows 11 Pro',
       batteryHealth: 85,
       ports: 'USB-C, HDMI, USB-A, Ethernet',

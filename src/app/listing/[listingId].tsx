@@ -27,7 +27,7 @@ export default function ListingDetailScreen() {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { data: listing, isLoading, isError, refetch } = useListing(listingId ?? '');
   const { data: shop } = useShopProfile(listing?.ownerId ?? '');
-  const { isAuthenticated, setPendingAction } = useAuthContext();
+  const { user, isAuthenticated, setPendingAction } = useAuthContext();
   const [mode, setMode] = useState<'rent' | 'buy'>('rent');
   const [saved, setSaved] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -53,6 +53,7 @@ export default function ListingDetailScreen() {
   const photos = [...(listing.images ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
   const specs = specEntries(gear?.specifications);
   const canBuy = Boolean(listing.salePrice);
+  const mine = user?.id === listing.ownerId;
   const free = listing.availabilityStatus === 'available';
   const buying = mode === 'buy' && canBuy;
   const price = buying ? listing.salePrice! : listing.dailyPrice;
@@ -271,10 +272,10 @@ export default function ListingDetailScreen() {
           <Text style={s.barSub}>{buying ? 'Pay at the shop' : `Deposit ${rs(listing.depositAmount)}`}</Text>
         </Fade>
         <PrimaryButton
-          title={buying ? 'Buy now' : free ? 'Rent now' : 'Not available'}
-          icon={buying || free ? 'arrowRight' : undefined}
-          disabled={!buying && !free}
-          onPress={act}
+          title={mine ? 'Edit listing' : buying ? 'Buy now' : free ? 'Rent now' : 'Not available'}
+          icon={mine || buying || free ? 'arrowRight' : undefined}
+          disabled={!mine && !buying && !free}
+          onPress={mine ? () => router.push(ROUTES.OWNER.EDIT_LISTING(listing.id)) : act}
           style={{ width: z(200) }}
         />
       </View>

@@ -46,7 +46,7 @@ export function RequireAuth({ children, action = 'perform this action' }: Requir
           Please sign in to {action}.
         </AppText>
         <AppButton
-          title="Sign In"
+          title="Sign in"
           onPress={handleSignIn}
           variant="primary"
           fullWidth

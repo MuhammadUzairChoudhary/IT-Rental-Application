@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { useTheme } from '../../theme/ThemeContext';
 import { Screen } from '../../components/ui/Screen';
 import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
-import { BackButton } from '../../components/ui/BackButton';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { page } from '../../features/market/ui';
 import { TextInput } from '../../components/ui/TextInput';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { LoadingState } from '../../components/feedback/LoadingState';
@@ -36,7 +36,6 @@ const EMPTY: ShopForm = {
 };
 
 export default function ShopSetupScreen() {
-  const { colors } = useTheme();
   const { isAuthenticated, user } = useAuthContext();
   const userId = user?.id ?? '';
   const { data: shop, isLoading } = useShopProfile(userId);
@@ -119,7 +118,7 @@ export default function ShopSetupScreen() {
       <EmptyState
         icon="storefront-outline"
         title="Sign in to set up your shop"
-        actionLabel="Sign In"
+        actionLabel="Sign in"
         onAction={() => router.push(ROUTES.AUTH.SIGN_IN)}
       />
     );
@@ -132,7 +131,6 @@ export default function ShopSetupScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={{ gap: z(spacing.sm), paddingTop: z(spacing.lg) }}>
-          <AppText variant="displayMedium">{shop ? 'Your shop' : 'Set up your shop'}</AppText>
           <AppText variant="bodyMedium" color="textSecondary">
             Renters see these details and come to your shop to pick up and return items.
           </AppText>
@@ -164,16 +162,9 @@ export default function ShopSetupScreen() {
   }
 
   return (
-    <Screen>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: 'Shop details',
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.textPrimary,
-          headerLeft: () => <BackButton inHeader />,
-        }}
-      />
+    <Screen style={{ backgroundColor: page }}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <PageHeader title="Shop details" />
       {body}
     </Screen>
   );

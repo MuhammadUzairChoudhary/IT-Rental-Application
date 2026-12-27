@@ -452,7 +452,7 @@ export function ReviewStep({
           <View style={s.galleryRow}>
             <View style={s.stock}>
               <View style={s.dot} />
-              <Text style={s.stockText}>{`${units} in-stock`}</Text>
+              <Text style={s.stockText}>{`${units} in stock`}</Text>
             </View>
             {draft.photos.length > 1 ? (
               <View style={s.counter}>

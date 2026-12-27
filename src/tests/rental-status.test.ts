@@ -8,16 +8,16 @@ import {
 describe('Rental Status', () => {
   describe('RENTAL_STATUS_LABELS', () => {
     it('should have all status labels', () => {
-      expect(RENTAL_STATUS_LABELS.request_sent).toBe('Request Sent');
+      expect(RENTAL_STATUS_LABELS.request_sent).toBe('Request sent');
       expect(RENTAL_STATUS_LABELS.confirmed).toBe('Confirmed');
-      expect(RENTAL_STATUS_LABELS.picked_up).toBe('Picked Up');
+      expect(RENTAL_STATUS_LABELS.picked_up).toBe('Picked up');
       expect(RENTAL_STATUS_LABELS.active).toBe('Active');
       expect(RENTAL_STATUS_LABELS.returned).toBe('Returned');
       expect(RENTAL_STATUS_LABELS.checked).toBe('Checked');
       expect(RENTAL_STATUS_LABELS.completed).toBe('Complete');
       expect(RENTAL_STATUS_LABELS.cancelled).toBe('Cancelled');
       expect(RENTAL_STATUS_LABELS.overdue).toBe('Overdue');
-      expect(RENTAL_STATUS_LABELS.converted_to_purchase).toBe('Converted to Purchase');
+      expect(RENTAL_STATUS_LABELS.converted_to_purchase).toBe('Converted to purchase');
     });
   });
 
@@ -32,7 +32,7 @@ describe('Rental Status', () => {
 
   describe('getRentalStatusLabel', () => {
     it('should return correct label for status', () => {
-      expect(getRentalStatusLabel('request_sent')).toBe('Request Sent');
+      expect(getRentalStatusLabel('request_sent')).toBe('Request sent');
       expect(getRentalStatusLabel('completed')).toBe('Complete');
     });
   });

@@ -257,7 +257,7 @@ export default function RequestScreen() {
         <View style={s.quantity}>
           <View style={{ gap: z(2) }}>
             <Text style={s.unit}>{buying ? 'Units to buy' : 'Units to rent'}</Text>
-            <Text style={s.unitSub}>{`${stock} unit${stock === 1 ? '' : 's'} in-stock`}</Text>
+            <Text style={s.unitSub}>{`${stock} unit${stock === 1 ? '' : 's'} in stock`}</Text>
           </View>
           <View style={s.stepper}>
             <Tap feel="icon"

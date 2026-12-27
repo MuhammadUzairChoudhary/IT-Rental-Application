@@ -16,7 +16,7 @@ export const green = '#059669';
 export const amber = '#F59E0B';
 export const page = '#F8F9FB';
 
-export const rs = (minor: number) => formatMoney(minor).replace(/^Rs /, 'Rs. ');
+export const rs = (minor: number) => formatMoney(minor);
 
 export const GRADE_COLORS: Record<GearCondition, { fg: string; icon: string; bg: string }> = {
   a: { fg: '#1D4ED8', icon: '#1D4ED8', bg: '#EFF6FF' },
@@ -48,7 +48,7 @@ export function StockBadge({ listing }: { listing: Listing }) {
   return (
     <View style={s.stock}>
       <View style={[s.dot, { backgroundColor: free ? green : ob.placeholder }]} />
-      <Text style={[s.stockText, { color: free ? green : ob.secondary }]}>{free ? `${listing.stock ?? 1} in-stock` : 'Out of stock'}</Text>
+      <Text style={[s.stockText, { color: free ? green : ob.secondary }]}>{free ? `${listing.stock ?? 1} in stock` : 'Out of stock'}</Text>
     </View>
   );
 }

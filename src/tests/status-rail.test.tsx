@@ -25,7 +25,7 @@ describe('StatusRail', () => {
 
   it('should describe the request-sent stage', () => {
     const { getByLabelText } = renderRail('request_sent');
-    expect(getByLabelText(/Rental status: Request Sent/)).toBeTruthy();
+    expect(getByLabelText(/Rental status: Request sent/)).toBeTruthy();
     expect(getByLabelText(/awaiting the shop.s confirmation/)).toBeTruthy();
   });
 
@@ -37,7 +37,7 @@ describe('StatusRail', () => {
 
   it('should describe the picked-up stage', () => {
     const { getByLabelText } = renderRail('picked_up');
-    expect(getByLabelText(/Rental status: Picked Up/)).toBeTruthy();
+    expect(getByLabelText(/Rental status: Picked up/)).toBeTruthy();
   });
 
   it('should describe the returned stage', () => {
@@ -60,7 +60,7 @@ describe('StatusRail', () => {
 
   it('should describe the converted-to-purchase stage', () => {
     const { getByLabelText } = renderRail('converted_to_purchase');
-    expect(getByLabelText(/Rental status: Converted to Purchase/)).toBeTruthy();
+    expect(getByLabelText(/Rental status: Converted to purchase/)).toBeTruthy();
   });
 
   it('should render an explicit cancelled message instead of a rail', () => {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { router } from 'expo-router';
+import { BackButton } from '../../components/ui/BackButton';
 import { Screen } from '../../components/ui/Screen';
 import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
@@ -47,6 +48,9 @@ export default function RegisterScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
+        <View style={{ paddingHorizontal: z(spacing.xxl), paddingTop: z(spacing.lg), alignItems: 'flex-start' }}>
+          <BackButton />
+        </View>
         <ScrollView
           contentContainerStyle={{
             flexGrow: 1,
@@ -78,7 +82,7 @@ export default function RegisterScreen() {
           )}
 
           <TextInput
-            label="Full Name"
+            label="Full name"
             value={fullName}
             onChangeText={setFullName}
             autoCapitalize="words"
@@ -113,7 +117,7 @@ export default function RegisterScreen() {
           <View style={{ height: z(spacing.lg) }} />
 
           <TextInput
-            label="Confirm Password"
+            label="Confirm password"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             secureTextEntry
@@ -125,7 +129,7 @@ export default function RegisterScreen() {
           <View style={{ height: z(spacing.xxl) }} />
 
           <AppButton
-            title="Create Account"
+            title="Create account"
             onPress={handleRegister}
             variant="primary"
             fullWidth
@@ -135,7 +139,7 @@ export default function RegisterScreen() {
           <View style={{ height: z(spacing.lg) }} />
 
           <AppButton
-            title="Already have an account? Sign In"
+            title="Already have an account? Sign in"
             onPress={() => router.push(ROUTES.AUTH.SIGN_IN)}
             variant="ghost"
             fullWidth

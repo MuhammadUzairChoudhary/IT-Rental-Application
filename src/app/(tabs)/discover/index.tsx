@@ -145,7 +145,7 @@ export default function DiscoverScreen() {
         <ErrorState onRetry={refetch} />
       ) : (
         <>
-          <CardRow title="Recently Viewed" listings={recentlyViewed} onPress={open} />
+          <CardRow title="Recently viewed" listings={recentlyViewed} onPress={open} />
           <CardRow title="Available this weekend" listings={others} onPress={open} />
         </>
       )}

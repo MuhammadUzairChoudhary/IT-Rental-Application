@@ -10,9 +10,9 @@ import {
 describe('Money Utilities', () => {
   describe('formatMoney', () => {
     it('should format minor units as currency string', () => {
-      expect(formatMoney(2550)).toBe('Rs 25.50');
-      expect(formatMoney(100)).toBe('Rs 1');
-      expect(formatMoney(0)).toBe('Rs 0');
+      expect(formatMoney(2550)).toBe('Rs. 25.50');
+      expect(formatMoney(100)).toBe('Rs. 1');
+      expect(formatMoney(0)).toBe('Rs. 0');
     });
 
     it('should show code when requested', () => {
@@ -21,20 +21,20 @@ describe('Money Utilities', () => {
 
     it('should hide symbol when requested', () => {
       expect(formatMoney(2550, { showSymbol: false })).toBe('25.50');
-      expect(formatMoney(8500000)).toBe('Rs 85,000');
+      expect(formatMoney(8500000)).toBe('Rs. 85,000');
     });
   });
 
   describe('formatDailyPrice', () => {
     it('should format as daily price', () => {
-      expect(formatDailyPrice(2500)).toBe('Rs 25/day');
-      expect(formatDailyPrice(4500)).toBe('Rs 45/day');
+      expect(formatDailyPrice(2500)).toBe('Rs. 25/day');
+      expect(formatDailyPrice(4500)).toBe('Rs. 45/day');
     });
   });
 
   describe('formatDepositDescription', () => {
     it('should format deposit description', () => {
-      expect(formatDepositDescription(54900)).toBe('Security deposit: Rs 549');
+      expect(formatDepositDescription(54900)).toBe('Security deposit: Rs. 549');
     });
   });
 

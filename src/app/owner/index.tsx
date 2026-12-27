@@ -1,58 +1,35 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuthContext } from '../../features/auth/AuthProvider';
 import { useShopProfile } from '../../hooks/useProfile';
 import { useUserRentals } from '../../hooks/useRentals';
 import { Screen } from '../../components/ui/Screen';
-import { AppText } from '../../components/ui/AppText';
-import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { LoadingState } from '../../components/feedback/LoadingState';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { Tap } from '../../components/motion';
+import { Icon, type IconName } from '../../features/market/Icon';
+import { page } from '../../features/market/ui';
+import { font } from '../../features/onboarding/ui';
+import { ink, muted } from '../../features/rentals/ui';
+import { shadows } from '../../theme/figma';
 import { ROUTES } from '../../constants/routes';
-import { z } from '../../theme/scale';
+import { createStyles, z } from '../../theme/scale';
 
-function DashboardRow({
-  icon,
-  title,
-  text,
-  highlight = false,
-  onPress,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  text: string;
-  highlight?: boolean;
-  onPress: () => void;
-}) {
-  const { colors } = useTheme();
+function DashboardRow({ icon, title, text, onPress }: { icon: IconName; title: string; text: string; onPress: () => void }) {
   return (
-    <Card onPress={onPress}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.md) }}>
-        <View
-          style={{
-            width: z(44),
-            height: z(44),
-            borderRadius: z(radius.card),
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: highlight ? colors.primary : colors.surface,
-          }}
-        >
-          <Ionicons name={icon} size={z(22)} color={highlight ? colors.white : colors.textPrimary} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <AppText variant="titleSmall">{title}</AppText>
-          <AppText variant="bodySmall" color="textSecondary">
-            {text}
-          </AppText>
-        </View>
-        <Ionicons name="chevron-forward" size={z(18)} color={colors.textTertiary} />
+    <Tap feel="row" onPress={onPress} style={s.row} accessibilityRole="button" accessibilityLabel={title}>
+      <View style={s.icon}>
+        <Icon name={icon} box={18} color={ink} />
       </View>
-    </Card>
+      <View style={{ flex: 1 }}>
+        <Text style={s.title}>{title}</Text>
+        <Text style={s.text}>{text}</Text>
+      </View>
+      <Icon name="chevronRight" color={muted} />
+    </Tap>
   );
 }
 
@@ -80,7 +57,7 @@ export default function OwnerDashboardScreen() {
           icon="briefcase-outline"
           title="Shop dashboard"
           description="Sign in to manage your equipment and rental requests."
-          actionLabel="Sign In"
+          actionLabel="Sign in"
           onAction={() => router.push(ROUTES.AUTH.SIGN_IN)}
         />
       </Screen>
@@ -102,43 +79,26 @@ export default function OwnerDashboardScreen() {
   }
 
   return (
-    <Screen>
-      <View style={{ gap: z(spacing.xxl), paddingTop: z(spacing.xxxl) }}>
-        <View>
-          <AppText variant="displayMedium">{shop.shopName}</AppText>
-          <AppText variant="bodyMedium" color="textSecondary">
-            Your shop dashboard
-          </AppText>
-        </View>
-
-        <View style={{ gap: z(spacing.md) }}>
-          <DashboardRow
-            icon="mail-unread-outline"
-            title={`Rental requests${pendingCount > 0 ? ` (${pendingCount} new)` : ''}`}
-            text="Accept, hand over and take back"
-            highlight={pendingCount > 0}
-            onPress={() => router.push(ROUTES.OWNER.REQUESTS)}
-          />
-          <DashboardRow
-            icon="laptop-outline"
-            title="My equipment"
-            text="Edit items or hide them from renters"
-            onPress={() => router.push(ROUTES.OWNER.LISTINGS)}
-          />
-          <DashboardRow
-            icon="add-circle-outline"
-            title="Add equipment"
-            text="List a laptop, monitor or other item"
-            onPress={() => router.push(ROUTES.OWNER.NEW_LISTING)}
-          />
-          <DashboardRow
-            icon="storefront-outline"
-            title="Shop details"
-            text="Address, phone and opening hours"
-            onPress={() => router.push(ROUTES.OWNER.SHOP)}
-          />
-        </View>
+    <Screen style={{ backgroundColor: page }}>
+      <PageHeader title={shop.shopName} />
+      <View style={{ gap: z(spacing.md), paddingTop: z(spacing.md) }}>
+        <DashboardRow
+          icon="bell"
+          title={`Rental requests${pendingCount > 0 ? ` (${pendingCount} new)` : ''}`}
+          text="Accept, hand over and take back"
+          onPress={() => router.push(ROUTES.OWNER.REQUESTS)}
+        />
+        <DashboardRow icon="laptopcomputer" title="My listings" text="Edit items or hide them from renters" onPress={() => router.push(ROUTES.OWNER.LISTINGS)} />
+        <DashboardRow icon="plus" title="Add item" text="List any IT equipment" onPress={() => router.push(ROUTES.OWNER.NEW_LISTING)} />
+        <DashboardRow icon="shop" title="Shop details" text="Address, phone and opening hours" onPress={() => router.push(ROUTES.OWNER.SHOP)} />
       </View>
     </Screen>
   );
 }
+
+const s = createStyles({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
+  icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F6F9' },
+  title: { fontFamily: font.bold, fontSize: 15, color: ink },
+  text: { fontFamily: font.regular, fontSize: 12.5, color: muted },
+});

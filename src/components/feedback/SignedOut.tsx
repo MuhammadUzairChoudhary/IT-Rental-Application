@@ -32,7 +32,7 @@ export function SignedOut({ icon, title, message }: SignedOutProps) {
           <AppText variant="bodyMedium" color="textSecondary" align="center" style={{ marginTop: z(spacing.sm), marginBottom: z(spacing.xxl) }}>
             {message}
           </AppText>
-          <AppButton title="Sign In" onPress={() => router.push(ROUTES.AUTH.SIGN_IN)} variant="primary" fullWidth />
+          <AppButton title="Sign in" onPress={() => router.push(ROUTES.AUTH.SIGN_IN)} variant="primary" fullWidth />
         </View>
       </View>
     </Screen>

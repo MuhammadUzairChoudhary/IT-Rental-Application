@@ -164,7 +164,7 @@ export default function ChatScreen() {
           </AppText>
           <View style={{ marginTop: z(spacing.xxl) }}>
             <AppButton
-              title="Sign In"
+              title="Sign in"
               onPress={() => router.push(ROUTES.AUTH.SIGN_IN)}
               variant="primary"
               fullWidth

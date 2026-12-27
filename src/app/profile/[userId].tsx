@@ -13,6 +13,8 @@ import { AvailabilityBadge } from '../../components/ui/AvailabilityBadge';
 import { MoneyText } from '../../components/ui/MoneyText';
 import { AlpinePressable } from '../../components/ui/AlpinePressable';
 import { ListingCardSkeleton } from '../../components/ui/ListingCardSkeleton';
+import { page } from '../../features/market/ui';
+import { PageHeader } from '../../components/ui/PageHeader';
 import { LoadingState } from '../../components/feedback/LoadingState';
 import { ErrorState } from '../../components/feedback/ErrorState';
 import { EmptyState } from '../../components/feedback/EmptyState';
@@ -35,7 +37,7 @@ import { z } from '../../theme/scale';
 // ── Section heading — same treatment as the Account tab ───────────────────
 function SectionTitle({ children }: { children: React.ReactNode }) {
   const { colors } = useTheme();
-  return <Text style={[typeScale.subtitle, { color: colors.textSecondary }]}>{children}</Text>;
+  return <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(z(15)), color: colors.textPrimary }}>{children}</Text>;
 }
 
 /** Compact gear row — image, name, price/day + availability, chevron. */
@@ -215,7 +217,7 @@ export default function ProfileScreen() {
   // ── Full-page states ────────────────────────────────────────────────
   if (profileLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ flex: 1, backgroundColor: page }}>
         <Stack.Screen options={{ headerShown: false }} />
         <LoadingState message="Loading profile..." />
       </View>
@@ -224,7 +226,7 @@ export default function ProfileScreen() {
 
   if (profileError) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ flex: 1, backgroundColor: page }}>
         <Stack.Screen options={{ headerShown: false }} />
         <ErrorState onRetry={() => refetchProfile()} />
       </View>
@@ -233,7 +235,7 @@ export default function ProfileScreen() {
 
   if (!profile) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ flex: 1, backgroundColor: page }}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={{ paddingTop: insets.top, paddingHorizontal: z(spacing.lg) }}>
           <BackButton />
@@ -244,34 +246,11 @@ export default function ProfileScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, backgroundColor: page }}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      {/* ── Custom header — same back button as the detail pages ───── */}
-      <View
-        style={{
-          paddingTop: insets.top,
-          paddingBottom: z(spacing.sm),
-          paddingHorizontal: z(spacing.lg),
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}
-      >
-        <BackButton />
-        <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: z(spacing.sm) }}>
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: fontFamilies.spaceGrotesk.bold,
-              fontSize: rf(z(15)),
-              lineHeight: rf(z(20)),
-              color: colors.textPrimary,
-            }}
-          >
-            {profile.fullName}
-          </Text>
-        </View>
-        <View style={{ width: z(40) }} />
+      <View style={{ paddingTop: insets.top, paddingHorizontal: z(20), paddingBottom: z(spacing.sm) }}>
+        <PageHeader title="Profile" fallback="/discover" />
       </View>
 
       <ScrollView
@@ -302,7 +281,7 @@ export default function ProfileScreen() {
         {/* ══ 2. GEAR BY {name} ═══════════════════════════════════════ */}
         <View style={{ paddingHorizontal: z(spacing.lg), gap: z(spacing.md) }}>
           <SectionTitle>
-            Gear by {firstName}
+            Listings by {firstName}
             {visibleListings.length > 0 ? ` (${visibleListings.length})` : ''}
           </SectionTitle>
 

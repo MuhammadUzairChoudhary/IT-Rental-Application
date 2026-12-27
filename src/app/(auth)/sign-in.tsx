@@ -100,7 +100,6 @@ export default function SignInScreen() {
     fontSize: rf(z(12)),
     lineHeight: rf(z(16)),
     letterSpacing: 0.6,
-    textTransform: 'uppercase',
     color: effectiveLabelColor,
   };
 
@@ -165,7 +164,7 @@ export default function SignInScreen() {
                 color: effectiveTextColor,
               }}
             >
-              Sign In
+              Sign in
             </Text>
 
             <Text
@@ -213,7 +212,7 @@ export default function SignInScreen() {
 
             {/* Email Field */}
             <View style={inputContainerStyle}>
-              <Text style={labelStyle}>Email Address</Text>
+              <Text style={labelStyle}>Email address</Text>
               <View style={inputStyle}>
                 <RNTextInput
                   value={email}
@@ -250,12 +249,10 @@ export default function SignInScreen() {
                       fontFamily: fontFamilies.inter.medium,
                       fontSize: rf(z(12)),
                       lineHeight: rf(z(16)),
-                      letterSpacing: 0.3,
-                      textTransform: 'uppercase',
                       color: isDark ? colors.textPrimary : figma.textDark,
                     }}
                   >
-                    Forgot?
+                    Forgot password?
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -321,7 +318,7 @@ export default function SignInScreen() {
                 opacity: isSubmitting ? 0.7 : 1,
               }}
               accessibilityRole="button"
-              accessibilityLabel="Sign In"
+              accessibilityLabel="Sign in"
             >
               {isSubmitting ? (
                 <Ionicons name="sync-outline" size={z(22)} color={colors.white} />
@@ -331,12 +328,10 @@ export default function SignInScreen() {
                     fontFamily: fontFamilies.spaceGrotesk.bold,
                     fontSize: rf(z(16)),
                     lineHeight: rf(z(24)),
-                    letterSpacing: 0.8,
-                    textTransform: 'uppercase',
                     color: colors.white,
                   }}
                 >
-                  Sign In
+                  Sign in
                 </Text>
               )}
             </TouchableOpacity>
@@ -366,12 +361,10 @@ export default function SignInScreen() {
                     fontFamily: fontFamilies.inter.bold,
                     fontSize: rf(z(11)),
                     lineHeight: rf(z(16)),
-                    letterSpacing: z(1.1),
-                    textTransform: 'uppercase',
                     color: effectiveLabelColor,
                   }}
                 >
-                  or continue with
+                  Or continue with
                 </Text>
                 <View
                   style={{

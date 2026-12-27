@@ -26,7 +26,7 @@ export function formatMoney(
     return `${majorUnits.toFixed(2)} ${DEFAULT_CURRENCY}`;
   }
 
-  return showSymbol ? `Rs ${groupRupees(majorUnits)}` : groupRupees(majorUnits);
+  return showSymbol ? `Rs. ${groupRupees(majorUnits)}` : groupRupees(majorUnits);
 }
 
 export function formatDepositDescription(minorUnits: number): string {

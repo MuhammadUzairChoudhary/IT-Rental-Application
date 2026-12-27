@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useTheme } from '../../../theme/ThemeContext';
 import { Screen } from '../../../components/ui/Screen';
-import { AppText } from '../../../components/ui/AppText';
-import { BackButton } from '../../../components/ui/BackButton';
+import { PageHeader } from '../../../components/ui/PageHeader';
+import { page } from '../../../features/market/ui';
 import { EmptyState } from '../../../components/feedback/EmptyState';
 import { ErrorState } from '../../../components/feedback/ErrorState';
 import { LoadingState } from '../../../components/feedback/LoadingState';
@@ -20,7 +19,6 @@ import { z } from '../../../theme/scale';
 
 export default function EditListingScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
-  const { colors } = useTheme();
   const { user } = useAuthContext();
   const { data: listing, isLoading, isError, refetch } = useListing(listingId ?? '');
   const update = useUpdateListing();
@@ -73,9 +71,6 @@ export default function EditListingScreen() {
         contentContainerStyle={{ gap: z(spacing.xxl), paddingBottom: z(spacing.xxxxl) }}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={{ paddingTop: z(spacing.lg) }}>
-          <AppText variant="displayMedium">Edit equipment</AppText>
-        </View>
         <ListingForm
           initial={listingToForm(listing)}
           existingImages={listing.images ?? []}
@@ -89,16 +84,9 @@ export default function EditListingScreen() {
   }
 
   return (
-    <Screen>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: '',
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.textPrimary,
-          headerLeft: () => <BackButton inHeader />,
-        }}
-      />
+    <Screen style={{ backgroundColor: page }}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <PageHeader title="Edit listing" />
       {body}
     </Screen>
   );

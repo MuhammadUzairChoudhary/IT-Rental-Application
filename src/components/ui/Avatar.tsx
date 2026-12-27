@@ -60,7 +60,7 @@ export function Avatar({ uri, name, size = 'md', testID, accessibilityLabel }: A
         width: dimension,
         height: dimension,
         borderRadius,
-        backgroundColor: colors.graphite700,
+        backgroundColor: '#EFF6FF',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -71,7 +71,7 @@ export function Avatar({ uri, name, size = 'md', testID, accessibilityLabel }: A
       <Text
         style={[
           {
-            color: colors.titanium50,
+            color: '#1D4ED8',
             fontSize: dimension * 0.35,
             fontWeight: '600',
           },

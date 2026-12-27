@@ -48,7 +48,7 @@ export default function NewListingScreen() {
           icon="briefcase-outline"
           title="Sign in to add equipment"
           description="Only signed-in shops can list items."
-          actionLabel="Sign In"
+          actionLabel="Sign in"
           onAction={() => router.push(ROUTES.AUTH.SIGN_IN)}
         />
       )}

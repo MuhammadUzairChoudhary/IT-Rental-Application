@@ -5,9 +5,10 @@ import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { useEdges } from '../../theme/edges';
 import { AlpineDialog } from '../../components/ui/AlpineDialog';
 import { ErrorState } from '../../components/feedback/ErrorState';
+import { PageHeader } from '../../components/ui/PageHeader';
 import { LoadingState } from '../../components/feedback/LoadingState';
 import { Icon } from '../../features/market/Icon';
-import { RoundButton, goBack, page, rs } from '../../features/market/ui';
+import { goBack, page, rs } from '../../features/market/ui';
 import { font } from '../../features/onboarding/ui';
 import { ActionButton, Chip, Thumb, ink, line, muted, tint, type Action } from '../../features/rentals/ui';
 import { useRentalActions } from '../../features/rentals/actions';
@@ -86,7 +87,8 @@ function describe(rental: Rental, phase: Phase) {
       total = { label: 'Total at listed price', value: rs(paid + rental.depositHold) };
       break;
     case 'confirmed':
-      aside = rental.pickupWindow ?? shortDate(rental.startDate);
+      // A window saved with its date reads like the other dates here.
+      aside = rental.pickupWindow?.replace(/^\d{4}-\d{2}-\d{2}/, `${shortDate(rental.startDate)} ·`) ?? shortDate(rental.startDate);
       headline = 'Ready for pickup at shop';
       rows = [
         { label: 'Rental dates', value: span },
@@ -192,19 +194,16 @@ export default function RentalDetailScreen() {
   const [rating, setRating] = useState<Rental | null>(null);
 
   const nav = (
-    <View style={s.nav}>
+    <View>
       <Stack.Screen options={{ headerShown: false }} />
-      <RoundButton small icon="chevronLeft" label="Back" onPress={goBack} />
+      <PageHeader title="Rental details" fallback="/rentals" />
     </View>
   );
-  const heading = <Text style={s.pageTitle}>Rental details</Text>;
-
   if (isLoading || isError || !rental) {
     return (
       <View style={[s.screen, { paddingTop: insets.top }]}>
         <View style={s.content}>
           {nav}
-          {heading}
           {isLoading ? <LoadingState /> : <ErrorState onRetry={() => refetch()} />}
         </View>
       </View>
@@ -263,7 +262,6 @@ export default function RentalDetailScreen() {
     <View style={[s.screen, { paddingTop: insets.top }]}>
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         {nav}
-        {heading}
 
         <Pressable feel="card"
           style={s.item}
@@ -383,8 +381,6 @@ const card = {
 const s = createStyles({
   screen: { flex: 1, backgroundColor: page },
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 16 },
-  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pageTitle: { fontFamily: font.bold, fontSize: 22, color: ink },
   item: {
     flexDirection: 'row',
     alignItems: 'center',

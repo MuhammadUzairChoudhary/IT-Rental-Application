@@ -1,27 +1,19 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useTheme } from '../../theme/ThemeContext';
 import { Screen } from '../../components/ui/Screen';
 import { AppText } from '../../components/ui/AppText';
-import { BackButton } from '../../components/ui/BackButton';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { page } from '../../features/market/ui';
 import { EmptyState } from '../../components/feedback/EmptyState';
 
 export default function IssueDetailScreen() {
   const { issueId } = useLocalSearchParams<{ issueId: string }>();
-  const { colors } = useTheme();
 
   return (
-    <Screen>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: `Issue ${issueId ? issueId.slice(0, 8) : ''}`,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.textPrimary,
-          headerLeft: () => <BackButton inHeader />,
-        }}
-      />
+    <Screen style={{ backgroundColor: page }}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <PageHeader title="Issue" />
       <EmptyState
         icon="warning-outline"
         title="Issue Details"

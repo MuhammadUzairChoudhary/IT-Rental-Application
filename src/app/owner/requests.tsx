@@ -1,12 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, Text } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { useTheme } from '../../theme/ThemeContext';
 import { Screen } from '../../components/ui/Screen';
-import { AppText } from '../../components/ui/AppText';
-import { AppButton } from '../../components/ui/AppButton';
-import { BackButton } from '../../components/ui/BackButton';
-import { Card } from '../../components/ui/Card';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { ErrorState } from '../../components/feedback/ErrorState';
@@ -18,13 +13,18 @@ import { getRentalStatusLabel, getRentalStatusVariant } from '../../types/rental
 import { getShopActions, rentalSortRank } from '../../utils/rentalActions';
 import { formatDateRange } from '../../utils/format';
 import { formatMoney } from '../../utils/money';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { page } from '../../features/market/ui';
+import { font } from '../../features/onboarding/ui';
+import { ActionButton, ink, muted } from '../../features/rentals/ui';
+import { createStyles } from '../../theme/scale';
+import { shadows } from '../../theme/figma';
 import { spacing } from '../../theme/spacing';
 import { ROUTES } from '../../constants/routes';
 import { z } from '../../theme/scale';
 
 
 export default function ShopRequestsScreen() {
-  const { colors } = useTheme();
   const { isAuthenticated, user } = useAuthContext();
   const { data: rentals, isLoading, isError, refetch } = useUserRentals(user?.id ?? '');
   const update = useUpdateRental();
@@ -50,7 +50,7 @@ export default function ShopRequestsScreen() {
         icon="briefcase-outline"
         title="Rental requests"
         description="Sign in to see requests for your equipment."
-        actionLabel="Sign In"
+        actionLabel="Sign in"
         onAction={() => router.push(ROUTES.AUTH.SIGN_IN)}
       />
     );
@@ -68,41 +68,27 @@ export default function ShopRequestsScreen() {
     );
   } else {
     body = (
-      <ScrollView contentContainerStyle={{ gap: z(spacing.md), paddingVertical: z(spacing.lg) }}>
-        {mine.map((rental) => {
-          const actions = getShopActions(rental.status);
-          return (
-            <Card key={rental.id} testID={`request-${rental.id}`}>
-              <View style={{ gap: z(spacing.sm) }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: z(spacing.sm) }}>
-                  <AppText variant="titleSmall" style={{ flex: 1 }}>
-                    {rental.listing?.gearItem?.name ?? 'Equipment'}
-                  </AppText>
-                  <StatusBadge
-                    label={getRentalStatusLabel(rental.status)}
-                    variant={getRentalStatusVariant(rental.status)}
-                  />
-                </View>
-                <AppText variant="bodySmall" color="textSecondary">
-                  {rental.renter?.fullName ?? 'Renter'} - {formatDateRange(rental.startDate, rental.endDate)}
-                </AppText>
-                <AppText variant="bodySmall" color="textSecondary">
-                  Rent {formatMoney(rental.rentalCharge)} - deposit {formatMoney(rental.depositHold)}
-                </AppText>
-                {rental.intendedUse ? (
-                  <AppText variant="bodySmall" color="textTertiary">
-                    For: {rental.intendedUse}
-                  </AppText>
-                ) : null}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm), paddingTop: z(spacing.xs) }}>
-                  {actions.map((action) => (
-                    <AppButton
-                      key={action.to}
-                      title={action.label}
-                      size="small"
-                      variant={action.variant}
-                      disabled={busyId === rental.id}
-                      onPress={() => {
+      <ScrollView contentContainerStyle={{ gap: z(14), paddingVertical: z(spacing.md) }} showsVerticalScrollIndicator={false}>
+        {mine.map((rental) => (
+          <View key={rental.id} testID={`request-${rental.id}`} style={s.card}>
+            <View style={s.between}>
+              <Text style={s.name} numberOfLines={1}>{rental.listing?.gearItem?.name ?? 'Equipment'}</Text>
+              <StatusBadge label={getRentalStatusLabel(rental.status)} variant={getRentalStatusVariant(rental.status)} />
+            </View>
+            <View style={{ gap: z(2) }}>
+              <Text style={s.line}>{rental.renter?.fullName ?? 'Renter'} · {formatDateRange(rental.startDate, rental.endDate)}</Text>
+              <Text style={s.line}>Rent {formatMoney(rental.rentalCharge)} · Deposit {formatMoney(rental.depositHold)}</Text>
+              {rental.intendedUse ? <Text style={s.line}>For: {rental.intendedUse}</Text> : null}
+            </View>
+            {getShopActions(rental.status).length ? (
+              <View style={s.actions}>
+                {getShopActions(rental.status).map((action) => (
+                  <ActionButton
+                    key={action.to}
+                    label={action.label}
+                    kind={action.variant === 'primary' ? 'primary' : 'neutral'}
+                    onPress={() => {
+                      if (busyId === rental.id) return;
                         setBusyId(rental.id);
                         update.mutate(
                           {
@@ -125,42 +111,34 @@ export default function ShopRequestsScreen() {
                             onSettled: () => setBusyId(null),
                           },
                         );
-                      }}
-                    />
-                  ))}
-                  <AppButton
-                    title="Details"
-                    size="small"
-                    variant="tertiary"
-                    onPress={() => router.push(ROUTES.RENTAL(rental.id))}
+                    }}
                   />
-                  <AppButton
-                    title="Chat"
-                    size="small"
-                    variant="tertiary"
-                    onPress={() => router.push(ROUTES.CHAT(rental.id))}
-                  />
-                </View>
+                ))}
               </View>
-            </Card>
-          );
-        })}
+            ) : null}
+            <View style={s.actions}>
+              <ActionButton label="Details" kind="neutral" onPress={() => router.push(ROUTES.RENTAL(rental.id))} />
+              <ActionButton label="Chat" kind="outline" icon="message" onPress={() => router.push(ROUTES.CHAT(rental.id))} />
+            </View>
+          </View>
+        ))}
       </ScrollView>
     );
   }
 
   return (
-    <Screen>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: 'Rental requests',
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.textPrimary,
-          headerLeft: () => <BackButton inHeader />,
-        }}
-      />
+    <Screen style={{ backgroundColor: page }}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <PageHeader title="Rental requests" />
       {body}
     </Screen>
   );
 }
+
+const s = createStyles({
+  card: { gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
+  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  name: { flex: 1, fontFamily: font.bold, fontSize: 16, color: ink },
+  line: { fontFamily: font.regular, fontSize: 12.5, color: muted },
+  actions: { flexDirection: 'row', gap: 10 },
+});

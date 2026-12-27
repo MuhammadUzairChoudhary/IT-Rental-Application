@@ -14,28 +14,28 @@ export type RentalStatus =
   | 'converted_to_purchase';
 
 export type RentalStatusLabel =
-  | 'Request Sent'
+  | 'Request sent'
   | 'Confirmed'
-  | 'Picked Up'
+  | 'Picked up'
   | 'Active'
   | 'Returned'
   | 'Checked'
   | 'Complete'
   | 'Cancelled'
   | 'Overdue'
-  | 'Converted to Purchase';
+  | 'Converted to purchase';
 
 export const RENTAL_STATUS_LABELS: Record<RentalStatus, RentalStatusLabel> = {
-  request_sent: 'Request Sent',
+  request_sent: 'Request sent',
   confirmed: 'Confirmed',
-  picked_up: 'Picked Up',
+  picked_up: 'Picked up',
   active: 'Active',
   returned: 'Returned',
   checked: 'Checked',
   completed: 'Complete',
   cancelled: 'Cancelled',
   overdue: 'Overdue',
-  converted_to_purchase: 'Converted to Purchase',
+  converted_to_purchase: 'Converted to purchase',
 };
 
 export type RentalStatusVariant = 'pending' | 'info' | 'warning' | 'success' | 'error' | 'neutral';

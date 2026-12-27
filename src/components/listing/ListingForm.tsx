@@ -7,12 +7,10 @@ import { Chip } from '../ui/Chip';
 import { TextInput } from '../ui/TextInput';
 import { PhotoPicker, type PhotoItem } from './PhotoPicker';
 import { spacing } from '../../theme/spacing';
-import type { GearCondition, ProductCategory } from '../../types/gear';
+import type { GearCondition } from '../../types/gear';
 import type { ListingImage, ListingSaveInput } from '../../types/listing';
-import {
-  getCategorySpecs,
-  PRODUCT_CATEGORY_LABELS,
-} from '../../constants/categorySpecs';
+import { CATALOG, findType, optionsOf } from '../../constants/catalog';
+import { Select } from '../../features/addItem/ui';
 import {
   CONDITION_LABELS,
   validateListingForm,
@@ -41,7 +39,6 @@ interface ListingFormProps {
   onSubmit: (input: ListingSaveInput, photos: PhotoChanges) => void;
 }
 
-const CATEGORIES = Object.keys(PRODUCT_CATEGORY_LABELS) as ProductCategory[];
 const CONDITIONS = Object.keys(CONDITION_LABELS) as GearCondition[];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -82,7 +79,7 @@ export function ListingForm({
       setErrors((prev) => ({ ...prev, [key]: undefined }));
     };
 
-  const selectCategory = (category: ProductCategory) => {
+  const selectType = (category: string) => {
     setValues((prev) => ({
       ...prev,
       category,
@@ -140,7 +137,10 @@ export function ListingForm({
     Object.entries(errors).some(([k, v]) =>
       k === 'specs' ? Boolean(v && Object.keys(v).length > 0) : Boolean(v),
     );
-  const categorySpecs = getCategorySpecs(values.category);
+  const chosen = findType(values.category);
+  const categorySpecs = chosen?.type.fields ?? [];
+  const [group, setGroup] = useState(chosen?.category.id ?? '');
+  const groupTypes = CATALOG.find((c) => c.id === group)?.types ?? [];
 
   return (
     <View style={{ gap: z(spacing.xxl) }}>
@@ -154,15 +154,18 @@ export function ListingForm({
             Category *
           </AppText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
-            {CATEGORIES.map((category) => (
-              <Chip
-                key={category}
-                label={PRODUCT_CATEGORY_LABELS[category]}
-                variant={values.category === category ? 'active' : 'default'}
-                onPress={() => selectCategory(category)}
-              />
+            {CATALOG.map((c) => (
+              <Chip key={c.id} label={c.label} variant={group === c.id ? 'active' : 'default'} onPress={() => setGroup(c.id)} />
             ))}
           </View>
+          {groupTypes.length ? (
+            <Select
+              label="Equipment type"
+              value={chosen?.category.id === group ? chosen.type.label : ''}
+              options={groupTypes.map((t) => t.label)}
+              onChange={(label) => selectType(groupTypes.find((t) => t.label === label)!.id)}
+            />
+          ) : null}
           {errors.category ? (
             <AppText variant="bodySmall" color="error">
               {errors.category}
@@ -216,16 +219,13 @@ export function ListingForm({
                     {specField.label}
                     {specField.required ? ' *' : ''}
                   </AppText>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
-                    {specField.options.map((option) => (
-                      <Chip
-                        key={option}
-                        label={option}
-                        variant={selected === option ? 'active' : 'default'}
-                        onPress={() => setSpec(specField.key, option)}
-                      />
-                    ))}
-                  </View>
+                  <Select
+                    label={specField.label}
+                    custom
+                    value={selected}
+                    options={optionsOf(specField, values.brand)}
+                    onChange={(option) => setSpec(specField.key, option)}
+                  />
                   {specErr ? (
                     <AppText variant="bodySmall" color="error">
                       {specErr}

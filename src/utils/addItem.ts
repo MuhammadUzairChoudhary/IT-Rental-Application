@@ -1,17 +1,15 @@
 /** The "Add item" steps: what has been chosen so far and what is still missing. */
-import { BRANDS, SHOWN_SPECS, findType } from '../constants/catalog';
-import { CATEGORY_SPECS, type CategorySpecField } from '../constants/categorySpecs';
+import { findType, type SpecField } from '../constants/catalog';
 import type { GearCondition } from '../types/gear';
 import type { ListingSaveInput } from '../types/listing';
 import { rupeesToMinor } from './listingForm';
 
-export const STEP_COUNT = 8;
+export const STEP_COUNT = 7;
 export const MIN_PHOTOS = 2;
 
 export interface AddItemDraft {
   step: number;
   categoryId: string | null;
-  subId: string | null;
   typeId: string | null;
   brand: string;
   model: string;
@@ -32,7 +30,6 @@ export function emptyDraft(pickup = ''): AddItemDraft {
   return {
     step: 0,
     categoryId: null,
-    subId: null,
     typeId: null,
     brand: '',
     model: '',
@@ -54,30 +51,22 @@ export function emptyDraft(pickup = ''): AddItemDraft {
 export function chooseType(draft: AddItemDraft, typeId: string): Partial<AddItemDraft> {
   const found = findType(typeId);
   if (!found) return {};
-  const same = findType(draft.typeId)?.type.specs === found.type.specs;
   return {
     categoryId: found.category.id,
-    subId: found.subcategory.id,
     typeId,
-    ...(same ? {} : { brand: '', model: '', specs: {} }),
+    ...(draft.typeId === typeId ? {} : { brand: '', model: '', specs: {} }),
   };
 }
 
-export function specFields(draft: AddItemDraft): CategorySpecField[] {
-  const set = findType(draft.typeId)?.type.specs;
-  if (!set) return [];
-  const shown = SHOWN_SPECS[set];
-  return CATEGORY_SPECS[set].filter((field) => !shown || shown.includes(field.key));
-}
-
-export function brandsFor(draft: AddItemDraft): Record<string, string[]> {
-  const set = findType(draft.typeId)?.type.specs;
-  return (set && BRANDS[set]) || {};
+export function specFields(draft: AddItemDraft): SpecField[] {
+  return findType(draft.typeId)?.type.fields ?? [];
 }
 
 export const unitsOf = (draft: AddItemDraft) => Math.max(1, Math.floor(Number(draft.units) || 1));
 
-export const itemName = (draft: AddItemDraft) => `${draft.brand} ${draft.model}`.trim();
+/** "Dell Latitude 5420", or "UGREEN HDMI cable" for an item with no model. */
+export const itemName = (draft: AddItemDraft) =>
+  `${draft.brand} ${draft.model.trim() || (findType(draft.typeId)?.type.one ?? '')}`.trim();
 
 /** What stops this step from being left, or null when it is complete. */
 export function missing(draft: AddItemDraft, step: number): string | null {
@@ -85,21 +74,19 @@ export function missing(draft: AddItemDraft, step: number): string | null {
     case 0:
       return draft.categoryId ? null : 'Choose a category';
     case 1:
-      return draft.subId ? null : 'Choose a subcategory';
-    case 2:
-      return draft.typeId ? null : 'Choose an equipment type';
-    case 3: {
+      return findType(draft.typeId) ? null : 'Choose the equipment type';
+    case 2: {
       if (!draft.brand.trim()) return 'Choose the brand';
-      if (!draft.model.trim()) return 'Choose the model';
-      const unset = specFields(draft).find((field) => !draft.specs[field.key]);
+      if (!draft.model.trim() && !findType(draft.typeId)?.type.modelOptional) return 'Choose the model';
+      const unset = specFields(draft).find((field) => field.required && !draft.specs[field.key]);
       if (unset) return `Choose the ${unset.label.toLowerCase()}`;
       return draft.pickup.trim() ? null : 'Choose a pickup location';
     }
-    case 4:
+    case 3:
       return draft.condition ? null : 'Choose a condition grade';
-    case 5:
+    case 4:
       return draft.photos.length >= MIN_PHOTOS ? null : `Add at least ${MIN_PHOTOS} photos`;
-    case 6:
+    case 5:
       if (!rupeesToMinor(draft.daily)) return 'Enter the rent per day';
       if (rupeesToMinor(draft.deposit || '0') === null) return 'Enter the security deposit';
       if (rupeesToMinor(draft.damage || '0') === null) return 'Enter the damage cap';
@@ -122,7 +109,10 @@ export function firstGap(draft: AddItemDraft): { step: number; message: string }
 export function toSaveInput(draft: AddItemDraft, publish: boolean): ListingSaveInput {
   const { type } = findType(draft.typeId)!;
   const specs: Record<string, string> = {};
-  for (const field of specFields(draft)) specs[field.key] = draft.specs[field.key]!;
+  for (const field of specFields(draft)) {
+    const value = draft.specs[field.key];
+    if (value) specs[field.key] = value;
+  }
   const daily = rupeesToMinor(draft.daily)!;
   const deposit = rupeesToMinor(draft.deposit || '0')!;
   const salePrice = draft.sell ? rupeesToMinor(draft.salePrice) : null;
@@ -130,7 +120,7 @@ export function toSaveInput(draft: AddItemDraft, publish: boolean): ListingSaveI
 
   return {
     gear: {
-      category: type.gear,
+      category: type.id,
       name,
       // The description is optional on screen but never empty in the database.
       description: draft.description.trim() || [name, ...Object.values(specs)].join(', '),
@@ -138,7 +128,7 @@ export function toSaveInput(draft: AddItemDraft, publish: boolean): ListingSaveI
       // The design does not ask what a replacement costs, so take the best figure there is.
       replacementValue: salePrice || deposit || daily * 30,
       brand: draft.brand.trim(),
-      model: draft.model.trim(),
+      model: draft.model.trim() || null,
       specifications: Object.keys(specs).length > 0 ? specs : null,
       includedComponents: null,
     },

@@ -90,18 +90,14 @@ describe('validateListingForm', () => {
     expect(validateListingForm({ ...valid, dailyPrice: '0' }, true).errors.dailyPrice).toBeDefined();
   });
 
-  it('requires all fixed specs for the chosen category and rejects free-text values', () => {
+  it('requires the specs of the chosen type, and takes a value that is not listed', () => {
     const missing = validateListingForm({ ...valid, specs: { ram: '16 GB' } }, true);
     expect(missing.input).toBeNull();
     expect(missing.errors.specs?.cpu).toBeDefined();
     expect(missing.errors.specs?.storage).toBeDefined();
 
-    const freeText = validateListingForm(
-      { ...valid, specs: { ...valid.specs, ram: 'custom 99GB' } },
-      true,
-    );
-    expect(freeText.input).toBeNull();
-    expect(freeText.errors.specs?.ram).toBeDefined();
+    const typed = validateListingForm({ ...valid, specs: { ...valid.specs, ram: '40 GB' } }, true);
+    expect(typed.input?.gear.specifications?.ram).toBe('40 GB');
   });
 });
 

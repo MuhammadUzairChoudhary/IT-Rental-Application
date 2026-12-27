@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Image, type ViewStyle } from 'react-native';
+import { findType, typeIdOf } from '../../constants/catalog';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme/spacing';
 import { Card } from './Card';
@@ -67,7 +68,7 @@ export function ListingCard({ listing, onPress, testID }: ListingCardProps) {
           {/* Category chip */}
           {gearItem?.category && (
             <Chip
-              label={gearItem.category.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
+              label={findType(typeIdOf(gearItem))!.type.label}
               variant="default"
             />
           )}

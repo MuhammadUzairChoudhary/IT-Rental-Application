@@ -14,11 +14,13 @@ import { ROUTES } from '../../constants/routes';
 import { getAnalyticsService } from '../../services/analytics';
 import { ob, font } from '../../features/onboarding/ui';
 import { FiltersPill, GRADE_COLORS, page, PrimaryButton, ResultCard, RoundButton, goBack } from '../../features/market/ui';
-import { LAPTOP_SERIES } from '../../features/market/series';
+import { LAPTOP_SERIES, inSeries } from '../../features/market/series';
+import { CATALOG, findCategory, findType, typeIdOf } from '../../constants/catalog';
+import { Select } from '../../features/addItem/ui';
 import { CityPicker } from '../../components/ui/CityPicker';
 import { RentalCalendar } from '../../components/rental/RentalCalendar';
 import { ErrorState } from '../../components/feedback/ErrorState';
-import type { GearCategory, GearCondition } from '../../types/gear';
+import type { GearCondition } from '../../types/gear';
 import type { Listing } from '../../types/listing';
 import type { ListingSortOption } from '../../types/search';
 import { createStyles, z } from '../../theme/scale';
@@ -36,8 +38,12 @@ interface Filters {
   min: string;
   max: string;
   grades: GearCondition[];
+  /** A category or an equipment type id; empty for everything. */
+  category: string;
+  brand: string;
+  specs: Record<string, string>;
 }
-const NO_FILTERS: Filters = { min: '', max: '', grades: [] };
+const NO_FILTERS: Filters = { min: '', max: '', grades: [], category: '', brand: '', specs: {} };
 
 /** Rupees typed by a person, as paisa. */
 const paisa = (text: string) => (text ? Number(text) * 100 : undefined);
@@ -45,7 +51,7 @@ const paisa = (text: string) => (text ? Number(text) * 100 : undefined);
 export default function SearchScreen() {
   const params = useLocalSearchParams<{
     query?: string;
-    category?: GearCategory;
+    category?: string;
     series?: string;
     brand?: string;
     filters?: string;
@@ -58,7 +64,11 @@ export default function SearchScreen() {
   const [query, setQuery] = useState(params.query ?? '');
   const [sort, setSort] = useState<ListingSortOption>('recommended');
   const [sorting, setSorting] = useState(false);
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filters, setFilters] = useState<Filters>(() => ({
+    ...NO_FILTERS,
+    category: params.category ?? '',
+    brand: params.brand ?? '',
+  }));
   const [filtering, setFiltering] = useState(params.filters === '1');
 
   useEffect(() => {
@@ -67,8 +77,8 @@ export default function SearchScreen() {
   }, [params.query]);
 
   const input = useMemo(
-    () => ({ query: query || undefined, category: params.category, sort, limit: 200 }),
-    [query, params.category, sort],
+    () => ({ query: query || undefined, sort, limit: 500 }),
+    [query, sort],
   );
   const { data, isLoading, isError, refetch } = useSearchListings(input);
 
@@ -77,10 +87,9 @@ export default function SearchScreen() {
     return (data ?? []).filter(
       (l) =>
         isInCity(l.pickupArea, city) &&
-        (!series || series.match.test(l.gearItem?.name ?? '')) &&
-        (!params.brand || l.gearItem?.brand?.toLowerCase() === params.brand.toLowerCase()),
+        (!series || inSeries(series, l.gearItem)),
     );
-  }, [data, city, params.series, params.brand]);
+  }, [data, city, params.series]);
 
   const apply = (list: Listing[], f: Filters) =>
     list.filter((l) => {
@@ -89,14 +98,23 @@ export default function SearchScreen() {
       return (
         (min === undefined || l.dailyPrice >= min) &&
         (max === undefined || l.dailyPrice <= max) &&
-        (f.grades.length === 0 || (l.gearItem && f.grades.includes(l.gearItem.condition)))
+        (f.grades.length === 0 || (l.gearItem && f.grades.includes(l.gearItem.condition))) &&
+        inCategory(l, f.category) &&
+        (!f.brand || l.gearItem?.brand?.toLowerCase() === f.brand.toLowerCase()) &&
+        Object.entries(f.specs).every(([key, value]) => !value || String(l.gearItem?.specifications?.[key] ?? '') === value)
       );
     });
 
   const results = apply(base, filters);
-  const activeCount = (filters.min ? 1 : 0) + (filters.max ? 1 : 0) + (filters.grades.length ? 1 : 0);
+  const activeCount =
+    [filters.min, filters.max, filters.category, filters.brand, ...Object.values(filters.specs)].filter(Boolean).length +
+    (filters.grades.length ? 1 : 0);
   const columns = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
-  const title = query || params.brand || LAPTOP_SERIES.find((x) => x.key === params.series)?.label || params.category;
+  const title =
+    query ||
+    filters.brand ||
+    LAPTOP_SERIES.find((x) => x.key === params.series)?.label ||
+    (findType(filters.category)?.type.label ?? findCategory(filters.category)?.label);
 
   const submit = () => {
     const q = text.trim();
@@ -128,7 +146,7 @@ export default function SearchScreen() {
           onChangeText={setText}
           onSubmitEditing={submit}
           returnKeyType="search"
-          placeholder="Search laptops, projectors..."
+          placeholder="Search any IT equipment..."
           placeholderTextColor={ob.secondary}
           accessibilityLabel="Search"
           style={s.input}
@@ -198,6 +216,7 @@ export default function SearchScreen() {
         visible={filtering}
         value={filters}
         countFor={(f) => apply(base, f).length}
+        listingsFor={(f) => apply(base, { ...f, brand: '', specs: {} })}
         onClose={() => setFiltering(false)}
         onApply={(f) => {
           setFilters(f);
@@ -208,16 +227,26 @@ export default function SearchScreen() {
   );
 }
 
+/** True when the listing is of this type, or of a type in this category. */
+function inCategory(listing: Listing, id: string) {
+  if (!id) return true;
+  const type = typeIdOf(listing.gearItem);
+  return type === id || findType(type)?.category.id === id;
+}
+
 function FiltersSheet({
   visible,
   value,
   countFor,
+  listingsFor,
   onClose,
   onApply,
 }: {
   visible: boolean;
   value: Filters;
   countFor: (f: Filters) => number;
+  /** What the brand and spec choices are drawn from. */
+  listingsFor: (f: Filters) => Listing[];
   onClose: () => void;
   onApply: (f: Filters) => void;
 }) {
@@ -245,6 +274,17 @@ function FiltersSheet({
   );
   const count = countFor(f);
 
+  const type = findType(f.category)?.type;
+  const group = findType(f.category)?.category ?? findCategory(f.category);
+  const pool = listingsFor(f);
+  const distinct = (values: unknown[]) => [...new Set(values.filter(Boolean).map(String))].sort();
+  const pick = (label: string, value: string, options: string[], onChange: (v: string) => void, any = 'Any') => (
+    <View key={label} style={s.section}>
+      <Text style={s.label}>{label}</Text>
+      <Select label={label} value={value} options={options} clear={any} onChange={onChange} />
+    </View>
+  );
+
   return (
     <Sheet visible={visible} onClose={onClose}>
         <View style={s.sheet}>
@@ -258,6 +298,29 @@ function FiltersSheet({
               </Pressable>
             </View>
 
+            {pick(
+              'Category',
+              group?.label ?? '',
+              CATALOG.map((c) => c.label),
+              (label) => setF({ ...f, category: CATALOG.find((c) => c.label === label)?.id ?? '', brand: '', specs: {} }),
+              'All categories',
+            )}
+            {group
+              ? pick(
+                  'Equipment type',
+                  type?.label ?? '',
+                  group.types.map((t) => t.label),
+                  (label) => setF({ ...f, category: group.types.find((t) => t.label === label)?.id ?? group.id, brand: '', specs: {} }),
+                  `All ${group.label.toLowerCase()}`,
+                )
+              : null}
+            {pick('Brand', f.brand, distinct(pool.map((l) => l.gearItem?.brand)), (brand) => setF({ ...f, brand }))}
+            {type?.fields.map((field) => {
+              const listed = distinct(pool.map((l) => l.gearItem?.specifications?.[field.key]));
+              return listed.length
+                ? pick(field.label, f.specs[field.key] ?? '', listed, (v) => setF({ ...f, specs: { ...f.specs, [field.key]: v } }))
+                : null;
+            })}
             <View style={s.section}>
               <Text style={s.label}>Location</Text>
               <Pressable feel="chip" style={[s.field, s.row, { paddingHorizontal: z(14) }]} onPress={() => setPickingCity(true)} accessibilityRole="button">

@@ -1,4 +1,5 @@
 import { Sheet } from '../motion';
+import { findType, typeIdOf } from '../../constants/catalog';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Image, Dimensions } from 'react-native';
 import { Tap as TouchableOpacity } from '../motion';
@@ -60,7 +61,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
   const rating = owner?.ratingAverage ?? 0;
   const ratingCount = owner?.ratingCount ?? 0;
   const isVerified = owner?.verificationStatus === 'verified';
-  const categoryLabel = gear?.category ? titleCase(gear.category) : '';
+  const categoryLabel = gear ? findType(typeIdOf(gear))!.type.label : '';
 
   // Pair spec entries into 2-column rows, exactly like the product screen.
   const specRows: Array<[string, string][]> = [];

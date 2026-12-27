@@ -1,12 +1,6 @@
 import type { GearCategory, GearCondition } from '../types/gear';
 import type { Listing, ListingSaveInput } from '../types/listing';
-import {
-  ALL_CATEGORY_LABELS,
-  getCategorySpecs,
-  validateCategorySpecs,
-} from '../constants/categorySpecs';
-
-export const CATEGORY_LABELS: Record<GearCategory, string> = ALL_CATEGORY_LABELS;
+import { findType, typeIdOf } from '../constants/catalog';
 
 export const CONDITION_LABELS: Record<GearCondition, string> = {
   a: 'Grade A - like new',
@@ -67,7 +61,7 @@ export function listingToForm(listing: Listing): ListingFormValues {
     if (v !== undefined && v !== null && v !== '') specs[k] = String(v);
   }
   return {
-    category: gear?.category ?? null,
+    category: gear ? typeIdOf(gear) : null,
     name: gear?.name ?? '',
     brand: gear?.brand ?? '',
     model: gear?.model ?? '',
@@ -139,16 +133,14 @@ export function validateListingForm(
     errors.replacementValue = 'Enter what it costs to replace';
   }
 
-  if (values.category) {
-    const specErrors = validateCategorySpecs(values.category, values.specs);
-    if (Object.keys(specErrors).length > 0) {
-      errors.specs = specErrors;
-    }
+  const fields = findType(values.category)?.type.fields ?? [];
+  const unset = fields.filter((field) => field.required && !values.specs[field.key]?.trim());
+  if (unset.length > 0) {
+    errors.specs = Object.fromEntries(unset.map((field) => [field.key, `Select ${field.label}`]));
   }
 
   if (Object.keys(errors).length > 0) return { errors, input: null };
 
-  const fields = getCategorySpecs(values.category);
   // With no fields to check against, keep whatever the listing already says.
   const specifications: Record<string, string> = fields.length === 0 ? { ...values.specs } : {};
   for (const field of fields) {

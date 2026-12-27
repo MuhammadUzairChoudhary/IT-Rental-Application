@@ -1,4 +1,7 @@
+import { TYPES } from '../constants/catalog';
+
 const SPEC_LABELS: Record<string, string> = {
+  ...Object.fromEntries(TYPES.flatMap((type) => type.fields.map((field) => [field.key, field.label]))),
   ram: 'RAM',
   storage: 'Storage',
   cpu: 'Processor',

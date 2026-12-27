@@ -1,5 +1,5 @@
 /**
- * "Add item" as eight steps and a finishing screen. The header and the bottom
+ * "Add item" as seven steps and a finishing screen. The header and the bottom
  * buttons stay put while the steps slide between them.
  */
 import React, { useEffect, useRef, useState } from 'react';
@@ -25,7 +25,6 @@ import {
   PriceStep,
   ReviewStep,
   SpecsStep,
-  SubcategoryStep,
   TypeStep,
 } from './steps';
 
@@ -154,15 +153,14 @@ export function AddItemFlow({
 
         <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <Steps order={step} style={{ flexGrow: 1 }}>
-            <View style={[s.content, { gap: z(step === 3 || step === 4 ? 12 : 14) }]}>
+            <View style={[s.content, { gap: z(step === 2 || step === 3 ? 12 : 14) }]}>
               {step === 0 ? <CategoryStep {...props} /> : null}
-              {step === 1 ? <SubcategoryStep {...props} /> : null}
-              {step === 2 ? <TypeStep {...props} /> : null}
-              {step === 3 ? <SpecsStep {...props} shopPickup={shopPickup} /> : null}
-              {step === 4 ? <ConditionStep {...props} /> : null}
-              {step === 5 ? <PhotosStep {...props} /> : null}
-              {step === 6 ? <PriceStep {...props} /> : null}
-              {step === 7 ? <ReviewStep draft={draft} shopName={shopName} verified={verified} /> : null}
+              {step === 1 ? <TypeStep {...props} /> : null}
+              {step === 2 ? <SpecsStep {...props} shopPickup={shopPickup} /> : null}
+              {step === 3 ? <ConditionStep {...props} /> : null}
+              {step === 4 ? <PhotosStep {...props} /> : null}
+              {step === 5 ? <PriceStep {...props} /> : null}
+              {step === 6 ? <ReviewStep draft={draft} shopName={shopName} verified={verified} /> : null}
             </View>
           </Steps>
         </ScrollView>
@@ -172,8 +170,8 @@ export function AddItemFlow({
             {error}
           </Text>
         ) : null}
-        {/* The first three steps move on when a row is picked. */}
-        {step >= 3 ? (
+        {/* The first two steps move on when a row is picked. */}
+        {step >= 2 ? (
           <View style={[s.bar, { paddingBottom: keyboard ? z(12) : edges.bottom }]}>
             <BarButton title="Save draft" disabled={busy} onPress={() => finish(false)} />
             <BarButton

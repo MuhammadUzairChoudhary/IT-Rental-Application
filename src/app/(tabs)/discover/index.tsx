@@ -138,7 +138,7 @@ export default function DiscoverScreen() {
         accessibilityLabel="Search"
       >
         <Icon name="magnifyingglass" box={18} color={ob.secondary} />
-        <Text style={[home.searchText, { color: ob.secondary }]}>Search laptops, projectors...</Text>
+        <Text style={[home.searchText, { color: ob.secondary }]}>Search any IT equipment...</Text>
       </Pressable>
       <Categories onSeeAll={() => router.push('/browse')} />
       {isError ? (

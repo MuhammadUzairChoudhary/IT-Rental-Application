@@ -5,6 +5,7 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
+import { findType } from '../constants/catalog';
 import { emptyDraft, type AddItemDraft } from '../utils/addItem';
 
 const KEY = 'rentit.addItemDraft';
@@ -48,7 +49,9 @@ export const useAddItemStore = create<AddItemState>((set, get) => ({
     const text = await read();
     if (!text || get().draft) return;
     try {
-      set({ draft: { ...emptyDraft(), ...(JSON.parse(text) as Partial<AddItemDraft>) } });
+      const draft = { ...emptyDraft(), ...(JSON.parse(text) as Partial<AddItemDraft>) };
+      // A half-finished item of a type that no longer exists starts again.
+      set({ draft: draft.typeId && !findType(draft.typeId) ? { ...draft, step: 0, categoryId: null, typeId: null } : draft });
     } catch {
       write(null);
     }

@@ -4,13 +4,12 @@ import { Image, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Tap } from '../../components/motion';
 import { MAX_PHOTOS } from '../../components/listing/PhotoPicker';
-import { CATALOG, findType } from '../../constants/catalog';
+import { CATALOG, TYPES, findCategory, findType, optionsOf } from '../../constants/catalog';
 import { CITIES, cityOf } from '../../constants/cities';
 import { calculateRentalTerms } from '../../utils/rentalTerms';
 import { specEntries } from '../../utils/specs';
 import {
   MIN_PHOTOS,
-  brandsFor,
   chooseType,
   itemName,
   specFields,
@@ -39,31 +38,7 @@ export function CategoryStep({ draft, go }: StepProps) {
   const words = query.trim().toLowerCase();
 
   // A search looks through types and models and jumps straight to the specs.
-  const hits = words
-    ? CATALOG.flatMap((category) =>
-        category.subcategories.flatMap((subcategory) =>
-          subcategory.types.flatMap((type, index) => {
-            const path = `${category.label} · ${subcategory.label}`;
-            const patch = chooseType(draft, type.id);
-            const found: { key: string; icon: typeof type.icon; label: string; note: string; patch: Partial<AddItemDraft> }[] =
-              `${type.label} ${subcategory.label}`.toLowerCase().includes(words)
-                ? [{ key: type.id, icon: type.icon, label: type.label, note: path, patch }]
-                : [];
-            // Models belong to the subcategory, so list them once.
-            if (index === 0) {
-              for (const [brand, models] of Object.entries(brandsFor({ ...draft, typeId: type.id }))) {
-                for (const model of models) {
-                  if (`${brand} ${model}`.toLowerCase().includes(words)) {
-                    found.push({ key: `${type.id}-${brand}-${model}`, icon: type.icon, label: `${brand} ${model}`, note: path, patch: { ...patch, brand, model } });
-                  }
-                }
-              }
-            }
-            return found;
-          }),
-        ),
-      ).slice(0, 8)
-    : [];
+  const hits = words ? searchCatalog(words) : [];
 
   return (
     <>
@@ -73,7 +48,7 @@ export function CategoryStep({ draft, go }: StepProps) {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search catalog (e.g. Dell Latitude)..."
+          placeholder="Search anything (e.g. HDMI cable)"
           placeholderTextColor={ob.secondary}
           accessibilityLabel="Search catalog"
           style={s.searchInput}
@@ -81,9 +56,20 @@ export function CategoryStep({ draft, go }: StepProps) {
       </View>
       {words ? (
         hits.length ? (
-          hits.map((hit) => <Row key={hit.key} icon={hit.icon} label={hit.label} note={hit.note} onPress={() => go(3, hit.patch)} />)
+          hits.map((hit) => (
+            <Row
+              key={hit.key}
+              icon={hit.icon}
+              label={hit.label}
+              note={hit.note}
+              onPress={() => {
+                const patch = chooseType(draft, hit.typeId);
+                go(2, hit.model ? { ...patch, brand: hit.brand, model: hit.model } : patch);
+              }}
+            />
+          ))
         ) : (
-          <Text style={s.note}>Nothing matches. Pick a category instead.</Text>
+          <Text style={s.note}>Nothing matches. Pick a category instead; "Other" takes anything.</Text>
         )
       ) : null}
       {words
@@ -93,9 +79,10 @@ export function CategoryStep({ draft, go }: StepProps) {
               key={category.id}
               icon={category.icon}
               label={category.label}
+              note={category.types.map((type) => type.label).slice(0, 3).join(', ')}
               selected={draft.categoryId === category.id}
               onPress={() =>
-                go(1, draft.categoryId === category.id ? {} : { categoryId: category.id, subId: null, typeId: null })
+                go(1, draft.categoryId === category.id ? {} : { categoryId: category.id, typeId: null })
               }
             />
           ))}
@@ -103,36 +90,47 @@ export function CategoryStep({ draft, go }: StepProps) {
   );
 }
 
-export function SubcategoryStep({ draft, go }: StepProps) {
-  const category = CATALOG.find((c) => c.id === draft.categoryId);
-  return (
-    <>
-      <Title text="Choose a subcategory" />
-      {category?.subcategories.map((sub) => (
-        <Row
-          key={sub.id}
-          icon={sub.icon}
-          label={sub.label}
-          selected={draft.subId === sub.id}
-          onPress={() => go(2, draft.subId === sub.id ? {} : { subId: sub.id, typeId: null })}
-        />
-      ))}
-    </>
+/** Types first, then makes and models, whose name holds the words. */
+function searchCatalog(words: string) {
+  const types = TYPES.filter((type) => `${type.label} ${type.one}`.toLowerCase().includes(words)).map((type) => ({
+    key: type.id,
+    typeId: type.id,
+    icon: type.icon,
+    label: type.label,
+    note: findType(type.id)!.category.label,
+    brand: '',
+    model: '',
+  }));
+  const models = TYPES.flatMap((type) =>
+    Object.entries(type.brands).flatMap(([brand, list]) =>
+      list
+        .filter((model) => `${brand} ${model}`.toLowerCase().includes(words))
+        .map((model) => ({
+          key: `${type.id}-${brand}-${model}`,
+          typeId: type.id,
+          icon: type.icon,
+          label: `${brand} ${model}`,
+          note: type.label,
+          brand,
+          model,
+        })),
+    ),
   );
+  return [...types, ...models].slice(0, 10);
 }
 
 export function TypeStep({ draft, go }: StepProps) {
-  const sub = CATALOG.find((c) => c.id === draft.categoryId)?.subcategories.find((x) => x.id === draft.subId);
+  const category = findCategory(draft.categoryId);
   return (
     <>
-      <Title text="Choose equipment type" />
-      {sub?.types.map((type) => (
+      <Title text={`Which ${category?.label.toLowerCase() ?? 'equipment'}?`} />
+      {category?.types.map((type) => (
         <Row
           key={type.id}
           icon={type.icon}
           label={type.label}
           selected={draft.typeId === type.id}
-          onPress={() => go(3, chooseType(draft, type.id))}
+          onPress={() => go(2, chooseType(draft, type.id))}
         />
       ))}
     </>
@@ -148,65 +146,56 @@ const areaOf = (place: string) => {
 };
 
 export function SpecsStep({ draft, change, shopPickup }: StepProps & { shopPickup: string }) {
-  const brands = brandsFor(draft);
-  const models = brands[draft.brand] ?? [];
-  // A brand or model that is not in the lists is typed by hand.
-  const [byHand, setByHand] = useState(
-    () => Boolean(draft.model) && !models.includes(draft.model),
-  );
+  const type = findType(draft.typeId)?.type;
   const places = [...new Set([shopPickup, draft.pickup, ...AREAS, ...CITIES.slice(1)].filter(Boolean))];
+  const models = type?.brands[draft.brand] ?? [];
 
-  const specs = specFields(draft).map((field) => (
-    <Field key={field.key} label={field.key === 'screenSize' && draft.typeId?.includes('laptop') ? 'Display' : field.label}>
+  const cells = [
+    <Field key="brand" label="Brand">
       <Select
-        label={field.label}
-        value={draft.specs[field.key] ?? ''}
-        options={field.options}
-        onChange={(option) => change({ specs: { ...draft.specs, [field.key]: option } })}
+        label="Brand"
+        custom
+        value={draft.brand}
+        options={Object.keys(type?.brands ?? {})}
+        onChange={(brand) => change(brand === draft.brand ? { brand } : { brand, model: '' })}
       />
-    </Field>
-  ));
-  const pickup = (
+    </Field>,
+    <Field key="model" label={type?.modelOptional ? 'Model (optional)' : 'Model'}>
+      <Select label="Model" custom value={draft.model} options={models} onChange={(model) => change({ model })} />
+    </Field>,
+    ...specFields(draft).map((field) => (
+      <Field key={field.key} label={field.required ? field.label : `${field.label} (optional)`}>
+        <Select
+          label={field.label}
+          custom
+          clear={field.required ? undefined : 'Not specified'}
+          value={draft.specs[field.key] ?? ''}
+          display={draft.specs[field.key] || (field.required ? undefined : 'Select')}
+          options={optionsOf(field, draft.brand)}
+          onChange={(option) => change({ specs: { ...draft.specs, [field.key]: option } })}
+        />
+      </Field>
+    )),
     <Field key="pickup" label="Pickup location">
       <Select
         label="Pickup location"
         icon="location"
+        custom
         value={draft.pickup}
         display={areaOf(draft.pickup)}
         options={places}
         onChange={(value) => change({ pickup: value })}
       />
-    </Field>
-  );
-
-  // The processor takes a whole line; the rest go two by two, pickup last.
-  const wide = specFields(draft)[0]?.key === 'cpu' ? specs.shift() : null;
-  const cells = [...specs, pickup];
+    </Field>,
+  ];
   const rows = cells.flatMap((_, i) => (i % 2 ? [] : [cells.slice(i, i + 2)]));
 
   return (
     <>
-      <Title text="Brand, model & specs" />
+      <Title text="Brand, model & specs" sub={type ? `${type.label}. Anything not listed can be typed.` : undefined} />
       <View style={{ gap: z(16) }}>
-        <View style={s.pair}>
-          <Field label="Brand">
-            {byHand ? (
-              <Typed label="Brand" value={draft.brand} onChange={(brand) => change({ brand })} />
-            ) : (
-              <Select label="Brand" value={draft.brand} options={Object.keys(brands)} onChange={(brand) => change({ brand, model: brand === draft.brand ? draft.model : '' })} />
-            )}
-          </Field>
-          <Field label="Model">
-            {byHand ? (
-              <Typed label="Model" value={draft.model} onChange={(model) => change({ model })} />
-            ) : (
-              <Select label="Model" value={draft.model} options={models} empty="Choose the brand first." onChange={(model) => change({ model })} />
-            )}
-          </Field>
-        </View>
-        {wide ? <View style={s.pair}>{wide}</View> : null}
         {rows.map((row, i) => (
-          <View key={i} style={s.pair}>
+          <View key={`${draft.typeId}-${i}`} style={s.pair}>
             {row}
             {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
           </View>
@@ -223,23 +212,7 @@ export function SpecsStep({ draft, change, shopPickup }: StepProps & { shopPicku
           />
         </Field>
       </View>
-      <Tap feel="link" onPress={() => setByHand((v) => !v)} style={{ alignSelf: 'flex-start' }} accessibilityRole="button">
-        <Text style={s.link}>{byHand ? 'Pick from the catalog instead →' : "Can't find your model? Type it in →"}</Text>
-      </Tap>
     </>
-  );
-}
-
-function Typed({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <TextInput
-      value={value}
-      onChangeText={onChange}
-      placeholder={label}
-      placeholderTextColor={ob.placeholder}
-      accessibilityLabel={label}
-      style={s.typed}
-    />
   );
 }
 
@@ -575,8 +548,6 @@ const s = createStyles({
   error: { fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: '#DC2626' },
   pair: { flexDirection: 'row', gap: 10 },
   description: { height: 68, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', backgroundColor: 'rgba(255,255,255,0.82)', fontFamily: font.regular, fontSize: 12.5, lineHeight: 15, color: ink, textAlignVertical: 'top', ...shadows.soft, ...({ outlineStyle: 'none' } as object) },
-  typed: { height: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(29,78,216,0.6)', backgroundColor: ob.white, fontFamily: font.medium, fontSize: 13, color: ink, ...({ outlineStyle: 'none' } as object) },
-  link: { fontFamily: font.semiBold, fontSize: 12.5, lineHeight: 15, color: ob.blue },
   card: { paddingHorizontal: 16, paddingVertical: 14, borderRadius: 16, backgroundColor: ob.white, ...shadows.panel },
   cardTitle: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 17, color: ink },
   // The ring of the chosen grade sits just outside the chip.

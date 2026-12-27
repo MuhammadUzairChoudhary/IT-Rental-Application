@@ -7,6 +7,7 @@ import { ob, font } from '../onboarding/ui';
 import { createStyles, z } from '../../theme/scale';
 import { glass, shadows } from '../../theme/figma';
 import { useEdges } from '../../theme/edges';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 export const ink = '#111827';
 export const muted = '#6B7280';
@@ -69,7 +70,7 @@ export function Field({ label, children, gap = 5 }: { label: string; children: R
   );
 }
 
-/** A pill that opens a list to pick from. */
+/** A pill that opens a list to pick from. Long lists can be searched. */
 export function Select({
   label,
   value,
@@ -77,7 +78,8 @@ export function Select({
   options,
   icon,
   onChange,
-  empty,
+  custom,
+  clear,
 }: {
   label: string;
   value: string;
@@ -86,11 +88,41 @@ export function Select({
   options: readonly string[];
   icon?: IconName;
   onChange: (value: string) => void;
-  /** Said instead of opening when there is nothing to pick yet. */
-  empty?: string;
+  /** Lets the person use what they typed when it is not in the list. */
+  custom?: boolean;
+  /** A first row that empties the choice, e.g. "Any". */
+  clear?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const edges = useEdges();
+  const keyboard = useKeyboardHeight();
+  const typed = query.trim();
+  const shown = typed ? options.filter((option) => option.toLowerCase().includes(typed.toLowerCase())) : options;
+  const searchable = custom || options.length > 8;
+  const own = custom && typed && !options.some((option) => option.toLowerCase() === typed.toLowerCase()) ? typed : null;
+
+  const close = () => {
+    setOpen(false);
+    setQuery('');
+  };
+  const row = (option: string, text: string, key: string) => (
+    <Tap
+      key={key}
+      feel="row"
+      style={s.option}
+      onPress={() => {
+        onChange(option);
+        close();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={text}
+    >
+      <Text style={[s.optionText, option === value && { color: ob.blue, fontFamily: font.semiBold }]}>{text}</Text>
+      {option === value ? <Icon name="check" box={16} color={ob.blue} /> : null}
+    </Tap>
+  );
+
   return (
     <>
       <Tap
@@ -102,32 +134,29 @@ export function Select({
       >
         {icon ? <Icon name={icon} box={14} color={muted} /> : null}
         <Text style={[s.value, !value && { color: ob.placeholder }]} numberOfLines={1}>
-          {(display ?? value) || 'Select'}
+          {(display ?? value) || clear || 'Select'}
         </Text>
         <Icon name="chevronDown" box={14} color={ob.secondary} />
       </Tap>
-      <Sheet visible={open} onClose={() => setOpen(false)}>
-        <View style={[s.sheet, { paddingBottom: edges.bottom }]}>
+      <Sheet visible={open} onClose={close}>
+        <View style={[s.sheet, { paddingBottom: keyboard || edges.bottom }]}>
           <View style={s.grabber} />
           <Text style={s.sheetTitle}>{label}</Text>
-          <ScrollView style={{ flexGrow: 0 }}>
-            {options.length === 0 ? <Text style={s.sub}>{empty}</Text> : null}
-            {options.map((option) => (
-              <Tap
-                key={option}
-                feel="row"
-                style={s.option}
-                onPress={() => {
-                  onChange(option);
-                  setOpen(false);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={option}
-              >
-                <Text style={[s.optionText, option === value && { color: ob.blue, fontFamily: font.semiBold }]}>{option}</Text>
-                {option === value ? <Icon name="check" box={16} color={ob.blue} /> : null}
-              </Tap>
-            ))}
+          {searchable ? (
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={custom ? 'Search or type your own' : 'Search'}
+              placeholderTextColor={ob.placeholder}
+              accessibilityLabel={`Search ${label}`}
+              style={s.find}
+            />
+          ) : null}
+          <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled">
+            {own ? row(own, `Use \u201c${own}\u201d`, 'own') : null}
+            {clear && !typed ? row('', clear, 'clear') : null}
+            {shown.map((option) => row(option, option, option))}
+            {!own && shown.length === 0 ? <Text style={s.sub}>{custom ? 'Type it above.' : 'Nothing matches.'}</Text> : null}
           </ScrollView>
         </View>
       </Sheet>
@@ -195,6 +224,7 @@ const s = createStyles({
   input: { minWidth: 0, height: 32, padding: 0, ...({ outlineStyle: 'none' } as object) },
   suffix: { fontFamily: font.regular, fontSize: 12, lineHeight: 15, color: muted },
   sheet: { width: '100%', maxWidth: 480, maxHeight: '70%', alignSelf: 'center', paddingTop: 10, paddingHorizontal: 20, gap: 10, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: ob.white },
+  find: { height: 42, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: line, backgroundColor: '#F4F6F9', fontFamily: font.medium, fontSize: 14, color: ink, ...({ outlineStyle: 'none' } as object) },
   grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 999, backgroundColor: '#D1D1D6' },
   sheetTitle: { fontFamily: font.bold, fontSize: 17, lineHeight: 21, color: ink },
   option: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 46, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: '#F0F0F3' },

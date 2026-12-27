@@ -19,6 +19,7 @@ import {
   type ListingFormErrors,
   type ListingFormValues,
 } from '../../utils/listingForm';
+import { z } from '../../theme/scale';
 
 /** Photo changes to apply once the listing itself is saved. */
 export interface PhotoChanges {
@@ -45,7 +46,7 @@ const CONDITIONS = Object.keys(CONDITION_LABELS) as GearCondition[];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View style={{ gap: spacing.md }}>
+    <View style={{ gap: z(spacing.md) }}>
       <AppText variant="titleSmall">{title}</AppText>
       {children}
     </View>
@@ -142,17 +143,17 @@ export function ListingForm({
   const categorySpecs = getCategorySpecs(values.category);
 
   return (
-    <View style={{ gap: spacing.xxl }}>
+    <View style={{ gap: z(spacing.xxl) }}>
       <Section title="Photos">
         <PhotoPicker photos={photos} onChange={setPhotos} />
       </Section>
 
       <Section title="What is it?">
-        <View style={{ gap: spacing.xs }}>
+        <View style={{ gap: z(spacing.xs) }}>
           <AppText variant="labelMedium" color={errors.category ? 'error' : 'textSecondary'}>
             Category *
           </AppText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
             {CATEGORIES.map((category) => (
               <Chip
                 key={category}
@@ -179,8 +180,8 @@ export function ListingForm({
       </Section>
 
       <Section title="Condition">
-        <View style={{ gap: spacing.xs }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+        <View style={{ gap: z(spacing.xs) }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
             {CONDITIONS.map((condition) => (
               <Chip
                 key={condition}
@@ -198,23 +199,24 @@ export function ListingForm({
         </View>
       </Section>
 
+      {values.category && categorySpecs.length === 0 ? null : (
       <Section title="Required specifications">
         {categorySpecs.length === 0 ? (
           <AppText variant="bodySmall" color="textSecondary">
             Choose a category above to select its required specifications.
           </AppText>
         ) : (
-          <View style={{ gap: spacing.lg }}>
+          <View style={{ gap: z(spacing.lg) }}>
             {categorySpecs.map((specField) => {
               const selected = values.specs[specField.key] ?? '';
               const specErr = errors.specs?.[specField.key];
               return (
-                <View key={specField.key} style={{ gap: spacing.xs }}>
+                <View key={specField.key} style={{ gap: z(spacing.xs) }}>
                   <AppText variant="labelMedium" color={specErr ? 'error' : 'textSecondary'}>
                     {specField.label}
                     {specField.required ? ' *' : ''}
                   </AppText>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
                     {specField.options.map((option) => (
                       <Chip
                         key={option}
@@ -236,6 +238,8 @@ export function ListingForm({
         )}
       </Section>
 
+      )}
+
       <Section title="What comes in the box">
         {field('includedComponents', 'Included items', {
           placeholder: 'Charger, Laptop bag',
@@ -244,6 +248,11 @@ export function ListingForm({
       </Section>
 
       <Section title="Prices (Rs)">
+        {field('stock', 'Units in stock', {
+          keyboardType: 'numeric',
+          placeholder: '1',
+          hint: 'Identical items renters can take',
+        })}
         {field('dailyPrice', 'Rent per day', {
           required: true,
           keyboardType: 'numeric',
@@ -273,11 +282,11 @@ export function ListingForm({
       </Section>
 
       <Section title="Pickup">
-        <View style={{ gap: spacing.xs }}>
+        <View style={{ gap: z(spacing.xs) }}>
           <AppText variant="labelMedium" color="textSecondary">
             City
           </AppText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
             {CITIES.map((city) => (
               <Chip
                 key={city}
@@ -305,7 +314,7 @@ export function ListingForm({
         </AppText>
       ) : null}
 
-      <View style={{ gap: spacing.md }}>
+      <View style={{ gap: z(spacing.md) }}>
         <AppButton
           title={isPublished ? 'Save changes' : 'Publish listing'}
           onPress={() => submit(true)}

@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { CustomTabBar } from '../../components/ui/CustomTabBar';
 import { useAuthContext } from '../../features/auth/AuthProvider';
 import { useConversations } from '../../hooks/useMessages';
+import { pageLayout } from '../../components/layout/pageLayout';
 
 export default function TabLayout() {
   const { isAuthenticated, user } = useAuthContext();
@@ -11,16 +12,15 @@ export default function TabLayout() {
     isAuthenticated ? (user?.id ?? '') : '',
   );
   const unreadMessages = useMemo(
-    // Archived conversations are hidden from All — they don't count toward the badge.
     () =>
       (conversations ?? [])
-        .filter((c) => !c.archived)
         .reduce((sum, c) => sum + c.unreadCount, 0),
     [conversations],
   );
 
   return (
     <Tabs
+      screenLayout={pageLayout}
       tabBar={(props) => <CustomTabBar {...props} badgeCounts={{ inbox: unreadMessages }} />}
       screenOptions={{
         headerShown: false,

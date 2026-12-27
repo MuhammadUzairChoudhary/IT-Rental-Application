@@ -7,8 +7,8 @@ export const colors = {
   white: '#FFFFFF',
 
   // Signal colors
-  primary: '#333333',
-  primaryDark: '#1A1A1A',
+  primary: '#1D4ED8',
+  primaryDark: '#1E40AF',
   accent: '#F7CC0F',
   iceBlue: '#06EFA5',
   // Trust — verification blue, the recognizable "verified" tick.

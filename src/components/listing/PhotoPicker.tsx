@@ -5,6 +5,7 @@ import { AppText } from '../ui/AppText';
 import { AppButton } from '../ui/AppButton';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
+import { z } from '../../theme/scale';
 
 export const MAX_PHOTOS = 6;
 
@@ -45,22 +46,22 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
   const remove = (index: number) => onChange(photos.filter((_, i) => i !== index));
 
   return (
-    <View style={{ gap: spacing.md }}>
+    <View style={{ gap: z(spacing.md) }}>
       <AppText variant="bodySmall" color="textSecondary">
         Add up to {MAX_PHOTOS} photos. The first one is the cover. Real photos of the actual item
         help renters trust the listing.
       </AppText>
       {photos.length > 0 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
           {photos.map((photo, index) => (
-            <View key={`${photo.uri}-${index}`} style={{ width: 96, gap: spacing.xs }}>
+            <View key={`${photo.uri}-${index}`} style={{ width: z(96), gap: z(spacing.xs) }}>
               <Image
                 source={{ uri: photo.uri }}
                 accessibilityLabel={`Photo ${index + 1}${index === 0 ? ', cover' : ''}`}
                 style={{
-                  width: 96,
-                  height: 96,
-                  borderRadius: radius.image,
+                  width: z(96),
+                  height: z(96),
+                  borderRadius: z(radius.image),
                   backgroundColor: colors.surface,
                 }}
               />

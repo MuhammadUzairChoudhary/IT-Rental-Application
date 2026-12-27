@@ -5,6 +5,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
 import { AppText } from '../ui/AppText';
 import { AppButton } from '../ui/AppButton';
+import { z } from '../../theme/scale';
 
 interface ErrorStateProps {
   title?: string;
@@ -25,13 +26,13 @@ export function ErrorState({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.xxxxl,
-    gap: spacing.md,
+    paddingHorizontal: z(spacing.xxxxl),
+    gap: z(spacing.md),
   };
 
   return (
     <View style={containerStyle} testID={testID} accessibilityRole="alert">
-      <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
+      <Ionicons name="alert-circle-outline" size={z(48)} color={colors.error} />
       <AppText variant="titleMedium" color="error" align="center">
         {title}
       </AppText>

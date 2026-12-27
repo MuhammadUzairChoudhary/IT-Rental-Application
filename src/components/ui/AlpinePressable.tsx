@@ -75,7 +75,7 @@ export function AlpinePressable({
   onRef,
   testID,
   hitSlopSize,
-  pressedScale = pressMotion.pressedScale,
+  pressedScale = 0.97,
 }: AlpinePressableProps) {
   const reducedMotion = usePrefersReducedMotion();
   const scale = useRef(new Animated.Value(1)).current;

@@ -10,6 +10,7 @@ import { StatusRail } from './StatusRail';
 import { Avatar } from './Avatar';
 import { getRentalStatusLabel, getRentalStatusVariant, type Rental } from '../../types/rental';
 import { formatDate } from '../../utils/format';
+import { z } from '../../theme/scale';
 
 interface RentalCardProps {
   rental: Rental;
@@ -23,7 +24,7 @@ export function RentalCard({ rental, onPress, testID }: RentalCardProps) {
   const otherParty = rental.renterId === rental.ownerId ? rental.renter : rental.renter;
 
   const containerStyle: ViewStyle = {
-    gap: spacing.md,
+    gap: z(spacing.md),
   };
 
   return (
@@ -41,7 +42,7 @@ export function RentalCard({ rental, onPress, testID }: RentalCardProps) {
             alignItems: 'flex-start',
           }}
         >
-          <View style={{ flex: 1, gap: spacing.xs }}>
+          <View style={{ flex: 1, gap: z(spacing.xs) }}>
             <StatusBadge
               label={getRentalStatusLabel(rental.status)}
               variant={getRentalStatusVariant(rental.status)}
@@ -55,10 +56,10 @@ export function RentalCard({ rental, onPress, testID }: RentalCardProps) {
         <View
           style={{
             flexDirection: 'row',
-            gap: spacing.lg,
+            gap: z(spacing.lg),
           }}
         >
-          <View style={{ gap: spacing.xs }}>
+          <View style={{ gap: z(spacing.xs) }}>
             <AppText variant="bodySmall" color="textTertiary">
               Start
             </AppText>
@@ -66,7 +67,7 @@ export function RentalCard({ rental, onPress, testID }: RentalCardProps) {
               {formatDate(rental.startDate)}
             </AppText>
           </View>
-          <View style={{ gap: spacing.xs }}>
+          <View style={{ gap: z(spacing.xs) }}>
             <AppText variant="bodySmall" color="textTertiary">
               End
             </AppText>
@@ -85,7 +86,7 @@ export function RentalCard({ rental, onPress, testID }: RentalCardProps) {
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              gap: spacing.sm,
+              gap: z(spacing.sm),
             }}
           >
             <Avatar uri={otherParty.avatarUrl} name={otherParty.fullName} size="sm" />

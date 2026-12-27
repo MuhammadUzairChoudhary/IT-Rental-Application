@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
 import { ROUTES } from '../../constants/routes';
+import { z } from '../../theme/scale';
 
 function DashboardRow({
   icon,
@@ -30,18 +31,18 @@ function DashboardRow({
   const { colors } = useTheme();
   return (
     <Card onPress={onPress}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.md) }}>
         <View
           style={{
-            width: 44,
-            height: 44,
-            borderRadius: radius.card,
+            width: z(44),
+            height: z(44),
+            borderRadius: z(radius.card),
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: highlight ? colors.primary : colors.surface,
           }}
         >
-          <Ionicons name={icon} size={22} color={highlight ? colors.white : colors.textPrimary} />
+          <Ionicons name={icon} size={z(22)} color={highlight ? colors.white : colors.textPrimary} />
         </View>
         <View style={{ flex: 1 }}>
           <AppText variant="titleSmall">{title}</AppText>
@@ -49,7 +50,7 @@ function DashboardRow({
             {text}
           </AppText>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
+        <Ionicons name="chevron-forward" size={z(18)} color={colors.textTertiary} />
       </View>
     </Card>
   );
@@ -102,7 +103,7 @@ export default function OwnerDashboardScreen() {
 
   return (
     <Screen>
-      <View style={{ gap: spacing.xxl, paddingTop: spacing.xxxl }}>
+      <View style={{ gap: z(spacing.xxl), paddingTop: z(spacing.xxxl) }}>
         <View>
           <AppText variant="displayMedium">{shop.shopName}</AppText>
           <AppText variant="bodyMedium" color="textSecondary">
@@ -110,7 +111,7 @@ export default function OwnerDashboardScreen() {
           </AppText>
         </View>
 
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <DashboardRow
             icon="mail-unread-outline"
             title={`Rental requests${pendingCount > 0 ? ` (${pendingCount} new)` : ''}`}

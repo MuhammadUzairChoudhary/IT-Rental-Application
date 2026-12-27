@@ -9,6 +9,7 @@ import { useAuthContext } from '../../features/auth/AuthProvider';
 import { spacing } from '../../theme/spacing';
 import { registerSchema } from '../../schemas';
 import { ROUTES } from '../../constants/routes';
+import { z } from '../../theme/scale';
 
 export default function RegisterScreen() {
   const [email, setEmail] = useState('');
@@ -24,7 +25,7 @@ export default function RegisterScreen() {
 
     const result = registerSchema.safeParse({ email, password, confirmPassword, fullName });
     if (result.error) {
-      setError(result.error.message ?? 'Validation error');
+      setError(result.error.issues[0]?.message ?? 'Check what you entered.');
       return;
     }
 
@@ -50,17 +51,17 @@ export default function RegisterScreen() {
           contentContainerStyle={{
             flexGrow: 1,
             justifyContent: 'center',
-            paddingHorizontal: spacing.xxl,
+            paddingHorizontal: z(spacing.xxl),
           }}
           keyboardShouldPersistTaps="handled"
         >
-          <AppText variant="displayMedium" style={{ marginBottom: spacing.sm }}>
+          <AppText variant="displayMedium" style={{ marginBottom: z(spacing.sm) }}>
             Join RentIT
           </AppText>
           <AppText
             variant="bodyLarge"
             color="textSecondary"
-            style={{ marginBottom: spacing.xxxxl }}
+            style={{ marginBottom: z(spacing.xxxxl) }}
           >
             Create an account to get started.
           </AppText>
@@ -69,7 +70,7 @@ export default function RegisterScreen() {
             <AppText
               variant="bodyMedium"
               color="error"
-              style={{ marginBottom: spacing.md }}
+              style={{ marginBottom: z(spacing.md) }}
               accessibilityRole="alert"
             >
               {error}
@@ -85,7 +86,7 @@ export default function RegisterScreen() {
             placeholder="Alex Morgan"
           />
 
-          <View style={{ height: spacing.lg }} />
+          <View style={{ height: z(spacing.lg) }} />
 
           <TextInput
             label="Email"
@@ -97,7 +98,7 @@ export default function RegisterScreen() {
             placeholder="your@email.com"
           />
 
-          <View style={{ height: spacing.lg }} />
+          <View style={{ height: z(spacing.lg) }} />
 
           <TextInput
             label="Password"
@@ -109,7 +110,7 @@ export default function RegisterScreen() {
             placeholder="At least 8 characters"
           />
 
-          <View style={{ height: spacing.lg }} />
+          <View style={{ height: z(spacing.lg) }} />
 
           <TextInput
             label="Confirm Password"
@@ -121,7 +122,7 @@ export default function RegisterScreen() {
             placeholder="Repeat your password"
           />
 
-          <View style={{ height: spacing.xxl }} />
+          <View style={{ height: z(spacing.xxl) }} />
 
           <AppButton
             title="Create Account"
@@ -131,7 +132,7 @@ export default function RegisterScreen() {
             loading={isSubmitting}
           />
 
-          <View style={{ height: spacing.lg }} />
+          <View style={{ height: z(spacing.lg) }} />
 
           <AppButton
             title="Already have an account? Sign In"

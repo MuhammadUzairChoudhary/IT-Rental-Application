@@ -7,6 +7,7 @@ import { AppText } from './AppText';
 import { MoneyText } from './MoneyText';
 import { Chip } from './Chip';
 import type { Listing } from '../../types/listing';
+import { z } from '../../theme/scale';
 
 interface ListingCardProps {
   listing: Listing;
@@ -20,7 +21,7 @@ export function ListingCard({ listing, onPress, testID }: ListingCardProps) {
   const primaryImage = listing.images?.[0];
 
   const containerStyle: ViewStyle = {
-    gap: spacing.md,
+    gap: z(spacing.md),
   };
 
   return (
@@ -34,9 +35,9 @@ export function ListingCard({ listing, onPress, testID }: ListingCardProps) {
         {/* Image */}
         <View
           style={{
-            height: 200,
+            height: z(200),
             backgroundColor: colors.surface,
-            borderRadius: radius.card,
+            borderRadius: z(radius.card),
             overflow: 'hidden',
           }}
         >
@@ -62,7 +63,7 @@ export function ListingCard({ listing, onPress, testID }: ListingCardProps) {
         </View>
 
         {/* Content */}
-        <View style={{ padding: spacing.lg, gap: spacing.sm }}>
+        <View style={{ padding: z(spacing.lg), gap: z(spacing.sm) }}>
           {/* Category chip */}
           {gearItem?.category && (
             <Chip

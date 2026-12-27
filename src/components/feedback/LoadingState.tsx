@@ -3,6 +3,7 @@ import { View, ActivityIndicator, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
 import { AppText } from '../ui/AppText';
+import { z } from '../../theme/scale';
 
 interface LoadingStateProps {
   message?: string;
@@ -17,8 +18,8 @@ export function LoadingState({ message, size = 'large', testID }: LoadingStatePr
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.xxxxl,
-    gap: spacing.md,
+    paddingHorizontal: z(spacing.xxxxl),
+    gap: z(spacing.md),
   };
 
   return (

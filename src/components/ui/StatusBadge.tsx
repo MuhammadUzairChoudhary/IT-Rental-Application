@@ -3,6 +3,7 @@ import { View, Text, type ViewStyle } from 'react-native';
 import { typography } from '../../theme/typography';
 import { spacing, radius } from '../../theme/spacing';
 import type { RentalStatusVariant } from '../../types/rental';
+import { z, zs } from '../../theme/scale';
 
 type BadgeVariant = RentalStatusVariant | 'neutral';
 
@@ -28,24 +29,24 @@ export function StatusBadge({ label, variant = 'neutral', testID }: StatusBadgeP
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.chip,
+    paddingHorizontal: z(spacing.sm),
+    paddingVertical: z(spacing.xs),
+    borderRadius: z(radius.chip),
     backgroundColor: colors_.bg,
-    gap: spacing.xs,
+    gap: z(spacing.xs),
   };
 
   return (
     <View style={badgeStyle} testID={testID} accessibilityLabel={label}>
       <View
         style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
+          width: z(6),
+          height: z(6),
+          borderRadius: z(3),
           backgroundColor: colors_.dot,
         }}
       />
-      <Text style={[typography.labelMedium, { color: colors_.text }]}>{label}</Text>
+      <Text style={[zs(typography.labelMedium), { color: colors_.text }]}>{label}</Text>
     </View>
   );
 }

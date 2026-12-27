@@ -371,6 +371,7 @@ function listingColumns({ listing }: ListingSaveInput) {
     deposit_amount: listing.depositAmount,
     sale_price: listing.salePrice ?? null,
     damage_fee_fixed: listing.damageFeeFixed,
+    stock: listing.stock,
     pickup_area: listing.pickupArea ?? null,
     min_rental_duration: listing.minRentalDuration,
     policies: listing.policies,

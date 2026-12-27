@@ -7,6 +7,7 @@ import { AppButton } from '../ui/AppButton';
 import { spacing } from '../../theme/spacing';
 import { ROUTES } from '../../constants/routes';
 import type { PendingAuthIntent } from '../../types/auth-intent';
+import { z } from '../../theme/scale';
 
 interface RequireAuthProps {
   children: React.ReactNode;
@@ -33,14 +34,14 @@ export function RequireAuth({ children, action = 'perform this action' }: Requir
 
     return (
       <Screen padded>
-        <AppText variant="titleMedium" align="center" style={{ marginTop: spacing.xxxxl }}>
+        <AppText variant="titleMedium" align="center" style={{ marginTop: z(spacing.xxxxl) }}>
           Sign in required
         </AppText>
         <AppText
           variant="bodyMedium"
           color="textSecondary"
           align="center"
-          style={{ marginTop: spacing.md, marginBottom: spacing.xxl }}
+          style={{ marginTop: z(spacing.md), marginBottom: z(spacing.xxl) }}
         >
           Please sign in to {action}.
         </AppText>

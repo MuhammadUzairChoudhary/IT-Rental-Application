@@ -5,6 +5,7 @@ import { fontFamilies, typography, typeScale } from '../../theme/typography';
 import { rf } from '../../theme/responsiveFont';
 import { spacing, radius, minTouchSize } from '../../theme/spacing';
 import { AlpinePressable } from './AlpinePressable';
+import { z } from '../../theme/scale';
 
 /** Matches the notification-bell red and the unread bubble on chat cards. */
 const UNREAD_RED = '#EF4444';
@@ -56,11 +57,11 @@ export function Chip({
     showBadge ? (
       <View
         style={{
-          minWidth: 18,
-          height: 18,
-          paddingHorizontal: 4,
-          borderRadius: 9,
-          marginLeft: 6,
+          minWidth: z(18),
+          height: z(18),
+          paddingHorizontal: z(4),
+          borderRadius: z(9),
+          marginLeft: z(6),
           backgroundColor: UNREAD_RED,
           alignItems: 'center',
           justifyContent: 'center',
@@ -72,8 +73,8 @@ export function Chip({
         <Text
           style={{
             fontFamily: fontFamilies.inter.bold,
-            fontSize: rf(9),
-            lineHeight: rf(12),
+            fontSize: rf(z(9)),
+            lineHeight: rf(z(12)),
             color: colors.white,
           }}
         >
@@ -90,8 +91,8 @@ export function Chip({
       pressedBg: colors.surface,
     },
     active: {
-      bg: colors.carbon950,
-      border: colors.carbon950,
+      bg: colors.primary,
+      border: colors.primary,
       text: colors.white,
       pressedBg: colors.carbon850,
     },
@@ -107,12 +108,12 @@ export function Chip({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    paddingHorizontal: pill ? 16 : spacing.md,
-    paddingVertical: pill ? 0 : spacing.xs,
-    borderRadius: pill ? 9999 : radius.chip,
+    paddingHorizontal: pill ? z(16) : z(spacing.md),
+    paddingVertical: pill ? 0 : z(spacing.xs),
+    borderRadius: pill ? z(9999) : z(radius.chip),
     borderWidth: 1,
     // Pill matches the explore tab's filter chips exactly (fixed 32px height).
-    height: pill ? 32 : undefined,
+    height: pill ? z(32) : undefined,
     minHeight: pill ? undefined : minTouchSize,
     backgroundColor: variants[variant].bg,
     borderColor: variants[variant].border,
@@ -143,7 +144,7 @@ export function Chip({
   }
 
   return (
-    <AlpinePressable
+    <AlpinePressable pressedScale={0.92}
       onPress={onPress}
       disabled={disabled}
       haptic="selection"

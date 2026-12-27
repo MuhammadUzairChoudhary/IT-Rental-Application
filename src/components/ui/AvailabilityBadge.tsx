@@ -4,6 +4,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme/spacing';
 import { AppText } from './AppText';
 import type { AvailabilityStatus } from '../../types/listing';
+import { z } from '../../theme/scale';
 
 interface AvailabilityBadgeProps {
   status: AvailabilityStatus;
@@ -23,20 +24,20 @@ export function AvailabilityBadge({ status, testID }: AvailabilityBadgeProps) {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.chip,
+    paddingHorizontal: z(spacing.sm),
+    paddingVertical: z(spacing.xs),
+    borderRadius: z(radius.chip),
     backgroundColor: config.bg,
-    gap: spacing.xs,
+    gap: z(spacing.xs),
   };
 
   return (
     <View style={badgeStyle} testID={testID} accessibilityLabel={config.label}>
       <View
         style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
+          width: z(6),
+          height: z(6),
+          borderRadius: z(3),
           backgroundColor: config.dot,
         }}
       />

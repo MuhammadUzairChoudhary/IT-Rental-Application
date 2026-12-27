@@ -7,6 +7,7 @@ import { AppButton } from '../../components/ui/AppButton';
 import { TextInput } from '../../components/ui/TextInput';
 import { spacing } from '../../theme/spacing';
 import { ROUTES } from '../../constants/routes';
+import { z } from '../../theme/scale';
 
 export default function VerifyScreen() {
   const [code, setCode] = useState('');
@@ -21,8 +22,8 @@ export default function VerifyScreen() {
         style={{
           flex: 1,
           justifyContent: 'center',
-          paddingHorizontal: spacing.xxl,
-          gap: spacing.lg,
+          paddingHorizontal: z(spacing.xxl),
+          gap: z(spacing.lg),
         }}
       >
         <AppText variant="displayMedium">Check your email</AppText>

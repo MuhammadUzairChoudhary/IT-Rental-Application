@@ -15,6 +15,7 @@ import { useToast } from '../../providers/ToastProvider';
 import { shopProfileSchema } from '../../schemas';
 import { spacing } from '../../theme/spacing';
 import { ROUTES } from '../../constants/routes';
+import { z } from '../../theme/scale';
 
 interface ShopForm {
   shopName: string;
@@ -127,10 +128,10 @@ export default function ShopSetupScreen() {
   } else {
     body = (
       <ScrollView
-        contentContainerStyle={{ gap: spacing.xl, paddingBottom: spacing.xxxxl }}
+        contentContainerStyle={{ gap: z(spacing.xl), paddingBottom: z(spacing.xxxxl) }}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={{ gap: spacing.sm, paddingTop: spacing.lg }}>
+        <View style={{ gap: z(spacing.sm), paddingTop: z(spacing.lg) }}>
           <AppText variant="displayMedium">{shop ? 'Your shop' : 'Set up your shop'}</AppText>
           <AppText variant="bodyMedium" color="textSecondary">
             Renters see these details and come to your shop to pick up and return items.

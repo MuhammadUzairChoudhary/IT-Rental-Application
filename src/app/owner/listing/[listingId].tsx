@@ -16,6 +16,7 @@ import { listingToForm } from '../../../utils/listingForm';
 import { spacing } from '../../../theme/spacing';
 import { ROUTES } from '../../../constants/routes';
 import type { ListingSaveInput } from '../../../types/listing';
+import { z } from '../../../theme/scale';
 
 export default function EditListingScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
@@ -69,10 +70,10 @@ export default function EditListingScreen() {
   } else {
     body = (
       <ScrollView
-        contentContainerStyle={{ gap: spacing.xxl, paddingBottom: spacing.xxxxl }}
+        contentContainerStyle={{ gap: z(spacing.xxl), paddingBottom: z(spacing.xxxxl) }}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={{ paddingTop: spacing.lg }}>
+        <View style={{ paddingTop: z(spacing.lg) }}>
           <AppText variant="displayMedium">Edit equipment</AppText>
         </View>
         <ListingForm
@@ -92,7 +93,7 @@ export default function EditListingScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          headerTitle: 'Edit equipment',
+          headerTitle: '',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.textPrimary,
           headerLeft: () => <BackButton inHeader />,

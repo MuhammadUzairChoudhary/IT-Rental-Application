@@ -5,6 +5,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { typography } from '../../theme/typography';
 import { spacing, radius, minTouchSize } from '../../theme/spacing';
 import { AlpinePressable } from './AlpinePressable';
+import { z, zs } from '../../theme/scale';
 
 interface ActivityChipProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -34,18 +35,18 @@ export function ActivityChip({
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: minTouchSize,
-    minHeight: minTouchSize + 20,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.chip,
+    minHeight: minTouchSize + z(20),
+    paddingHorizontal: z(spacing.md),
+    paddingVertical: z(spacing.sm),
+    borderRadius: z(radius.chip),
     backgroundColor: isSelected ? colors.primary : colors.surfaceElevated,
     borderWidth: 1,
     borderColor: isSelected ? colors.primary : colors.border,
-    gap: spacing.xs,
+    gap: z(spacing.xs),
   };
 
   return (
-    <AlpinePressable
+    <AlpinePressable pressedScale={0.92}
       onPress={onPress}
       disabled={disabled}
       haptic="selection"
@@ -64,12 +65,12 @@ export function ActivityChip({
     >
       <Ionicons
         name={icon}
-        size={22}
+        size={z(22)}
         color={disabled ? colors.textTertiary : isSelected ? colors.white : colors.graphite500}
       />
       <Text
         style={[
-          typography.labelSmall,
+          zs(typography.labelSmall),
           { color: disabled ? colors.textTertiary : isSelected ? colors.white : colors.textSecondary },
         ]}
       >

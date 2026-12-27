@@ -1,13 +1,7 @@
+import { Rise } from '../motion';
 import React, { useCallback, useImperativeHandle, useRef } from 'react';
-import {
-  Modal,
-  TouchableOpacity,
-  View,
-  Text,
-  type LayoutChangeEvent,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { Modal, View, Text, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Tap as TouchableOpacity } from '../motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
 import { fontFamilies } from '../../theme/typography';
@@ -19,6 +13,7 @@ import {
   headerActionPressed,
   resolveHeaderActionMode,
 } from './headerActionStyles';
+import { z } from '../../theme/scale';
 
 /**
  * Shared options dropdown — the anchored 3-dot menu used by the chat screen
@@ -47,33 +42,36 @@ export function OptionsMenu({ visible, onClose, anchorTop, children, testID }: O
   return (
     <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose} testID={testID}>
       <TouchableOpacity
+        still
         activeOpacity={1}
         style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.15)' }}
         onPress={onClose}
         accessibilityLabel="Close options"
       >
         {/* Dropdown card — right-aligned with the trigger button */}
+        <Rise>
         <View
           onStartShouldSetResponder={() => true}
           style={{
             position: 'absolute',
             top: anchorTop,
-            right: spacing.lg,
-            minWidth: 230,
+            right: z(spacing.lg),
+            minWidth: z(230),
             backgroundColor: colors.surfaceElevated,
             borderWidth: 1,
             borderColor: colors.border,
-            borderRadius: 10,
-            paddingVertical: 6,
+            borderRadius: z(10),
+            paddingVertical: z(6),
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 6 },
             shadowOpacity: 0.12,
-            shadowRadius: 16,
+            shadowRadius: z(16),
             elevation: 6,
           }}
         >
           {children}
         </View>
+        </Rise>
       </TouchableOpacity>
     </Modal>
   );
@@ -105,9 +103,9 @@ export function OptionsMenuItem({
   return (
     <>
       {divider && (
-        <View style={{ height: 1, backgroundColor: colors.border, marginHorizontal: spacing.lg }} />
+        <View style={{ height: 1, backgroundColor: colors.border, marginHorizontal: z(spacing.lg) }} />
       )}
-      <TouchableOpacity
+      <TouchableOpacity feel="row"
         onPress={onPress}
         activeOpacity={0.7}
         testID={testID}
@@ -116,19 +114,19 @@ export function OptionsMenuItem({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          gap: icon ? 10 : 0,
-          paddingHorizontal: icon ? 12 : spacing.lg,
-          paddingVertical: icon ? 10 : 12,
-          minHeight: 44,
+          gap: icon ? z(10) : 0,
+          paddingHorizontal: icon ? z(12) : z(spacing.lg),
+          paddingVertical: icon ? z(10) : z(12),
+          minHeight: z(44),
         }}
       >
         {icon ? (
           <View
             style={{
-              width: 28,
-              height: 28,
+              width: z(28),
+              height: z(28),
               backgroundColor: colors.surface,
-              borderRadius: 6,
+              borderRadius: z(6),
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -140,8 +138,8 @@ export function OptionsMenuItem({
           style={{
             flex: 1,
             fontFamily: fontFamilies.spaceGrotesk.bold,
-            fontSize: rf(12),
-            lineHeight: rf(17),
+            fontSize: rf(z(12)),
+            lineHeight: rf(z(17)),
             color: labelColor,
           }}
         >
@@ -152,7 +150,7 @@ export function OptionsMenuItem({
   );
 }
 
-const TRIGGER_SIZE = 40;
+const TRIGGER_SIZE = z(40);
 const DROPDOWN_GAP = 8;
 
 /** The host-node surface OptionsMenuTrigger needs for native measurements. */
@@ -222,7 +220,7 @@ export const OptionsMenuTrigger = React.forwardRef<OptionsMenuTriggerHandle, Opt
     }));
 
     return (
-      <AlpinePressable
+      <AlpinePressable pressedScale={0.85}
         // Captures the underlying host node for measureInWindow.
         onRef={(node: unknown) => {
           hostRef.current = (node as MeasurableNode | null) ?? null;
@@ -235,7 +233,7 @@ export const OptionsMenuTrigger = React.forwardRef<OptionsMenuTriggerHandle, Opt
           {
             width: TRIGGER_SIZE,
             height: TRIGGER_SIZE,
-            borderRadius: 10,
+            borderRadius: z(10),
             // Default (theme background): no outline — just the dots. The
             // white fill is invisible on the white header but gives a subtle
             // pressed state on top of it.

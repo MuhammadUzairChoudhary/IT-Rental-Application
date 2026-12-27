@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, ScrollView, Image, Text } from 'react-native';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEdges } from '../../theme/edges';
 import { useTheme } from '../../theme/ThemeContext';
 import { BackButton } from '../../components/ui/BackButton';
 import { Avatar } from '../../components/ui/Avatar';
@@ -30,6 +30,7 @@ import { useUserReviews } from '../../hooks/useReviews';
 import { getProfileTrustBadges } from '../../utils/profile';
 import type { Review } from '../../types/review';
 import type { Listing } from '../../types/listing';
+import { z } from '../../theme/scale';
 
 // ── Section heading — same treatment as the Account tab ───────────────────
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -50,7 +51,7 @@ function ListingRow({
   const thumb = listing.images?.[0]?.storagePath ?? null;
 
   return (
-    <AlpinePressable
+    <AlpinePressable pressedScale={0.975}
       onPress={() => onPress(listing.id)}
       pressedStyle={{ backgroundColor: colors.surface }}
       accessibilityRole="button"
@@ -60,10 +61,10 @@ function ListingRow({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          gap: spacing.md,
-          padding: spacing.md,
+          gap: z(spacing.md),
+          padding: z(spacing.md),
           backgroundColor: colors.surfaceElevated,
-          borderRadius: radius.card,
+          borderRadius: z(radius.card),
           borderWidth: 1,
           borderColor: colors.border,
         }}
@@ -72,9 +73,9 @@ function ListingRow({
           <Image
             source={{ uri: thumb }}
             style={{
-              width: 64,
-              height: 64,
-              borderRadius: radius.image,
+              width: z(64),
+              height: z(64),
+              borderRadius: z(radius.image),
               backgroundColor: colors.surface,
             }}
             resizeMode="cover"
@@ -84,29 +85,29 @@ function ListingRow({
         ) : (
           <View
             style={{
-              width: 64,
-              height: 64,
-              borderRadius: radius.image,
+              width: z(64),
+              height: z(64),
+              borderRadius: z(radius.image),
               backgroundColor: colors.surface,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="cube-outline" size={24} color={colors.textTertiary} />
+            <Ionicons name="cube-outline" size={z(24)} color={colors.textTertiary} />
           </View>
         )}
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: z(2) }}>
           <AppText variant="titleSmall" numberOfLines={1}>
             {gear?.name ?? 'Unknown item'}
           </AppText>
           <AppText variant="bodySmall" color="textSecondary" numberOfLines={1}>
             {[gear?.brand, gear?.model].filter(Boolean).join(' ')}
           </AppText>
-          <MoneyText variant="dailyPrice" minorUnits={listing.dailyPrice} style={{ marginTop: 2 }} />
+          <MoneyText variant="dailyPrice" minorUnits={listing.dailyPrice} style={{ marginTop: z(2) }} />
         </View>
-        <View style={{ alignItems: 'flex-end', gap: spacing.sm }}>
+        <View style={{ alignItems: 'flex-end', gap: z(spacing.sm) }}>
           <AvailabilityBadge status={listing.availabilityStatus} />
-          <Ionicons name="chevron-forward" size={14} color={colors.graphite500} />
+          <Ionicons name="chevron-forward" size={z(14)} color={colors.graphite500} />
         </View>
       </View>
     </AlpinePressable>
@@ -126,7 +127,7 @@ function ReviewCard({ review }: { review: Review }) {
 
   return (
     <Card testID="review-card">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.md) }}>
         <Avatar uri={reviewer?.avatarUrl ?? null} name={reviewer?.fullName ?? 'Member'} size="sm" />
         <View style={{ flex: 1, minWidth: 0 }}>
           <AppText variant="titleSmall" numberOfLines={1}>
@@ -136,8 +137,8 @@ function ReviewCard({ review }: { review: Review }) {
             {formatRelativeTime(review.createdAt)}
           </AppText>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-          <Ionicons name="star" size={14} color={colors.warning} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}>
+          <Ionicons name="star" size={z(14)} color={colors.warning} />
           <Text style={[typeScale.monoBody, { color: colors.textPrimary }]}>
             {review.rating.overall.toFixed(1)}
           </Text>
@@ -148,12 +149,12 @@ function ReviewCard({ review }: { review: Review }) {
         style={{
           flexDirection: 'row',
           flexWrap: 'wrap',
-          gap: spacing.lg,
-          marginTop: spacing.md,
+          gap: z(spacing.lg),
+          marginTop: z(spacing.md),
         }}
       >
         {breakdown.map((b) => (
-          <View key={b.label} style={{ gap: 2 }}>
+          <View key={b.label} style={{ gap: z(2) }}>
             <Text style={[typeScale.monoMicro, { color: colors.textTertiary }]}>{b.label}</Text>
             <Text style={[typeScale.monoBody, { color: colors.textPrimary }]}>
               {b.value.toFixed(1)} / 5
@@ -163,7 +164,7 @@ function ReviewCard({ review }: { review: Review }) {
       </View>
 
       {review.feedback && (
-        <AppText variant="bodyMedium" color="textSecondary" style={{ marginTop: spacing.md }}>
+        <AppText variant="bodyMedium" color="textSecondary" style={{ marginTop: z(spacing.md) }}>
           {review.feedback}
         </AppText>
       )}
@@ -174,7 +175,7 @@ function ReviewCard({ review }: { review: Review }) {
 export default function ProfileScreen() {
   const { userId } = useLocalSearchParams<{ userId: string }>();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const insets = useEdges();
 
   const {
     data: profile,
@@ -234,7 +235,7 @@ export default function ProfileScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <Stack.Screen options={{ headerShown: false }} />
-        <View style={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg }}>
+        <View style={{ paddingTop: insets.top, paddingHorizontal: z(spacing.lg) }}>
           <BackButton />
         </View>
         <EmptyState icon="person-outline" title="Member not found" />
@@ -249,36 +250,36 @@ export default function ProfileScreen() {
       {/* ── Custom header — same back button as the detail pages ───── */}
       <View
         style={{
-          paddingTop: insets.top + spacing.sm,
-          paddingBottom: spacing.sm,
-          paddingHorizontal: spacing.lg,
+          paddingTop: insets.top,
+          paddingBottom: z(spacing.sm),
+          paddingHorizontal: z(spacing.lg),
           flexDirection: 'row',
           alignItems: 'center',
         }}
       >
         <BackButton />
-        <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: spacing.sm }}>
+        <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: z(spacing.sm) }}>
           <Text
             numberOfLines={1}
             style={{
               fontFamily: fontFamilies.spaceGrotesk.bold,
-              fontSize: rf(15),
-              lineHeight: rf(20),
+              fontSize: rf(z(15)),
+              lineHeight: rf(z(20)),
               color: colors.textPrimary,
             }}
           >
             {profile.fullName}
           </Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: z(40) }} />
       </View>
 
       <ScrollView
-        contentContainerStyle={{ paddingBottom: spacing.xxxxl, gap: spacing.xxl }}
+        contentContainerStyle={{ paddingBottom: z(spacing.xxxxl), gap: z(spacing.xxl) }}
         showsVerticalScrollIndicator={false}
       >
         {/* ══ 1. HERO — common centered profile header ══════════════════ */}
-        <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm }}>
+        <View style={{ paddingHorizontal: z(spacing.lg), paddingTop: z(spacing.sm) }}>
           <ProfileHero
             testID="profile-hero"
             name={profile.fullName}
@@ -299,14 +300,14 @@ export default function ProfileScreen() {
         </View>
 
         {/* ══ 2. GEAR BY {name} ═══════════════════════════════════════ */}
-        <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
+        <View style={{ paddingHorizontal: z(spacing.lg), gap: z(spacing.md) }}>
           <SectionTitle>
             Gear by {firstName}
             {visibleListings.length > 0 ? ` (${visibleListings.length})` : ''}
           </SectionTitle>
 
           {listingsLoading ? (
-            <View style={{ gap: spacing.md }}>
+            <View style={{ gap: z(spacing.md) }}>
               <ListingCardSkeleton />
               <ListingCardSkeleton />
             </View>
@@ -317,7 +318,7 @@ export default function ProfileScreen() {
               onRetry={() => refetchListings()}
             />
           ) : listingsHidden ? (
-            <View style={{ minHeight: 220, justifyContent: 'center' }}>
+            <View style={{ minHeight: z(220), justifyContent: 'center' }}>
               <EmptyState
                 icon="shield-outline"
                 title="Listings hidden while renting"
@@ -325,7 +326,7 @@ export default function ProfileScreen() {
               />
             </View>
           ) : visibleListings.length === 0 ? (
-            <View style={{ minHeight: 220, justifyContent: 'center' }}>
+            <View style={{ minHeight: z(220), justifyContent: 'center' }}>
               <EmptyState
                 icon="briefcase-outline"
                 title="Nothing listed yet"
@@ -333,7 +334,7 @@ export default function ProfileScreen() {
               />
             </View>
           ) : (
-            <View style={{ gap: spacing.md }}>
+            <View style={{ gap: z(spacing.md) }}>
               {visibleListings.map((listing) => (
                 <ListingRow key={listing.id} listing={listing} onPress={openListing} />
               ))}
@@ -342,10 +343,10 @@ export default function ProfileScreen() {
         </View>
 
         {/* ══ 3. REVIEWS ═════════════════════════════════════════════ */}
-        <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
+        <View style={{ paddingHorizontal: z(spacing.lg), gap: z(spacing.md) }}>
           <SectionTitle>Reviews ({reviews.length})</SectionTitle>
           {reviews.length === 0 ? (
-            <View style={{ minHeight: 220, justifyContent: 'center' }}>
+            <View style={{ minHeight: z(220), justifyContent: 'center' }}>
               <EmptyState
                 icon="star-outline"
                 title="No reviews yet"
@@ -353,7 +354,7 @@ export default function ProfileScreen() {
               />
             </View>
           ) : (
-            <View style={{ gap: spacing.md }}>
+            <View style={{ gap: z(spacing.md) }}>
               {reviews.map((review) => (
                 <ReviewCard key={review.id} review={review} />
               ))}

@@ -1,9 +1,11 @@
+import { ActiveFill } from '../motion';
 import React from 'react';
-import { View, TextInput, TouchableOpacity, type ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../../theme/ThemeContext';
-import { typography } from '../../theme/typography';
-import { spacing, radius } from '../../theme/spacing';
+import { View, TextInput, type ViewStyle } from 'react-native';
+import { Tap as TouchableOpacity } from '../motion';
+import { Icon } from '../../features/market/Icon';
+import { fontFamilies } from '../../theme/typography';
+import { fill, glass, shadows } from '../../theme/figma';
+import { z } from '../../theme/scale';
 
 interface SearchBarProps {
   value: string;
@@ -23,33 +25,34 @@ export function SearchBar({
   accessibilityLabel = 'Search equipment listings',
   testID,
 }: SearchBarProps) {
-  const { colors } = useTheme();
 
-  // Same visual language as the dashboard/search bars: white surface,
-  // hairline border, radius 10, 40px height.
+  // Figma "Input": default, and active while typing.
+  const [focused, setFocused] = React.useState(false);
   const containerStyle: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.background,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    height: 40,
-    gap: spacing.md,
+    height: z(48),
+    paddingHorizontal: z(16),
+    gap: z(8),
+    borderRadius: z(999),
+    ...fill.control,
+    ...shadows.soft,
+    ...glass(8),
   };
 
   return (
     <View style={containerStyle} testID={testID}>
-      <Ionicons name="search-outline" size={14} color={colors.graphite500} />
+      <ActiveFill on={focused} fill={{ ...fill.active, ...shadows.active }} />
+      <Icon name="magnifyingglass" box={18} color="#636366" />
       <TextInput
         style={[
           {
             flex: 1,
-            fontFamily: typography.bodyLarge.fontFamily,
-            fontSize: typography.bodyLarge.fontSize,
-            lineHeight: typography.bodyLarge.lineHeight,
-            color: colors.textPrimary,
+            fontFamily: value ? fontFamilies.inter.medium : fontFamilies.inter.regular,
+            fontSize: z(14),
+            lineHeight: z(19),
+            color: '#111113',
+            ...({ outlineStyle: 'none' } as object),
             padding: 0,
             margin: 0,
           },
@@ -58,7 +61,9 @@ export function SearchBar({
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}
         placeholder={placeholder}
-        placeholderTextColor={colors.textTertiary}
+        placeholderTextColor="#636366"
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         returnKeyType="search"
         autoCapitalize="none"
         autoCorrect={false}
@@ -66,12 +71,12 @@ export function SearchBar({
         accessibilityRole="search"
       />
       {value.length > 0 && (
-        <TouchableOpacity
+        <TouchableOpacity feel="icon"
           onPress={() => onChangeText('')}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel="Clear search"
         >
-          <Ionicons name="close-circle" size={18} color={colors.graphite500} />
+          <Icon name="xmarkCircleFill" box={18} color="#8E8E93" />
         </TouchableOpacity>
       )}
     </View>

@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
+import { Tap as TouchableOpacity } from '../motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { AppIcon } from './Icons';
 import { useToast } from '../../providers/ToastProvider';
+import { z } from '../../theme/scale';
 
 /** Matches the dashboard notification-bell red dot. */
 const NOTIFICATION_RED = '#EF4444';
@@ -31,12 +33,12 @@ export function NotificationButton({ onPress, testID }: NotificationButtonProps)
   };
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity feel="icon"
       onPress={handlePress}
       style={{
-        width: 40,
-        height: 40,
-        borderRadius: 10,
+        width: z(40),
+        height: z(40),
+        borderRadius: z(10),
         borderWidth: 1,
         borderColor: colors.border,
         backgroundColor: colors.surfaceElevated,
@@ -52,14 +54,14 @@ export function NotificationButton({ onPress, testID }: NotificationButtonProps)
       <View
         style={{
           position: 'absolute',
-          width: 8,
-          height: 8,
-          borderRadius: 9999,
+          width: z(8),
+          height: z(8),
+          borderRadius: z(9999),
           backgroundColor: NOTIFICATION_RED,
           borderWidth: 1,
           borderColor: colors.surfaceElevated,
-          right: 9,
-          top: 9,
+          right: z(9),
+          top: z(9),
         }}
       />
     </TouchableOpacity>

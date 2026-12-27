@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Image, Text } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { typography } from '../../theme/typography';
+import { zs } from '../../theme/scale';
 
 export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -74,7 +75,7 @@ export function Avatar({ uri, name, size = 'md', testID, accessibilityLabel }: A
             fontSize: dimension * 0.35,
             fontWeight: '600',
           },
-          typography.labelMedium,
+          zs(typography.labelMedium),
         ]}
       >
         {initials}

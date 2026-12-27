@@ -27,6 +27,7 @@ export interface ListingFormValues {
   dailyPrice: string;
   depositAmount: string;
   damageFee: string;
+  stock: string;
   salePrice: string;
   replacementValue: string;
   pickupArea: string;
@@ -49,6 +50,7 @@ export function emptyListingForm(pickupArea = ''): ListingFormValues {
     dailyPrice: '',
     depositAmount: '',
     damageFee: '',
+    stock: '1',
     salePrice: '',
     replacementValue: '',
     pickupArea,
@@ -76,6 +78,7 @@ export function listingToForm(listing: Listing): ListingFormValues {
     dailyPrice: toRupees(listing.dailyPrice),
     depositAmount: toRupees(listing.depositAmount),
     damageFee: toRupees(listing.damageFeeFixed),
+    stock: String(listing.stock ?? 1),
     salePrice: toRupees(listing.salePrice),
     replacementValue: toRupees(gear?.replacementValue),
     pickupArea: listing.pickupArea ?? '',
@@ -120,6 +123,9 @@ export function validateListingForm(
   const damageFee = rupeesToMinor(values.damageFee);
   if (damageFee === null) errors.damageFee = 'Enter the damage fee (0 if none)';
 
+  const stock = Number(values.stock.trim() || '1');
+  if (!Number.isInteger(stock) || stock < 1) errors.stock = 'Enter how many you have (1 or more)';
+
   let salePrice: number | null = null;
   if (values.salePrice.trim() !== '') {
     salePrice = rupeesToMinor(values.salePrice);
@@ -142,8 +148,10 @@ export function validateListingForm(
 
   if (Object.keys(errors).length > 0) return { errors, input: null };
 
-  const specifications: Record<string, string> = {};
-  for (const field of getCategorySpecs(values.category)) {
+  const fields = getCategorySpecs(values.category);
+  // With no fields to check against, keep whatever the listing already says.
+  const specifications: Record<string, string> = fields.length === 0 ? { ...values.specs } : {};
+  for (const field of fields) {
     const val = (values.specs[field.key] ?? '').trim();
     if (val) specifications[field.key] = val;
   }
@@ -172,6 +180,7 @@ export function validateListingForm(
         depositAmount: depositAmount!,
         salePrice,
         damageFeeFixed: damageFee!,
+        stock,
         pickupArea: clean(values.pickupArea),
         publishedStatus: publish ? 'published' : 'draft',
       },

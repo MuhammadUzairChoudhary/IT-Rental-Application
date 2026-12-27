@@ -5,6 +5,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { typography } from '../../theme/typography';
 import { spacing, radius } from '../../theme/spacing';
 import { AppText } from './AppText';
+import { z, zs } from '../../theme/scale';
 
 interface DateRangeSelectorProps {
   startDate: string;
@@ -26,22 +27,22 @@ export function DateRangeSelector({
   const inputStyle: ViewStyle = {
     flex: 1,
     backgroundColor: colors.surface,
-    borderRadius: radius.input,
+    borderRadius: z(radius.input),
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-    height: 44,
+    paddingHorizontal: z(spacing.md),
+    height: z(44),
     color: colors.textPrimary,
-    ...typography.monoSmall,
+    ...zs(typography.monoSmall),
   };
 
   return (
-    <View style={{ gap: spacing.sm }} testID={testID}>
+    <View style={{ gap: z(spacing.sm) }} testID={testID}>
       <AppText variant="labelMedium" color="textSecondary">
         Rental Dates
       </AppText>
-      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-        <View style={{ flex: 1, gap: spacing.xs }}>
+      <View style={{ flexDirection: 'row', gap: z(spacing.md), alignItems: 'center' }}>
+        <View style={{ flex: 1, gap: z(spacing.xs) }}>
           <AppText variant="bodySmall" color="textTertiary">
             Pickup
           </AppText>
@@ -54,8 +55,8 @@ export function DateRangeSelector({
             accessibilityLabel="Rental start date"
           />
         </View>
-        <Ionicons name="arrow-forward" size={16} color={colors.graphite500} />
-        <View style={{ flex: 1, gap: spacing.xs }}>
+        <Ionicons name="arrow-forward" size={z(16)} color={colors.graphite500} />
+        <View style={{ flex: 1, gap: z(spacing.xs) }}>
           <AppText variant="bodySmall" color="textTertiary">
             Return
           </AppText>

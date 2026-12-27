@@ -1,8 +1,9 @@
 import React from 'react';
-import { Stack } from 'expo-router';
+import { Stack, pageOptions, sheetOptions } from '../components/navigation/AppStack';
 import { StatusBar } from 'expo-status-bar';
 import { AppProviders } from '../providers/AppProviders';
 import { FontGate } from '../components/layout/FontGate';
+import { pageLayout } from '../components/layout/pageLayout';
 import { useTheme } from '../theme/ThemeContext';
 
 // The navigator is a separate component so it renders *inside* AppProviders:
@@ -13,27 +14,22 @@ function RootNavigator() {
   return (
     <FontGate>
       <StatusBar style="light" />
-      {/*
-        Alpine stack transitions:
-        - Short horizontal directional movement (slide_from_right, 200 ms on iOS)
-        - Android uses the platform's native slide; hardware back is preserved
-        - Native iOS back gesture stays enabled (gestureEnabled)
-      */}
       <Stack
-        screenOptions={{
-          headerShown: false,
-          animation: 'slide_from_right',
-          animationDuration: 200,
-          gestureEnabled: true,
-          contentStyle: { backgroundColor: colors.background },
-        }}
+        screenLayout={pageLayout}
+        screenOptions={pageOptions(colors.background)}
       >
         <Stack.Screen name="index" />
+        <Stack.Screen name="onboarding" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="listing/[listingId]" />
+        <Stack.Screen name="browse" />
         <Stack.Screen name="search/index" />
-        <Stack.Screen name="rental/[rentalId]" />          <Stack.Screen name="rental/request/[listingId]" />
+        <Stack.Screen name="rental/[rentalId]" />          <Stack.Screen
+            name="rental/request/[listingId]"
+            options={sheetOptions}
+          />
+        <Stack.Screen name="category/[slug]" />
           <Stack.Screen name="chat/[rentalId]" />
           <Stack.Screen name="profile/[userId]" />
         <Stack.Screen name="owner" />

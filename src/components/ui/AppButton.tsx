@@ -1,11 +1,12 @@
 import React, { useCallback, useRef } from 'react';
 import { View, Text, ActivityIndicator, type ViewStyle, type TextStyle } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { typography } from '../../theme/typography';
-import { spacing, radius } from '../../theme/spacing';
+import { fontFamilies } from '../../theme/typography';
+import { fill, glass, shadows } from '../../theme/figma';
+import { spacing } from '../../theme/spacing';
 import { pressMotion } from '../../theme/motion';
 import { AlpinePressable, type HapticFeedback } from './AlpinePressable';
 import { haptics } from '../../services/feedback/haptics';
+import { z } from '../../theme/scale';
 
 export type AppButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'ghost';
 export type AppButtonSize = 'small' | 'medium' | 'large';
@@ -56,70 +57,42 @@ export function AppButton({
   testID,
   accessibilityLabel,
 }: AppButtonProps) {
-  const { colors } = useTheme();
   const submitGuard = useRef(false);
 
   const sizeConfig: Record<AppButtonSize, { minHeight: number; paddingHorizontal: number; fontSize: number; lineHeight: number }> = {
-    small: { minHeight: 40, paddingHorizontal: spacing.lg, fontSize: 12, lineHeight: 18 },
-    medium: { minHeight: 52, paddingHorizontal: spacing.xl, fontSize: 14, lineHeight: 20 },
-    large: { minHeight: 56, paddingHorizontal: spacing.xxl, fontSize: 16, lineHeight: 24 },
+    small: { minHeight: z(40), paddingHorizontal: z(16), fontSize: z(13), lineHeight: z(18) },
+    medium: { minHeight: z(48), paddingHorizontal: z(16), fontSize: z(15), lineHeight: z(20) },
+    large: { minHeight: z(48), paddingHorizontal: z(16), fontSize: z(15), lineHeight: z(20) },
   };
 
+  // Figma "Button": Primary, Secondary, Tertiary and Ghost. Destructive is the
+  // confirm button of the design's dialog.
   const palette: Record<AppButtonVariant, VariantPalette> = {
-    primary: {
-      bg: colors.primary,
-      pressedBg: colors.primaryDark,
-      text: colors.white,
-      spinner: colors.white,
-    },
-    secondary: {
-      bg: colors.surfaceElevated,
-      pressedBg: colors.surface,
-      text: colors.textPrimary,
-      border: colors.graphite700,
-      pressedBorder: colors.textPrimary,
-      spinner: colors.textPrimary,
-    },
-    tertiary: {
-      bg: 'transparent',
-      pressedBg: colors.surface,
-      text: colors.textPrimary,
-      spinner: colors.textPrimary,
-    },
-    destructive: {
-      bg: colors.errorBackground,
-      pressedBg: '#F8D7D4',
-      text: colors.error,
-      border: colors.error,
-      pressedBorder: colors.error,
-      spinner: colors.error,
-    },
-    ghost: {
-      bg: 'transparent',
-      pressedBg: colors.surface,
-      text: colors.textSecondary,
-      spinner: colors.textSecondary,
-    },
+    primary: { bg: fill.primary.backgroundColor, pressedBg: '#1E40AF', text: '#FFFFFF', border: fill.primary.borderColor, spinner: '#FFFFFF' },
+    secondary: { bg: fill.secondary.backgroundColor, pressedBg: '#EFF6FF', text: '#1D4ED8', border: fill.secondary.borderColor, spinner: '#1D4ED8' },
+    tertiary: { bg: fill.tertiary.backgroundColor, pressedBg: '#DBEAFE', text: '#1D4ED8', border: fill.tertiary.borderColor, spinner: '#1D4ED8' },
+    ghost: { bg: fill.quiet.backgroundColor, pressedBg: '#F5F5F7', text: '#111113', border: fill.quiet.borderColor, spinner: '#111113' },
+    destructive: { bg: '#DC2626', pressedBg: '#B91C1C', text: '#FFFFFF', border: '#DC2626', spinner: '#FFFFFF' },
+  };
+  const effects: Record<AppButtonVariant, object> = {
+    primary: { ...shadows.primary, ...glass(10) },
+    secondary: { ...shadows.secondary, ...glass(10) },
+    tertiary: {},
+    ghost: { ...shadows.chip, ...glass(10) },
+    destructive: {},
   };
 
   const active = palette[variant];
   const config = sizeConfig[size];
 
   // Disabled palettes — explicit colors so controls stay readable, never opacity-only.
-  const disabledPalette: VariantPalette = {
-    bg: colors.titanium100,
-    pressedBg: colors.titanium100,
-    text: colors.graphite500,
-    border: colors.titanium100,
-    spinner: colors.graphite500,
+  const disabledColors: VariantPalette = {
+    bg: '#F5F5F7',
+    pressedBg: '#F5F5F7',
+    text: '#8E8E93',
+    border: '#F5F5F7',
+    spinner: '#8E8E93',
   };
-  const disabledBorderlessPalette: VariantPalette = {
-    ...disabledPalette,
-    bg: 'transparent',
-    border: undefined,
-  };
-  const isBorderless = variant === 'primary' || variant === 'tertiary' || variant === 'ghost';
-  const disabledColors = isBorderless ? disabledBorderlessPalette : disabledPalette;
   // Loading keeps the active palette — the button stays visibly engaged while
   // submitting; only `disabled` mutes it.
   const colorsToUse = disabled ? disabledColors : active;
@@ -148,19 +121,20 @@ export function AppButton({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.button,
+    borderRadius: z(12),
     minHeight: config.minHeight,
     paddingHorizontal: config.paddingHorizontal,
     backgroundColor: colorsToUse.bg,
     borderWidth: colorsToUse.border ? 1 : 0,
     borderColor: colorsToUse.border,
+    ...(disabled ? {} : effects[variant]),
     // Preserve the legacy stretch behaviour: buttons fill their column by
     // default; `fullWidth` is a no-op in that case but still works in rows.
     ...(fullWidth ? { width: '100%' } : {}),
   };
 
   const labelStyle: TextStyle = {
-    ...typography.labelLarge,
+    fontFamily: variant === 'ghost' ? fontFamilies.inter.medium : variant === 'tertiary' ? fontFamilies.inter.semiBold : fontFamilies.inter.bold,
     fontSize: config.fontSize,
     lineHeight: config.lineHeight,
     color: colorsToUse.text,
@@ -203,7 +177,7 @@ function ViewRow({ children }: { children: React.ReactNode }) {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: spacing.sm,
+        gap: z(spacing.sm),
         flexShrink: 1,
       }}
     >

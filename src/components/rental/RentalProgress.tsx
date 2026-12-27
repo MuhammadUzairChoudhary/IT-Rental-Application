@@ -4,6 +4,7 @@ import { AppText } from '../ui/AppText';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
 import type { RentalStatus } from '../../types/rental';
+import { z } from '../../theme/scale';
 
 const STEPS = ['Requested', 'Confirmed', 'With renter', 'Returned'];
 
@@ -37,15 +38,15 @@ export function RentalProgress({ status }: { status: RentalStatus }) {
   const { step, next } = rentalProgress(status);
 
   return (
-    <View style={{ gap: spacing.sm }} accessibilityLabel={next}>
+    <View style={{ gap: z(spacing.sm) }} accessibilityLabel={next}>
       {step > 0 ? (
-        <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+        <View style={{ flexDirection: 'row', gap: z(spacing.xs) }}>
           {STEPS.map((label, i) => (
-            <View key={label} style={{ flex: 1, gap: spacing.xs }}>
+            <View key={label} style={{ flex: 1, gap: z(spacing.xs) }}>
               <View
                 style={{
-                  height: 6,
-                  borderRadius: 3,
+                  height: z(6),
+                  borderRadius: z(3),
                   backgroundColor: i < step ? colors.primary : colors.border,
                 }}
               />

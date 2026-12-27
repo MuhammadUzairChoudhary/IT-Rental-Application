@@ -7,6 +7,7 @@ import { AppText } from './AppText';
 import { Avatar } from './Avatar';
 import { Card } from './Card';
 import type { Profile } from '../../types/profile';
+import { z } from '../../theme/scale';
 
 interface OwnerSummaryCardProps {
   owner: Profile;
@@ -27,15 +28,15 @@ export function OwnerSummaryCard({
 
   return (
     <Card onPress={onPress} testID={testID}>
-      <View style={{ gap: spacing.md }}>
+      <View style={{ gap: z(spacing.md) }}>
         {/* Header */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.md) }}>
           <Avatar uri={owner.avatarUrl} name={owner.fullName} size={compact ? 'sm' : 'md'} />
-          <View style={{ flex: 1, gap: spacing.xs }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <View style={{ flex: 1, gap: z(spacing.xs) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
               <AppText variant="titleSmall">{owner.fullName}</AppText>
               {isVerified && (
-                <Ionicons name="checkmark-circle" size={16} color={colors.verified} />
+                <Ionicons name="checkmark-circle" size={z(16)} color={colors.verified} />
               )}
             </View>
             {owner.location && (
@@ -48,8 +49,8 @@ export function OwnerSummaryCard({
 
         {/* Rating */}
         {owner.ratingAverage !== null && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Ionicons name="star" size={14} color={colors.accent} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
+            <Ionicons name="star" size={z(14)} color={colors.accent} />
             <AppText variant="bodyMedium" mono>
               {owner.ratingAverage.toFixed(1)}
             </AppText>

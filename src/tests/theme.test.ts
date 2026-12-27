@@ -5,7 +5,7 @@ describe('Theme Tokens', () => {
     it('should have core palette colors', () => {
       expect(colors.carbon950).toBe('#333333');
       expect(colors.carbon850).toBe('#1F1F1F');
-      expect(colors.primary).toBe('#333333');
+      expect(colors.primary).toBe('#1D4ED8');
       expect(colors.white).toBe('#FFFFFF');
     });
 

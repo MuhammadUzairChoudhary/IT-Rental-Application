@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme/spacing';
+import { z } from '../../theme/scale';
 
 interface ListingCardSkeletonProps {
   testID?: string;
@@ -15,10 +16,10 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
       style={{
         flexDirection: 'row',
         alignItems: 'flex-start',
-        padding: spacing.md,      // Figma: 12px
-        gap: 16,
+        padding: z(spacing.md),      // Figma: 12px
+        gap: z(16),
         backgroundColor: colors.surfaceElevated,
-        borderRadius: radius.card,
+        borderRadius: z(radius.card),
         borderWidth: 1,
         borderColor: colors.border,
       }}
@@ -28,9 +29,9 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
       {/* Image skeleton (112×112) */}
       <View
         style={{
-          width: 112,
-          height: 112,
-          borderRadius: radius.image,
+          width: z(112),
+          height: z(112),
+          borderRadius: z(radius.image),
           backgroundColor: colors.graphite700,
         }}
       />
@@ -38,26 +39,26 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
       <View
         style={{
           flex: 1,
-          height: 112,
+          height: z(112),
           justifyContent: 'space-between',
           paddingVertical: 0,
-          gap: 4,
+          gap: z(4),
         }}
       >
         {/* Title */}
         <View
           style={{
             width: '80%',
-            height: 14,
-            borderRadius: radius.chip,
+            height: z(14),
+            borderRadius: z(radius.chip),
             backgroundColor: colors.graphite700,
           }}
         />
         <View
           style={{
             width: '50%',
-            height: 14,
-            borderRadius: radius.chip,
+            height: z(14),
+            borderRadius: z(radius.chip),
             backgroundColor: colors.graphite700,
           }}
         />
@@ -65,8 +66,8 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
         <View
           style={{
             width: '40%',
-            height: 12,
-            borderRadius: radius.chip,
+            height: z(12),
+            borderRadius: z(radius.chip),
             backgroundColor: colors.graphite700,
           }}
         />
@@ -74,8 +75,8 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
         <View
           style={{
             width: '35%',
-            height: 18,
-            borderRadius: radius.chip,
+            height: z(18),
+            borderRadius: z(radius.chip),
             backgroundColor: colors.graphite700,
           }}
         />

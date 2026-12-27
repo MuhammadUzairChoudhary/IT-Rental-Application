@@ -5,6 +5,7 @@ import { spacing, radius } from '../../theme/spacing';
 import { getRentalStatusLabel, type RentalStatus } from '../../types/rental';
 import { motionDuration, motionEasing, usePrefersReducedMotion } from '../../theme/motion';
 import { AppText } from './AppText';
+import { z } from '../../theme/scale';
 
 interface StatusRailProps {
   currentStatus: RentalStatus;
@@ -117,7 +118,7 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
   return (
     <View
       testID={testID}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}
       accessibilityRole="summary"
       accessibilityLabel={statusDescription(currentStatus)}
     >
@@ -140,19 +141,19 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
 
         return (
           <React.Fragment key={status}>
-            <View style={{ position: 'relative', width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'relative', width: z(24), height: z(24), alignItems: 'center', justifyContent: 'center' }}>
               {/* Base (future) node */}
               <View
                 style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: 12,
+                  width: z(24),
+                  height: z(24),
+                  borderRadius: z(12),
                   backgroundColor: colors.graphite700,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.graphite500 }} />
+                <View style={{ width: z(8), height: z(8), borderRadius: z(4), backgroundColor: colors.graphite500 }} />
               </View>
               {/* Active (lime) node overlay */}
               <Animated.View
@@ -160,32 +161,32 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
                   position: 'absolute',
                   top: 0,
                   left: 0,
-                  width: 24,
-                  height: 24,
-                  borderRadius: 12,
+                  width: z(24),
+                  height: z(24),
+                  borderRadius: z(12),
                   backgroundColor: colors.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                   opacity: nodeOpacity,
                 }}
               >
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.white }} />
+                <View style={{ width: z(8), height: z(8), borderRadius: z(4), backgroundColor: colors.white }} />
               </Animated.View>
             </View>
             {!isLast && (
               <View
                 style={{
                   flex: 1,
-                  height: 2,
+                  height: z(2),
                   backgroundColor: colors.graphite700,
-                  borderRadius: radius.chip,
+                  borderRadius: z(radius.chip),
                   overflow: 'hidden',
                 }}
               >
                 <Animated.View
                   style={{
                     width: '100%',
-                    height: 2,
+                    height: z(2),
                     backgroundColor: colors.primary,
                     transform: [{ scaleX: segmentScale }],
                     transformOrigin: 'left center',

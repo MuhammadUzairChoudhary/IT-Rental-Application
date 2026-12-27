@@ -1,4 +1,5 @@
 import { isMockDataEnabled } from '../constants/env';
+import { sampleMessages, sampleRentals } from '../mocks/data';
 import { MockListingsRepository, SupabaseListingsRepository } from './ListingsRepository';
 import { MockRentalsRepository, SupabaseRentalsRepository } from './RentalsRepository';
 import { MockMessagesRepository, SupabaseMessagesRepository } from './MessagesRepository';
@@ -25,8 +26,8 @@ export function getRepositories(): Repositories {
     if (isMockDataEnabled()) {
       repositories = {
         listings: new MockListingsRepository(),
-        rentals: new MockRentalsRepository(),
-        messages: new MockMessagesRepository(),
+        rentals: new MockRentalsRepository(sampleRentals),
+        messages: new MockMessagesRepository(sampleRentals, sampleMessages),
         profiles: new MockProfilesRepository(),
         reviews: new MockReviewsRepository(),
       };

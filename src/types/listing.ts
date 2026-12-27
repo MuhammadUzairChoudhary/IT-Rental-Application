@@ -22,6 +22,8 @@ export interface Listing {
   ownerId: string;
   dailyPrice: number;
   depositAmount: number;
+  /** Identical units the shop has; one when not said. */
+  stock?: number;
   salePrice: number | null;
   damageFeeFixed: number;
   pickupArea: string | null;
@@ -59,6 +61,7 @@ export type ListingCreateInput = Pick<
   Partial<
     Pick<
       Listing,
+      | 'stock'
       | 'pickupArea'
       | 'minRentalDuration'
       | 'policies'
@@ -76,6 +79,7 @@ export type ListingUpdateInput = Partial<
     | 'depositAmount'
     | 'salePrice'
     | 'damageFeeFixed'
+    | 'stock'
     | 'pickupArea'
     | 'availabilityStatus'
     | 'minRentalDuration'

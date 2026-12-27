@@ -1,7 +1,6 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 import { ThemeProvider } from '../theme/ThemeContext';
-import { themeColors } from '../theme/colors';
 import { fontFamilies } from '../theme/typography';
 import { ConversationCard } from '../components/ui/ConversationCard';
 import type { Conversation } from '../types/message';
@@ -52,12 +51,10 @@ function renderCard(conversation: Conversation) {
 }
 
 describe('ConversationCard', () => {
-  it('should render the owner, gear, context, and last-message preview', () => {
+  it('should render the owner, gear and last-message preview', () => {
     const { getByText } = renderCard(baseConversation);
-    // Gear name shares its line with the context: "Black Diamond Camalot C4 · Pickup Tomorrow".
     expect(getByText(/Black Diamond Camalot C4/)).toBeTruthy();
     expect(getByText(/Jordan Lee/)).toBeTruthy();
-    expect(getByText(/Pickup Tomorrow/)).toBeTruthy();
     expect(getByText('Hi! Is the tent available?')).toBeTruthy();
   });
 
@@ -72,23 +69,15 @@ describe('ConversationCard', () => {
     expect(getByText('9+')).toBeTruthy();
   });
 
-  it('should style the preview and timestamp bolder in theme black when unread', () => {
+  it('should style the preview and timestamp bolder and darker when unread', () => {
     const { getByText } = renderCard({ ...baseConversation, unreadCount: 3 });
     const preview = getByText('Hi! Is the tent available?');
     const timestamp = getByText('Just now');
-    // Heavier weight + theme black (textPrimary), distinct from the muted
-    // secondary treatment used for read threads.
     expect(preview.props.style).toEqual(
-      expect.objectContaining({
-        color: themeColors.light.textPrimary,
-        fontFamily: fontFamilies.inter.semiBold,
-      }),
+      expect.objectContaining({ color: '#111827', fontFamily: fontFamilies.inter.medium }),
     );
     expect(timestamp.props.style).toEqual(
-      expect.objectContaining({
-        color: themeColors.light.textPrimary,
-        fontFamily: fontFamilies.ibmPlexMono.semiBold,
-      }),
+      expect.objectContaining({ color: '#1D4ED8', fontFamily: fontFamilies.inter.semiBold }),
     );
   });
 
@@ -97,16 +86,10 @@ describe('ConversationCard', () => {
     const preview = getByText('Hi! Is the tent available?');
     const timestamp = getByText('Just now');
     expect(preview.props.style).toEqual(
-      expect.objectContaining({
-        color: themeColors.light.textSecondary,
-        fontFamily: fontFamilies.inter.regular,
-      }),
+      expect.objectContaining({ color: '#6B7280', fontFamily: fontFamilies.inter.regular }),
     );
     expect(timestamp.props.style).toEqual(
-      expect.objectContaining({
-        color: themeColors.light.textSecondary,
-        fontFamily: fontFamilies.ibmPlexMono.regular,
-      }),
+      expect.objectContaining({ color: '#6B7280', fontFamily: fontFamilies.inter.regular }),
     );
   });
 
@@ -121,43 +104,5 @@ describe('ConversationCard', () => {
     expect(
       getByLabelText(/3 unread messages.*Conversation with Jordan Lee about Black Diamond/),
     ).toBeTruthy();
-  });
-
-  it('should fire onLongPress to enter selection mode', () => {
-    const onLongPress = jest.fn();
-    const { getByLabelText } = render(
-      <ThemeProvider>
-        <ConversationCard
-          conversation={baseConversation}
-          onPress={jest.fn()}
-          onLongPress={onLongPress}
-        />
-      </ThemeProvider>,
-    );
-    fireEvent(getByLabelText(/Conversation with Jordan Lee/), 'longPress');
-    expect(onLongPress).toHaveBeenCalled();
-  });
-
-  it('should show a filled tick circle for selected cards in selection mode', () => {
-    const { getByLabelText } = render(
-      <ThemeProvider>
-        <ConversationCard
-          conversation={baseConversation}
-          onPress={jest.fn()}
-          selectionMode
-          selected
-        />
-      </ThemeProvider>,
-    );
-    expect(getByLabelText('Selected')).toBeTruthy();
-  });
-
-  it('should show an empty circle for non-selected cards in selection mode', () => {
-    const { getByLabelText } = render(
-      <ThemeProvider>
-        <ConversationCard conversation={baseConversation} onPress={jest.fn()} selectionMode />
-      </ThemeProvider>,
-    );
-    expect(getByLabelText('Not selected')).toBeTruthy();
   });
 });

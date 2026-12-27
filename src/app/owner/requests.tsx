@@ -20,6 +20,7 @@ import { formatDateRange } from '../../utils/format';
 import { formatMoney } from '../../utils/money';
 import { spacing } from '../../theme/spacing';
 import { ROUTES } from '../../constants/routes';
+import { z } from '../../theme/scale';
 
 
 export default function ShopRequestsScreen() {
@@ -67,13 +68,13 @@ export default function ShopRequestsScreen() {
     );
   } else {
     body = (
-      <ScrollView contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.lg }}>
+      <ScrollView contentContainerStyle={{ gap: z(spacing.md), paddingVertical: z(spacing.lg) }}>
         {mine.map((rental) => {
           const actions = getShopActions(rental.status);
           return (
             <Card key={rental.id} testID={`request-${rental.id}`}>
-              <View style={{ gap: spacing.sm }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }}>
+              <View style={{ gap: z(spacing.sm) }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: z(spacing.sm) }}>
                   <AppText variant="titleSmall" style={{ flex: 1 }}>
                     {rental.listing?.gearItem?.name ?? 'Equipment'}
                   </AppText>
@@ -93,7 +94,7 @@ export default function ShopRequestsScreen() {
                     For: {rental.intendedUse}
                   </AppText>
                 ) : null}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.xs }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm), paddingTop: z(spacing.xs) }}>
                   {actions.map((action) => (
                     <AppButton
                       key={action.to}
@@ -104,7 +105,16 @@ export default function ShopRequestsScreen() {
                       onPress={() => {
                         setBusyId(rental.id);
                         update.mutate(
-                          { id: rental.id, input: { status: action.to } },
+                          {
+                            id: rental.id,
+                            input: {
+                              status: action.to,
+                              // Tells the renter the shop said no, rather than that it was cancelled.
+                              ...(rental.status === 'request_sent' && action.to === 'cancelled'
+                                ? { acceptedTermsSnapshot: { declinedByShop: true } }
+                                : {}),
+                            },
+                          },
                           {
                             onSuccess: () => showToast(`${action.label}: done`, 'success'),
                             onError: (error) =>

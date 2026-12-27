@@ -10,6 +10,7 @@ import {
   headerActionPressed,
   resolveHeaderActionMode,
 } from './headerActionStyles';
+import { z } from '../../theme/scale';
 
 interface BackButtonProps {
   /** Defaults to router.back(). Override for custom behaviour (e.g. exit a selection mode). */
@@ -44,15 +45,15 @@ export function BackButton({ onPress, overContent = false, bare = false, testID,
   const mode = resolveHeaderActionMode(bare, overContent);
 
   return (
-    <AlpinePressable
+    <AlpinePressable pressedScale={0.85}
       onPress={onPress ?? (() => router.back())}
       hitSlopSize="sm"
       style={{
         // Native headers inset their buttons; the web one does not.
-        marginHorizontal: inHeader && Platform.OS === 'web' ? spacing.md : 0,
-        width: 40,
-        height: 40,
-        borderRadius: radius.card,
+        marginHorizontal: inHeader && Platform.OS === 'web' ? z(spacing.md) : 0,
+        width: z(40),
+        height: z(40),
+        borderRadius: z(radius.card),
         ...headerActionContainer(mode, colors, isDark),
         alignItems: 'center',
         justifyContent: 'center',

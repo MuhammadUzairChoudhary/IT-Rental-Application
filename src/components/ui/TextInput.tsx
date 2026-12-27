@@ -9,6 +9,7 @@ import {
 import { useTheme } from '../../theme/ThemeContext';
 import { typography } from '../../theme/typography';
 import { spacing, radius } from '../../theme/spacing';
+import { z, zs } from '../../theme/scale';
 
 interface TextInputProps extends Omit<RNTextInputProps, 'style'> {
   label: string;
@@ -36,14 +37,14 @@ export function TextInput({
   const borderColor = hasError ? colors.error : isFocused ? colors.borderFocused : colors.border;
 
   const container: ViewStyle = {
-    gap: spacing.xs,
+    gap: z(spacing.xs),
     ...containerStyle,
   };
 
   return (
     <View style={container} testID={testID}>
       <Text
-        style={[typography.labelMedium, { color: hasError ? colors.error : colors.textSecondary }]}
+        style={[zs(typography.labelMedium), { color: hasError ? colors.error : colors.textSecondary }]}
       >
         {label}
         {required && (
@@ -53,18 +54,18 @@ export function TextInput({
       <RNTextInput
         style={[
           {
-            backgroundColor: colors.surface,
+            backgroundColor: hasError ? '#FFF2F2' : colors.surface,
             borderWidth: 1,
-            borderColor,
-            borderRadius: radius.input,
-            paddingHorizontal: spacing.lg,
-            paddingVertical: spacing.md,
+            borderColor: hasError ? '#DC2626' : borderColor,
+            borderRadius: z(12),
+            paddingHorizontal: z(spacing.lg),
+            paddingVertical: z(spacing.md),
             color: colors.textPrimary,
-            ...typography.bodyLarge,
-            minHeight: 48,
+            ...zs(typography.bodyLarge),
+            minHeight: z(48),
           },
           inputProps.multiline && {
-            minHeight: 100,
+            minHeight: z(100),
             textAlignVertical: 'top',
           },
         ]}
@@ -82,11 +83,11 @@ export function TextInput({
         {...inputProps}
       />{' '}
       {error ? (
-        <Text style={[typography.bodySmall, { color: colors.error }]} accessibilityRole="alert">
+        <Text style={[zs(typography.bodySmall), { color: colors.error }]} accessibilityRole="alert">
           {error}
         </Text>
       ) : hint ? (
-        <Text style={[typography.bodySmall, { color: colors.textTertiary }]}>{hint}</Text>
+        <Text style={[zs(typography.bodySmall), { color: colors.textTertiary }]}>{hint}</Text>
       ) : null}
     </View>
   );

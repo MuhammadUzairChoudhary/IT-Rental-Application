@@ -3,6 +3,7 @@ import { View, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme/spacing';
 import { AlpinePressable } from './AlpinePressable';
+import { z } from '../../theme/scale';
 
 interface CardProps {
   children: React.ReactNode;
@@ -27,7 +28,7 @@ export function Card({
 
   const cardStyle: ViewStyle = {
     backgroundColor: colors.surfaceElevated,
-    borderRadius: radius.card,
+    borderRadius: z(radius.card),
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
@@ -35,18 +36,18 @@ export function Card({
       shadowColor: colors.carbon950,
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.1,
-      shadowRadius: 8,
+      shadowRadius: z(8),
       elevation: 3,
     }),
     ...(padded && {
-      padding: spacing.lg,
+      padding: z(spacing.lg),
     }),
     ...style,
   };
 
   if (onPress) {
     return (
-      <AlpinePressable
+      <AlpinePressable pressedScale={0.975}
         onPress={onPress}
         style={cardStyle}
         pressedStyle={{ backgroundColor: colors.surface }}

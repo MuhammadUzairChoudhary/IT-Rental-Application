@@ -1,15 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput as RNTextInput,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TouchableOpacity,
-  type ViewStyle,
-  type TextStyle,
-} from 'react-native';
+import { View, Text, TextInput as RNTextInput, KeyboardAvoidingView, Platform, ScrollView, type ViewStyle, type TextStyle } from 'react-native';
+import { Tap as TouchableOpacity } from '../../components/motion';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -22,6 +13,7 @@ import { fontFamilies, typography } from '../../theme/typography';
 import { rf } from '../../theme/responsiveFont';
 import { signInSchema } from '../../schemas';
 import { ROUTES } from '../../constants/routes';
+import { z, zs } from '../../theme/scale';
 
 export default function SignInScreen() {
   const { colors, isDark } = useTheme();
@@ -60,7 +52,7 @@ export default function SignInScreen() {
 
     const result = signInSchema.safeParse({ email, password });
     if (result.error) {
-      setError(result.error.message ?? 'Validation error');
+      setError(result.error.issues[0]?.message ?? 'Check what you entered.');
       return;
     }
 
@@ -99,14 +91,14 @@ export default function SignInScreen() {
   // ======= Styles =======
 
   const inputContainerStyle: ViewStyle = {
-    gap: 8,
+    gap: z(8),
     width: '100%',
   };
 
   const labelStyle: TextStyle = {
     fontFamily: fontFamilies.inter.semiBold,
-    fontSize: rf(12),
-    lineHeight: rf(16),
+    fontSize: rf(z(12)),
+    lineHeight: rf(z(16)),
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     color: effectiveLabelColor,
@@ -114,19 +106,19 @@ export default function SignInScreen() {
 
   const inputStyle: ViewStyle = {
     width: '100%',
-    height: 56,
+    height: z(56),
     backgroundColor: isDark ? colors.surface : colors.white,
     borderWidth: 1,
     borderColor: effectiveBorderColor,
-    borderRadius: radius.input,
-    paddingHorizontal: spacing.lg,
+    borderRadius: z(radius.input),
+    paddingHorizontal: z(spacing.lg),
     justifyContent: 'center',
   };
 
   const inputTextStyle: TextStyle = {
     fontFamily: fontFamilies.inter.medium,
-    fontSize: rf(16),
-    lineHeight: rf(19),
+    fontSize: rf(z(16)),
+    lineHeight: rf(z(19)),
     color: isDark ? colors.textPrimary : effectiveTextColor,
     padding: 0,
     margin: 0,
@@ -148,9 +140,9 @@ export default function SignInScreen() {
           {/* ===== Header with Back Button ===== */}
           <View
             style={{
-              paddingTop: spacing.xxxxxl,
-              paddingHorizontal: spacing.xxl,
-              paddingBottom: spacing.lg,
+              paddingTop: z(spacing.xxxxxl),
+              paddingHorizontal: z(spacing.xxl),
+              paddingBottom: z(spacing.lg),
             }}
           >
             <BackButton />
@@ -159,17 +151,17 @@ export default function SignInScreen() {
           {/* ===== Heading Area ===== */}
           <View
             style={{
-              paddingHorizontal: spacing.xxl,
-              paddingBottom: spacing.xxxxl,
-              gap: 12,
+              paddingHorizontal: z(spacing.xxl),
+              paddingBottom: z(spacing.xxxxl),
+              gap: z(12),
             }}
           >
             <Text
               style={{
                 fontFamily: fontFamilies.spaceGrotesk.bold,
-                fontSize: rf(36),
-                lineHeight: rf(40),
-                letterSpacing: -0.9,
+                fontSize: rf(z(36)),
+                lineHeight: rf(z(40)),
+                letterSpacing: z(-0.9),
                 color: effectiveTextColor,
               }}
             >
@@ -179,8 +171,8 @@ export default function SignInScreen() {
             <Text
               style={{
                 fontFamily: fontFamilies.inter.regular,
-                fontSize: rf(16),
-                lineHeight: rf(26),
+                fontSize: rf(z(16)),
+                lineHeight: rf(z(26)),
                 color: effectiveSubtitleColor,
               }}
             >
@@ -191,8 +183,8 @@ export default function SignInScreen() {
           {/* ===== Form ===== */}
           <View
             style={{
-              paddingHorizontal: spacing.xxl,
-              gap: 24,
+              paddingHorizontal: z(spacing.xxl),
+              gap: z(24),
             }}
           >
             {/* Error Message */}
@@ -200,16 +192,16 @@ export default function SignInScreen() {
               <View
                 style={{
                   backgroundColor: isDark ? colors.errorBackground : '#FEF2F2',
-                  paddingHorizontal: spacing.lg,
-                  paddingVertical: spacing.md,
-                  borderRadius: radius.input,
+                  paddingHorizontal: z(spacing.lg),
+                  paddingVertical: z(spacing.md),
+                  borderRadius: z(radius.input),
                   borderWidth: 1,
                   borderColor: isDark ? colors.error : '#FECACA',
                 }}
               >
                 <Text
                   style={[
-                    typography.bodyMedium,
+                    zs(typography.bodyMedium),
                     { color: colors.error },
                   ]}
                   accessibilityRole="alert"
@@ -246,7 +238,7 @@ export default function SignInScreen() {
                 }}
               >
                 <Text style={labelStyle}>Password</Text>
-                <TouchableOpacity
+                <TouchableOpacity feel="link"
                   onPress={() => {
                     // TODO: Navigate to Forgot Password
                   }}
@@ -256,8 +248,8 @@ export default function SignInScreen() {
                   <Text
                     style={{
                       fontFamily: fontFamilies.inter.medium,
-                      fontSize: rf(12),
-                      lineHeight: rf(16),
+                      fontSize: rf(z(12)),
+                      lineHeight: rf(z(16)),
                       letterSpacing: 0.3,
                       textTransform: 'uppercase',
                       color: isDark ? colors.textPrimary : figma.textDark,
@@ -272,7 +264,7 @@ export default function SignInScreen() {
                 style={[
                   inputStyle,
                   {
-                    paddingRight: 48,
+                    paddingRight: z(48),
                     flexDirection: 'row',
                     alignItems: 'center',
                   },
@@ -288,11 +280,11 @@ export default function SignInScreen() {
                   placeholderTextColor={effectivePlaceholderColor}
                   style={[inputTextStyle, { flex: 1 }]}
                 />
-                <TouchableOpacity
+                <TouchableOpacity feel="icon"
                   onPress={() => setShowPassword((prev) => !prev)}
                   style={{
                     position: 'absolute',
-                    right: spacing.lg,
+                    right: z(spacing.lg),
                     height: '100%',
                     justifyContent: 'center',
                     alignItems: 'center',
@@ -302,7 +294,7 @@ export default function SignInScreen() {
                 >
                   <Ionicons
                     name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                    size={18}
+                    size={z(18)}
                     color={effectiveMutedColor}
                   />
                 </TouchableOpacity>
@@ -316,15 +308,15 @@ export default function SignInScreen() {
               activeOpacity={0.8}
               style={{
                 width: '100%',
-                height: 56,
+                height: z(56),
                 backgroundColor: colors.primary,
-                borderRadius: radius.button,
+                borderRadius: z(radius.button),
                 alignItems: 'center',
                 justifyContent: 'center',
                 shadowColor: colors.primary,
                 shadowOffset: { width: 0, height: 4 },
                 shadowOpacity: 0.15,
-                shadowRadius: 20,
+                shadowRadius: z(20),
                 elevation: 4,
                 opacity: isSubmitting ? 0.7 : 1,
               }}
@@ -332,13 +324,13 @@ export default function SignInScreen() {
               accessibilityLabel="Sign In"
             >
               {isSubmitting ? (
-                <Ionicons name="sync-outline" size={22} color={colors.white} />
+                <Ionicons name="sync-outline" size={z(22)} color={colors.white} />
               ) : (
                 <Text
                   style={{
                     fontFamily: fontFamilies.spaceGrotesk.bold,
-                    fontSize: rf(16),
-                    lineHeight: rf(24),
+                    fontSize: rf(z(16)),
+                    lineHeight: rf(z(24)),
                     letterSpacing: 0.8,
                     textTransform: 'uppercase',
                     color: colors.white,
@@ -352,14 +344,14 @@ export default function SignInScreen() {
             {/* ===== "or continue with" Divider ===== */}
             <View
               style={{
-                paddingVertical: spacing.xxxxl,
+                paddingVertical: z(spacing.xxxxl),
               }}
             >
               <View
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 16,
+                  gap: z(16),
                 }}
               >
                 <View
@@ -372,9 +364,9 @@ export default function SignInScreen() {
                 <Text
                   style={{
                     fontFamily: fontFamilies.inter.bold,
-                    fontSize: rf(11),
-                    lineHeight: rf(16),
-                    letterSpacing: 1.1,
+                    fontSize: rf(z(11)),
+                    lineHeight: rf(z(16)),
+                    letterSpacing: z(1.1),
                     textTransform: 'uppercase',
                     color: effectiveLabelColor,
                   }}
@@ -395,7 +387,7 @@ export default function SignInScreen() {
             <View
               style={{
                 flexDirection: 'row',
-                gap: 16,
+                gap: z(16),
               }}
             >
               {/* Apple Button */}
@@ -406,25 +398,25 @@ export default function SignInScreen() {
                 activeOpacity={0.8}
                 style={{
                   flex: 1,
-                  height: 56,
+                  height: z(56),
                   backgroundColor: effectiveDarkBg,
                   borderWidth: 1,
                   borderColor: effectiveDarkBorder,
-                  borderRadius: radius.button,
+                  borderRadius: z(radius.button),
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 12,
+                  gap: z(12),
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="Sign in with Apple"
               >
-                <Ionicons name="logo-apple" size={18} color={colors.white} />
+                <Ionicons name="logo-apple" size={z(18)} color={colors.white} />
                 <Text
                   style={{
                     fontFamily: fontFamilies.inter.medium,
-                    fontSize: rf(14),
-                    lineHeight: rf(20),
+                    fontSize: rf(z(14)),
+                    lineHeight: rf(z(20)),
                     color: colors.white,
                     letterSpacing: 0.021,
                   }}
@@ -441,25 +433,25 @@ export default function SignInScreen() {
                 activeOpacity={0.8}
                 style={{
                   flex: 1,
-                  height: 56,
+                  height: z(56),
                   backgroundColor: effectiveDarkBg,
                   borderWidth: 1,
                   borderColor: effectiveDarkBorder,
-                  borderRadius: radius.button,
+                  borderRadius: z(radius.button),
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 12,
+                  gap: z(12),
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="Sign in with Google"
               >
-                <Ionicons name="logo-google" size={18} color={colors.white} />
+                <Ionicons name="logo-google" size={z(18)} color={colors.white} />
                 <Text
                   style={{
                     fontFamily: fontFamilies.inter.medium,
-                    fontSize: rf(14),
-                    lineHeight: rf(20),
+                    fontSize: rf(z(14)),
+                    lineHeight: rf(z(20)),
                     color: colors.white,
                     letterSpacing: 0.018,
                   }}
@@ -472,28 +464,28 @@ export default function SignInScreen() {
             {/* ===== "Don't have an account? Register" ===== */}
             <View
               style={{
-                paddingTop: spacing.xxxxxl,
-                paddingBottom: spacing.xxxl,
+                paddingTop: z(spacing.xxxxxl),
+                paddingBottom: z(spacing.xxxl),
                 alignItems: 'center',
               }}
             >
               <View
                 style={{
                   flexDirection: 'row',
-                  gap: 4,
+                  gap: z(4),
                 }}
               >
                 <Text
                   style={{
                     fontFamily: fontFamilies.inter.regular,
-                    fontSize: rf(14),
-                    lineHeight: rf(20),
+                    fontSize: rf(z(14)),
+                    lineHeight: rf(z(20)),
                     color: effectiveMutedColor,
                   }}
                 >
                   Don't have an account?
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity feel="link"
                   onPress={() => router.push(ROUTES.AUTH.REGISTER)}
                   accessibilityRole="button"
                   accessibilityLabel="Register"
@@ -501,8 +493,8 @@ export default function SignInScreen() {
                   <Text
                     style={{
                       fontFamily: fontFamilies.inter.semiBold,
-                      fontSize: rf(14),
-                      lineHeight: rf(20),
+                      fontSize: rf(z(14)),
+                      lineHeight: rf(z(20)),
                       letterSpacing: 0.0049,
                       color: isDark ? colors.textPrimary : figma.darkBg,
                     }}
@@ -516,7 +508,7 @@ export default function SignInScreen() {
             {/* ===== Page Indicator ===== */}
             <View
               style={{
-                paddingBottom: spacing.xxxl,
+                paddingBottom: z(spacing.xxxl),
                 alignItems: 'center',
               }}
             >
@@ -524,30 +516,30 @@ export default function SignInScreen() {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 8,
+                  gap: z(8),
                   opacity: 0.2,
                 }}
               >
                 <View
                   style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 9999,
+                    width: z(6),
+                    height: z(6),
+                    borderRadius: z(9999),
                     backgroundColor: colors.primary,
                   }}
                 />
                 <View
                   style={{
-                    width: 48,
+                    width: z(48),
                     height: 1,
                     backgroundColor: colors.primary,
                   }}
                 />
                 <View
                   style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 9999,
+                    width: z(6),
+                    height: z(6),
+                    borderRadius: z(9999),
                     backgroundColor: colors.primary,
                   }}
                 />

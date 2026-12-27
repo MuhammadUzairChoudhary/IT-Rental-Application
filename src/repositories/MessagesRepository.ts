@@ -56,9 +56,17 @@ export interface MessagesRepository {
 }
 
 export class MockMessagesRepository implements MessagesRepository {
-  private messages: Message[] = [...mockMessages];
+  private messages: Message[];
   private archivedIds = new Set<string>();
   private deletedIds = new Set<string>();
+
+  /** `extra` and `extraMessages` are the sample rentals and chats the app adds on top. */
+  constructor(
+    private extra: Rental[] = [],
+    extraMessages: Message[] = [],
+  ) {
+    this.messages = [...mockMessages, ...extraMessages];
+  }
 
   async getRentalMessages(rentalId: string): Promise<Message[]> {
     return this.messages
@@ -69,7 +77,7 @@ export class MockMessagesRepository implements MessagesRepository {
   async getConversations(userId: string): Promise<Conversation[]> {
     const conversations: Conversation[] = [];
 
-    for (const rental of mockRentals) {
+    for (const rental of [...mockRentals, ...this.extra]) {
       const isRenter = rental.renterId === userId;
       const isOwner = rental.ownerId === userId;
       if (!isRenter && !isOwner) continue;

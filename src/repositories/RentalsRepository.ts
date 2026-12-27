@@ -13,7 +13,11 @@ export interface RentalsRepository {
 }
 
 export class MockRentalsRepository implements RentalsRepository {
-  private rentals: Rental[] = [...mockRentals];
+  private rentals: Rental[];
+
+  constructor(extra: Rental[] = []) {
+    this.rentals = [...mockRentals, ...extra];
+  }
 
   async getUserRentals(userId: string): Promise<Rental[]> {
     return this.rentals.filter((r) => r.renterId === userId || r.ownerId === userId);
@@ -46,7 +50,7 @@ export class MockRentalsRepository implements RentalsRepository {
       );
     }
 
-    const terms = calculateRentalTerms(listing, input.startDate, input.endDate);
+    const terms = calculateRentalTerms(listing, input.startDate, input.endDate, input.quantity);
 
     const rental: Rental = {
       id: `rental-${generateId()}`,
@@ -59,6 +63,7 @@ export class MockRentalsRepository implements RentalsRepository {
       pickupWindow: input.pickupWindow ?? null,
       returnWindow: input.returnWindow ?? null,
       intendedUse: input.intendedUse ?? null,
+      quantity: input.quantity ?? 1,
       ...terms,
       status: 'request_sent',
       rentToOwnCreditApplied: 0,
@@ -113,7 +118,7 @@ export class SupabaseRentalsRepository implements RentalsRepository {
     }
     if (listing.ownerId === input.renterId) throw new Error('You cannot rent your own listing');
 
-    const terms = calculateRentalTerms(listing, input.startDate, input.endDate);
+    const terms = calculateRentalTerms(listing, input.startDate, input.endDate, input.quantity);
     const created = unwrap(
       await db()
         .from('rentals')
@@ -127,6 +132,8 @@ export class SupabaseRentalsRepository implements RentalsRepository {
           pickup_window: input.pickupWindow ?? null,
           return_window: input.returnWindow ?? null,
           intended_use: input.intendedUse ?? null,
+          // Left out for a single unit, so a database without the column still takes it.
+          quantity: input.quantity && input.quantity > 1 ? input.quantity : undefined,
           rental_charge: terms.rentalCharge,
           fees: terms.fees,
           deposit_hold: terms.depositHold,

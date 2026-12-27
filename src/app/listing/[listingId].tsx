@@ -1,459 +1,323 @@
-import { Avatar } from '../../components/ui/Avatar';
-import { useShopProfile } from '../../hooks/useProfile';
-import React, { useCallback, useRef, useState } from 'react';
-import { View, Animated, TouchableOpacity, Text, StatusBar, Dimensions, Image, ScrollView } from 'react-native';
-import { Stack, useLocalSearchParams, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { AppIcon } from '../../components/ui/Icons';
-import { BackButton } from '../../components/ui/BackButton';
-import { useTheme } from '../../theme/ThemeContext';
-import { fontFamilies } from '../../theme/typography';
-import { spacing, radius } from '../../theme/spacing';
-import { rf } from '../../theme/responsiveFont';
+import { Fade, SlidingPill } from '../../components/motion';
+import React, { useRef, useState } from 'react';
+import { Image, Linking, ScrollView, Share, Text, View, useWindowDimensions } from 'react-native';
+import { Tap as Pressable } from '../../components/motion';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Icon } from '../../features/market/Icon';
+import { useEdges } from '../../theme/edges';
 import { useListing } from '../../hooks/useListings';
+import { useShopProfile } from '../../hooks/useProfile';
 import { useAuthContext } from '../../features/auth/AuthProvider';
-import type { PendingAuthIntent } from '../../types/auth-intent';
 import { ROUTES } from '../../constants/routes';
 import { getAnalyticsService } from '../../services/analytics';
-import { formatMoney } from '../../utils/money';
 import { specEntries } from '../../utils/specs';
-import { CONDITION_LABELS } from '../../utils/listingForm';
-
+import { calculateRentalTerms } from '../../utils/rentalTerms';
+import { whatsappUrl } from '../../utils/whatsapp';
+import { ob, font } from '../../features/onboarding/ui';
+import { GradeChip, PrimaryButton, RoundButton, StockBadge, Stars, goBack, green, page, rs, shadow } from '../../features/market/ui';
+import { maxWidthFor } from '../../components/layout/pageLayout';
+import { ErrorState } from '../../components/feedback/ErrorState';
+import type { PendingAuthIntent } from '../../types/auth-intent';
+import { createStyles, z } from '../../theme/scale';
+import { fill } from '../../theme/figma';
 
 export default function ListingDetailScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
-  const { colors } = useTheme();
-  const { data: shopData } = useListing(listingId ?? '');
-  const { data: shop } = useShopProfile(shopData?.ownerId ?? '');
-  const { isAuthenticated, setPendingAction } = useAuthContext();
+  const insets = useEdges();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { data: listing, isLoading, isError, refetch } = useListing(listingId ?? '');
-  const [isSaved, setIsSaved] = useState(false);
-  const [heroIndex, setHeroIndex] = useState(0);
+  const { data: shop } = useShopProfile(listing?.ownerId ?? '');
+  const { isAuthenticated, setPendingAction } = useAuthContext();
+  const [mode, setMode] = useState<'rent' | 'buy'>('rent');
+  const [saved, setSaved] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const scroller = useRef<ScrollView>(null);
 
-    const IMAGE_HEIGHT = Dimensions.get('window').height * 0.4;
-    const SCREEN_WIDTH = Dimensions.get('window').width;
+  // The page is at most 900 wide on a PC, so photos are sized to the page.
+  const pageWidth = Math.min(windowWidth, maxWidthFor('listing/') ?? windowWidth);
+  const photoHeight = windowWidth >= 700 ? Math.min(windowHeight * 0.55, 460) : pageWidth * 0.744;
 
-  const scrollY = useRef(new Animated.Value(0)).current;
-
-  // ── Animated interpolations for collapsible header ──────────────
-  const headerBgOpacity = scrollY.interpolate({
-    inputRange: [IMAGE_HEIGHT * 0.3, IMAGE_HEIGHT * 0.95],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  });
-  const collapsedTitleOpacity = scrollY.interpolate({
-    inputRange: [IMAGE_HEIGHT * 0.75, IMAGE_HEIGHT * 0.95],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  });
-  const mainTitleOpacity = scrollY.interpolate({
-    inputRange: [IMAGE_HEIGHT * 0.75, IMAGE_HEIGHT * 0.95],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
-  });
-
-  const handleRequestRental = useCallback(() => {
-    if (!isAuthenticated) {
-      const intent: PendingAuthIntent = {
-        type: 'request-rental',
-        listingId: listingId ?? '',
-      };
-      setPendingAction(intent);
-      router.push(ROUTES.AUTH.SIGN_IN);
-      return;
-    }
-    getAnalyticsService().trackEvent({
-      name: 'rental_request_started',
-      params: { listingId: listingId ?? '' },
-    });
-    router.push(`/rental/request/${listingId}` as any);
-  }, [isAuthenticated, listingId, setPendingAction]);
-
-  const handleSaveListing = useCallback(() => {
-    if (!isAuthenticated) {
-      const intent: PendingAuthIntent = { type: 'save-listing', listingId: listingId ?? '' };
-      setPendingAction(intent);
-      router.push(ROUTES.AUTH.SIGN_IN);
-      return;
-    }
-    setIsSaved(!isSaved);
-    getAnalyticsService().trackEvent({
-      name: 'listing_saved',
-      params: { listingId: listingId ?? '' },
-    });
-  }, [isAuthenticated, listingId, setPendingAction, isSaved]);
-
-  const handleShareListing = useCallback(() => {
-    getAnalyticsService().trackEvent({
-      name: 'listing_shared',
-      params: { listingId: listingId ?? '' },
-    });
-  }, [listingId]);
-
-  // ── Loading / Error states ──────────────────────────────────────────
-  if (isLoading) {
+  if (isLoading || isError || !listing) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={s.root}>
         <Stack.Screen options={{ headerShown: false }} />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md }}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.graphite300, opacity: 0.3 }} />
-          <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(14), color: colors.textSecondary }}>
-            Loading listing...
-          </Text>
-        </View>
-      </View>
-    );
-  }
-
-  if (isError || !listing) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <Stack.Screen
-          options={{
-            headerShown: true,
-            headerTitle: 'Listing',
-            headerStyle: { backgroundColor: colors.background },
-            headerTintColor: colors.textPrimary,
-            headerLeft: () => <BackButton inHeader />,
-          }}
-        />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xl }}>
-          <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
-          <Text style={{ fontFamily: fontFamilies.inter.medium, fontSize: rf(16), color: colors.textPrimary }}>
-            Could not load listing
-          </Text>
-          <TouchableOpacity
-            onPress={() => refetch()}
-            style={{ paddingHorizontal: 24, height: 44, backgroundColor: colors.carbon950, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(14), color: colors.white }}>Retry</Text>
-          </TouchableOpacity>
+        <View style={[s.center, { paddingTop: insets.top }]}>
+          {isLoading ? <Text style={s.body}>Loading listing...</Text> : <ErrorState onRetry={() => refetch()} />}
+          {!isLoading ? <PrimaryButton title="Go back" onPress={goBack} /> : null}
         </View>
       </View>
     );
   }
 
   const gear = listing.gearItem;
-  const owner = listing.owner;
-  const estTotal = listing.dailyPrice * 3;
+  const photos = [...(listing.images ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
   const specs = specEntries(gear?.specifications);
-  const heroImages = [...(listing.images ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
+  const canBuy = Boolean(listing.salePrice);
+  const free = listing.availabilityStatus === 'available';
+  const buying = mode === 'buy' && canBuy;
+  const price = buying ? listing.salePrice! : listing.dailyPrice;
+  const lateFee = calculateRentalTerms(listing, '2026-01-01', '2026-01-02').lateFeePerDay;
+  const shopName = shop?.shopName ?? listing.owner?.fullName ?? 'Shop';
+  const verified = shop?.verified || listing.owner?.verificationStatus === 'verified';
+  const phone = shop?.whatsappNumber ?? shop?.contactPhone;
+
+  const signInFirst = (type: 'request-rental' | 'save-listing') => {
+    if (isAuthenticated) return false;
+    const intent: PendingAuthIntent = { type, listingId: listing.id };
+    setPendingAction(intent);
+    router.push(ROUTES.AUTH.SIGN_IN);
+    return true;
+  };
+
+  const act = () => {
+    if (signInFirst('request-rental')) return;
+    router.push({ pathname: '/rental/request/[listingId]', params: { listingId: listing.id, mode: buying ? 'buy' : 'rent' } });
+  };
+
+  const save = () => {
+    if (signInFirst('save-listing')) return;
+    setSaved((v) => !v);
+    getAnalyticsService().trackEvent({ name: 'listing_saved', params: { listingId: listing.id } });
+  };
+
+  const share = () => {
+    getAnalyticsService().trackEvent({ name: 'listing_shared', params: { listingId: listing.id } });
+    Share.share({ message: `${gear?.name ?? 'Equipment'} on RentIT: ${rs(listing.dailyPrice)}/day` }).catch(() => {});
+  };
+
+  const showPhoto = (index: number) => {
+    scroller.current?.scrollTo({ x: index * pageWidth, animated: true });
+    setPhotoIndex(index);
+  };
+
+  const terms: [string, string][] = buying
+    ? [
+        ['Security deposit', 'None for a purchase'],
+        ['Inspection', 'Check it at the shop before paying'],
+        ['Payment', 'At the shop'],
+      ]
+    : [
+        ['Refundable security deposit', rs(listing.depositAmount)],
+        ['Fixed damage price', listing.damageFeeFixed ? `Up to ${rs(listing.damageFeeFixed)}` : 'Ask the shop'],
+        ['Late return fee', `${rs(lateFee)} a day`],
+      ];
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={s.root}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar barStyle="light-content" />
-
-      {/* ── Header background (animated) ───────────────────── */}
-      <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 9, height: 100, backgroundColor: colors.surfaceElevated, opacity: headerBgOpacity }}>
-        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 1, backgroundColor: colors.border }} />
-      </Animated.View>
-
-      {/* ── Fixed header overlay (back, share, save, collapsed title) ── */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.xl, paddingTop: 48, paddingBottom: 16 }}>
-        {/* Back button — translucent over the photo, like the share/save actions */}
-        <BackButton overContent />
-
-        {/* Collapsed title (appears on scroll) — vertically centered with icons */}
-        <Animated.View style={{ position: 'absolute', left: 76, right: 116, top: 48, bottom: 16, opacity: collapsedTitleOpacity, justifyContent: 'center', alignItems: 'center' }}>
-          <Text numberOfLines={1} style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(16), lineHeight: rf(22), color: colors.textPrimary }}>
-            {gear?.name ?? 'Listing'}
-          </Text>
-        </Animated.View>
-
-        {/* Share + Save */}
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TouchableOpacity
-            onPress={handleShareListing}
-            style={{ width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: colors.border, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
-            accessibilityLabel="Share listing"
+      <ScrollView contentContainerStyle={{ paddingBottom: z(98) + insets.bottom }}>
+        <View style={{ width: pageWidth, height: photoHeight, backgroundColor: ob.field }}>
+          <ScrollView
+            ref={scroller}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) => setPhotoIndex(Math.round(e.nativeEvent.contentOffset.x / pageWidth))}
           >
-            <AppIcon name="share" size={14} color={colors.carbon950} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={handleSaveListing}
-            style={{ width: 40, height: 40, backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: colors.border, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
-            accessibilityLabel={isSaved ? 'Remove from saved' : 'Save listing'}
-          >
-            <AppIcon name={isSaved ? 'heart' : 'heart-outline'} size={16} color={isSaved ? '#EF4444' : colors.carbon950} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* ── Scrollable content (hero image + details) ──────────────── */}
-      <Animated.ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 112 }}
-        showsVerticalScrollIndicator={false}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: true }
-        )}
-        scrollEventThrottle={16}
-      >
-        {/* ── Hero Image gallery — 2/5 of screen height ──────────── */}
-        <View style={{ width: '100%', height: IMAGE_HEIGHT, backgroundColor: colors.surface }}>
-          {heroImages.length > 0 ? (
-            <ScrollView
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={(e) => {
-                const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-                setHeroIndex(index);
-              }}
-            >
-              {heroImages.map((img) => (
-                <View key={img.id} style={{ width: SCREEN_WIDTH, height: IMAGE_HEIGHT }}>
-                  <Image
-                    source={{ uri: img.storagePath }}
-                    style={{ width: '100%', height: '100%' }}
-                    resizeMode="cover"
-                    accessibilityLabel={`${gear?.name ?? 'Listing'} photo ${heroImages.indexOf(img) + 1}`}
-                  />
-                </View>
-              ))}
-            </ScrollView>
-          ) : (
-            <View style={{ flex: 1, backgroundColor: colors.graphite300, opacity: 0.3 }} />
-          )}
-
-          {/* Pagination dots */}
-          {heroImages.length > 1 && (
-            <View style={{ position: 'absolute', bottom: 24, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: 'rgba(22,35,59,0.3)', borderRadius: 9999 }}>
-              {heroImages.map((_, i) => (
-                <View
-                  key={i}
-                  style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: i === heroIndex ? colors.primary : 'rgba(255,255,255,0.5)' }}
+            {photos.map((photo, i) => (
+              <Pressable key={photo.id} feel="card" onPress={() => showPhoto((i + 1) % photos.length)} accessibilityLabel="Next photo">
+                <Image
+                  source={{ uri: photo.storagePath }}
+                  style={{ width: pageWidth, height: photoHeight }}
+                  resizeMode="cover"
+                  accessibilityLabel={`${gear?.name ?? 'Listing'} photo ${i + 1}`}
                 />
-              ))}
-            </View>
-          )}
-        </View>
-        {/* ── Listing Info ─────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 28, gap: 14 }}>
-          {/* Category */}
-          <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(11), lineHeight: rf(15), letterSpacing: 0.8, textTransform: 'uppercase', color: colors.primary }}>
-            {gear?.category?.replace('_', ' / ').replace(/\b\w/g, (l) => l.toUpperCase()) ?? ''}
-          </Text>
-
-          {/* Title (fades out as user scrolls past image) */}
-          <Animated.Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(20), lineHeight: rf(26), letterSpacing: -0.3, color: colors.textPrimary, opacity: mainTitleOpacity }}>
-            {gear?.name ?? 'Listing'}
-          </Animated.Text>
-
-          {/* Rating + ID badges */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            {/* Rating badge */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 6 }}>
-              <Text style={{ fontSize: rf(11.25), color: '#F59E0B', lineHeight: rf(12) }}>★</Text>
-              <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(11), lineHeight: rf(15), color: colors.textPrimary }}>
-                {owner?.ratingCount
-                  ? `${owner.ratingAverage?.toFixed(1)} (${owner.ratingCount} reviews)`
-                  : 'No reviews yet'}
+              </Pressable>
+            ))}
+          </ScrollView>
+          <View style={s.badge}>
+            <StockBadge listing={listing} />
+          </View>
+          {photos.length > 1 ? (
+            <View style={s.counter}>
+              <Text style={s.counterText}>
+                {photoIndex + 1} / {photos.length}
               </Text>
             </View>
-
-          </View>
+          ) : null}
         </View>
 
-        {/* ── Pricing Card ─────────────────────────────────────────── */}
-        <View style={{ marginHorizontal: spacing.xl, marginTop: 20, padding: spacing.xl, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card }}>
-          {/* — Estimated Total Section — */}
-          <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textSecondary, marginBottom: 8 }}>
-            Estimated Total
-          </Text>
-
-          {/* Price row */}
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 4, flexShrink: 1 }}>
-            <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.inter.bold, fontSize: rf(22), lineHeight: rf(28), letterSpacing: -0.3, color: colors.textPrimary }}>
-              {formatMoney(estTotal)}
-            </Text>
-            <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.inter.semiBold, fontSize: rf(14), lineHeight: rf(20), color: colors.textSecondary }}>
-              for 3 days
-            </Text>
-          </View>
-
-          {/* Sub-text */}
-          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamilies.inter.regular, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 0.2, color: colors.textSecondary, marginBottom: 20 }}>
-            ({formatMoney(listing.dailyPrice)} / day)
-          </Text>
-
-          {/* — Divider — */}
-          <View style={{ height: 1, backgroundColor: colors.border, marginBottom: 20 }} />
-
-          {/* — Security Deposit Section — */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(15), letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textSecondary }}>
-                Security Deposit
+        <View style={{ padding: z(16), gap: z(16) }}>
+          <View style={{ gap: z(8) }}>
+            <View style={s.spread}>
+              <Text style={s.title} accessibilityRole="header">
+                {gear?.name ?? 'Listing'}
               </Text>
-              <AppIcon name="info" size={10} color={colors.textSecondary} />
+              {gear ? <GradeChip grade={gear.condition} /> : null}
             </View>
-            <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(15), lineHeight: rf(22), color: colors.textPrimary }}>
-              {formatMoney(listing.depositAmount)}
-            </Text>
-          </View>
-        </View>
-
-        {/* ── Specifications the shop entered ─────────────────────── */}
-        {specs.length > 0 && (
-          <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12 }}>
-            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
-              Specifications
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: spacing.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card }}>
-              {specs.map(([label, value]) => (
-                <SpecItem key={label} label={label} value={value} />
-              ))}
-            </View>
-          </View>
-        )}
-
-        {/* ── Gear Condition ────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12 }}>
-          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
-            Condition
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: spacing.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card }}>
-            {/* Icon box */}
-            <View style={{ width: 44, height: 44, backgroundColor: colors.informationBackground, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon name="flash" size={20} color={colors.primary} />
-            </View>
-            {/* Text */}
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(14), lineHeight: rf(20), textTransform: 'uppercase', color: colors.textPrimary }}>
-                {gear?.condition ? CONDITION_LABELS[gear.condition] : 'Not stated'}
+            <Stars listing={listing} long />
+            <Pressable
+              style={[s.row, s.addressRow]}
+              accessibilityRole="link"
+              onPress={() =>
+                Linking.openURL(
+                  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop?.address ?? listing.pickupArea ?? shopName)}`,
+                )
+              }
+            >
+              <Icon name="location" box={14} color={ob.secondary} />
+              <Text style={s.address} numberOfLines={1}>
+                {[shop?.address ?? listing.pickupArea, shop?.openingHours && `Open ${shop.openingHours}`].filter(Boolean).join(' · ')}
               </Text>
-            </View>
+              <Icon name="arrowUpRight" box={16} color={ob.secondary} />
+            </Pressable>
           </View>
-        </View>
 
-        {/* ── Shop ───────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12 }}>
-          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
-            Shop
-          </Text>
-          <View style={{ padding: spacing.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card }}>
-            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-              <View style={{ width: 52, height: 52 }}>
-                <Avatar uri={owner?.avatarUrl ?? null} name={owner?.fullName ?? 'Shop'} size={52} />
-                {owner?.verificationStatus === 'verified' && (
-                  <View style={{ position: 'absolute', right: -4, bottom: -4, width: 20, height: 20, backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.surface, borderRadius: 9999, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: rf(7), color: colors.white, fontWeight: '700' }}>✓</Text>
+          <View style={[s.panel, s.pricing]}>
+            <View style={s.toggle}>
+              <SlidingPill index={buying ? 1 : 0} count={2} inset={z(4)} gap={z(4)} style={s.optionOn} />
+              {(['rent', 'buy'] as const).map((m) => {
+                const on = (m === 'buy') === buying;
+                const off = m === 'buy' && !canBuy;
+                return (
+                  <Pressable feel="link"
+                    key={m}
+                    disabled={off}
+                    onPress={() => setMode(m)}
+                    style={s.option}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on, disabled: off }}
+                  >
+                    <Text style={[s.optionText, on && s.optionTextOn, off && { color: ob.placeholder }]}>
+                      {m === 'rent' ? 'Rent' : canBuy ? 'Buy' : 'Not for sale'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Fade id={buying ? 'buy' : 'rent'}>
+              <View style={{ gap: z(14) }}>
+                <View style={s.priceBlock}>
+                  <View style={s.row}>
+                    <Text style={s.price}>{rs(price)}</Text>
+                    {!buying ? <Text style={s.per}>/ day</Text> : null}
                   </View>
-                )}
-              </View>
-
-              {/* Info */}
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(15), lineHeight: rf(20), color: colors.textPrimary }}>
-                  {shop?.shopName ?? owner?.fullName ?? 'Shop'}
-                </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(11), lineHeight: rf(15), color: colors.textSecondary }}>
-                    {owner?.verificationStatus === 'verified' ? 'Verified' : 'Member'}
-                  </Text>
+                  {canBuy && listing.creditPercent > 0 ? (
+                    <Text style={s.credit}>Rent credit applies if you decide to buy later</Text>
+                  ) : null}
+                </View>
+                <View style={s.rule} />
+                <View style={{ gap: z(8) }}>
+                  {terms.map(([label, value]) => (
+                    <View key={label} style={s.spread}>
+                      <Text style={s.term}>{label}</Text>
+                      <Text style={s.value}>{value}</Text>
+                    </View>
+                  ))}
                 </View>
               </View>
+            </Fade>
+          </View>
+
+          {specs.length > 0 ? (
+            <>
+              <View style={s.group}>
+                <Text style={s.heading}>Specifications</Text>
+                <View style={s.panel}>
+                  {specs.map(([label, value]) => (
+                    <View key={label} style={s.spread}>
+                      <Text style={s.term}>{label}</Text>
+                      <Text style={[s.specValue, { flex: 1, textAlign: 'right' }]}>{value}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </>
+          ) : null}
+
+          <View style={s.group}>
+            <Text style={s.heading}>Description</Text>
+            <Text style={s.body}>{gear?.description ?? 'No description yet.'}</Text>
+          </View>
+
+          <View style={s.panel}>
+            <View style={s.spread}>
+              <Text style={s.shopName}>{shopName}</Text>
+              {verified ? (
+                <View style={s.verified}>
+                  <Text style={s.verifiedText}>Verified</Text>
+                </View>
+              ) : null}
             </View>
-          </View>
-        </View>
-
-        {/* ── Description ──────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 12 }}>
-          <View style={{ gap: 6 }}>
-            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
-              Description
-            </Text>
-            <View style={{ height: 1, backgroundColor: colors.border }} />
-          </View>
-          <Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(14), lineHeight: rf(22), color: colors.textPrimary }}>
-            {gear?.description ?? 'No description available.'}
-          </Text>
-        </View>
-
-        {/* ── The shop's own rental rules ────────────────────────── */}
-        {(listing.policies?.length ?? 0) > 0 && (
-          <View style={{ paddingHorizontal: spacing.xl, paddingTop: 24, gap: 10, paddingBottom: 32 }}>
-            <View style={{ gap: 6 }}>
-              <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(12), lineHeight: rf(16), letterSpacing: 1.0, textTransform: 'uppercase', color: colors.textPrimary }}>
-                Rental Rules
-              </Text>
-              <View style={{ height: 1, backgroundColor: colors.border }} />
-            </View>
-            {listing.policies?.map((policy) => (
-              <Text key={policy} style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(13), lineHeight: rf(20), color: colors.textSecondary }}>
-                • {policy}
-              </Text>
-            ))}
-          </View>
-        )}
-      </Animated.ScrollView>
-
-      {/* ── Fixed Bottom Action Bar ────────────────────────────────── */}
-      <View style={{ paddingHorizontal: spacing.xl, paddingVertical: 16, backgroundColor: colors.surfaceElevated, borderTopWidth: 1, borderTopColor: colors.border }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          {/* Left: Total + price + deposit hint */}
-          <View style={{ flex: 1, marginRight: 12 }}>
-            <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(14), letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textSecondary }}>
-              TOTAL (3 DAYS)
-            </Text>
-            <Text
-              numberOfLines={1}
-              style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(18), lineHeight: rf(24), color: colors.textPrimary }}
+            <Pressable
+              style={s.message}
+              accessibilityRole="button"
+              onPress={() =>
+                phone
+                  ? Linking.openURL(whatsappUrl(phone))
+                  : router.push(ROUTES.PROFILE(listing.ownerId))
+              }
             >
-              {formatMoney(estTotal)}
-            </Text>
-            <Text numberOfLines={1} style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(11), lineHeight: rf(15), color: colors.textSecondary }}>
-              ({formatMoney(listing.depositAmount)} deposit hold)
-            </Text>
+              <Text style={s.messageText}>{phone ? 'Message' : 'View shop'}</Text>
+            </Pressable>
           </View>
-
-          {/* Right: Request Rental button */}
-          <TouchableOpacity
-            onPress={handleRequestRental}
-            activeOpacity={0.85}
-            style={{
-              paddingHorizontal: 20,
-              height: 48,
-              backgroundColor: colors.primary,
-              borderWidth: 1,
-              borderColor: colors.primary,
-              borderRadius: radius.button,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-              shadowColor: 'rgba(31,58,95,0.2)',
-              shadowOffset: { width: 0, height: 10 },
-              shadowOpacity: 0.3,
-              shadowRadius: 15,
-              elevation: 6,
-            }}
-            accessibilityLabel="Rent Now"
-          >
-            <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: rf(15), lineHeight: rf(20), letterSpacing: 0.2, color: colors.white }}>
-              Rent Now
-            </Text>
-            <AppIcon name="chevron-right" size={6.25} color={colors.white} />
-          </TouchableOpacity>
         </View>
+      </ScrollView>
+
+      <View style={[s.top, { top: insets.top }]}>
+        <RoundButton icon="chevronLeft" label="Back" onPress={goBack} />
+        <View style={s.row}>
+          <RoundButton icon="share" label="Share listing" onPress={share} />
+          <RoundButton icon={saved ? 'heartFill' : 'heart'} label={saved ? 'Remove from saved' : 'Save listing'} onPress={save} />
+        </View>
+      </View>
+
+      <View style={[s.bar, { paddingBottom: insets.bottom }]}>
+        <Fade id={buying ? 'buy' : 'rent'} style={{ flex: 1 }}>
+          <Text style={s.barPrice}>
+            {rs(price)}
+            {buying ? '' : '/day'}
+          </Text>
+          <Text style={s.barSub}>{buying ? 'Pay at the shop' : `Deposit ${rs(listing.depositAmount)}`}</Text>
+        </Fade>
+        <PrimaryButton
+          title={buying ? 'Buy now' : free ? 'Rent now' : 'Not available'}
+          icon={buying || free ? 'arrowRight' : undefined}
+          disabled={!buying && !free}
+          onPress={act}
+          style={{ width: z(200) }}
+        />
       </View>
     </View>
   );
 }
 
-// ── One spec, half the card wide ──
-function SpecItem({ label, value }: { label: string; value: string }): React.JSX.Element {
-  const { colors } = useTheme();
-  return (
-    <View style={{ width: '50%', paddingVertical: 8, paddingRight: 8 }}>
-      <Text style={{ fontFamily: fontFamilies.inter.bold, fontSize: rf(10), lineHeight: rf(14), letterSpacing: 0.6, textTransform: 'uppercase', color: colors.textSecondary }}>
-        {label}
-      </Text>
-      <Text style={{ paddingTop: 3, fontFamily: fontFamilies.inter.semiBold, fontSize: rf(13), lineHeight: rf(19), color: colors.textPrimary }}>
-        {value}
-      </Text>
-    </View>
-  );
-}
+const s = createStyles({
+  root: { flex: 1, backgroundColor: page },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
+  top: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
+  badge: { position: 'absolute', left: 16, bottom: 12 },
+  counter: { position: 'absolute', right: 16, bottom: 12, paddingHorizontal: 10, height: 24, borderRadius: 999, justifyContent: 'center', backgroundColor: 'rgba(17,17,19,0.6)' },
+  counterText: { fontFamily: font.bold, fontSize: 11, color: ob.white },
+  spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  title: { flex: 1, fontFamily: font.bold, fontSize: 22, color: ob.text },
+  address: { flexShrink: 1, fontFamily: font.regular, fontSize: 13, lineHeight: 16, color: ob.secondary, textDecorationLine: 'underline' },
+  panel: { padding: 16, gap: 10, borderRadius: 16, backgroundColor: ob.white, ...shadow },
+  pricing: { gap: 14 },
+  addressRow: { height: 20 },
+  term: { fontFamily: font.regular, fontSize: 13, lineHeight: 16, color: ob.secondary },
+  toggle: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 12, backgroundColor: ob.field },
+  option: { flex: 1, height: 36, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  optionOn: { borderRadius: 9, backgroundColor: ob.blue },
+  optionText: { fontFamily: font.medium, fontSize: 14, color: ob.secondary },
+  optionTextOn: { fontFamily: font.semiBold, color: ob.white },
+  price: { fontFamily: font.bold, fontSize: 26, lineHeight: 31, color: ob.text },
+  per: { fontFamily: font.medium, fontSize: 14, color: ob.secondary, alignSelf: 'flex-end', marginBottom: 4, marginLeft: -2 },
+  priceBlock: { gap: 4 },
+  group: { gap: 8 },
+  specValue: { fontFamily: font.medium, fontSize: 13, lineHeight: 16, color: ob.text },
+  credit: { lineHeight: 15, fontFamily: font.medium, fontSize: 12, color: green },
+  rule: { height: 1, backgroundColor: ob.border },
+  body: { fontFamily: font.regular, fontSize: 13, lineHeight: 19, color: ob.secondary },
+  value: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 16, color: ob.text },
+  heading: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 18, color: ob.text },
+  shopName: { flex: 1, fontFamily: font.semiBold, fontSize: 16, lineHeight: 19, color: ob.text },
+  verified: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, height: 23, borderRadius: 999, backgroundColor: 'rgba(5,150,105,0.1)' },
+  verifiedText: { fontFamily: font.semiBold, fontSize: 12, color: green },
+  message: { height: 48, borderRadius: 12, ...fill.tertiary, alignItems: 'center', justifyContent: 'center' },
+  messageText: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 20, color: ob.blue },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 12, backgroundColor: ob.white, borderTopWidth: 1, borderTopColor: ob.border },
+  barPrice: { fontFamily: font.bold, fontSize: 18, lineHeight: 22, color: ob.text },
+  barSub: { fontFamily: font.regular, fontSize: 12, lineHeight: 15, marginTop: 2, color: ob.secondary },
+});

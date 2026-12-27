@@ -1,0 +1,27 @@
+# A push sends the new JavaScript and images to the installed app, over the air.
+# Changes to native code (a new native library, app.json plugins, the icon) need a
+# new APK instead: raise "version" in app.json and run
+#   eas build --platform android --profile preview
+name: Update the installed app
+
+on:
+  push:
+    branches: ['main', 'ui-human-touch']
+
+jobs:
+  check:
+    name: Type check and tests
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - run: npx tsc --noEmit
+      - run: npx jest --ci
+
+  publish:
+    name: Publish the update
+    needs: [check]
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android

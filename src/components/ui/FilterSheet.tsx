@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { formatMoney } from '../../utils/money';
-import { View, ScrollView, Text, TouchableOpacity } from 'react-native';
+import { View, ScrollView, Text } from 'react-native';
+import { Tap as TouchableOpacity } from '../motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { fontFamilies } from '../../theme/typography';
 import { spacing, radius } from '../../theme/spacing';
@@ -12,6 +13,7 @@ import { BottomSheet, type BottomSheetRef } from './BottomSheet';
 import { Divider } from './Divider';
 import type { GearCondition } from '../../types/gear';
 import type { ListingSortOption } from '../../types/search';
+import { z } from '../../theme/scale';
 
 interface FilterState {
   minPrice?: number;
@@ -115,7 +117,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
     <BottomSheet ref={ref} testID={testID}>
       <ScrollView
         style={{ maxHeight: '80%' }}
-        contentContainerStyle={{ paddingBottom: spacing.xl, gap: spacing.xl }}
+        contentContainerStyle={{ paddingBottom: z(spacing.xl), gap: z(spacing.xl) }}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
@@ -143,25 +145,25 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
 
         {/* Active filter chips */}
         {activeChips.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
             {activeChips.map((chip, i) => (
               <View
                 key={`chip-${i}`}
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 6,
-                  paddingHorizontal: 12,
-                  height: 32,
+                  gap: z(6),
+                  paddingHorizontal: z(12),
+                  height: z(32),
                   backgroundColor: colors.primary,
-                  borderRadius: 9999,
+                  borderRadius: z(9999),
                 }}
               >
                 <Text
                   style={{
                     fontFamily: fontFamilies.spaceGrotesk.bold,
-                    fontSize: rf(10),
-                    lineHeight: rf(15),
+                    fontSize: rf(z(10)),
+                    lineHeight: rf(z(15)),
                     letterSpacing: 1,
                     textTransform: 'uppercase',
                     color: colors.white,
@@ -169,18 +171,18 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
                 >
                   {chip.label}
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity feel="icon"
                   onPress={chip.onRemove}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   accessibilityRole="button"
                   accessibilityLabel={`Remove filter ${chip.label}`}
-                  style={{ marginLeft: 2, padding: 2 }}
+                  style={{ marginLeft: z(2), padding: z(2) }}
                 >
                   <Text
                     style={{
                       fontFamily: fontFamilies.inter.bold,
-                      fontSize: rf(12),
-                      lineHeight: rf(15),
+                      fontSize: rf(z(12)),
+                      lineHeight: rf(z(15)),
                       color: colors.white,
                     }}
                   >
@@ -195,11 +197,11 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
         {activeChips.length > 0 && <Divider />}
 
         {/* Sort */}
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <AppText variant="labelLarge" color="textSecondary">
             Sort by
           </AppText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
             {sortOptions.map((option) => (
               <Chip
                 key={option.value}
@@ -214,11 +216,11 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
         <Divider />
 
         {/* Price range */}
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <AppText variant="labelLarge" color="textSecondary">
             Daily price
           </AppText>
-          <View style={{ flexDirection: 'row', gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', gap: z(spacing.md) }}>
             <PriceInput
               label="Min"
               value={draft.minPrice}
@@ -233,7 +235,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
         </View>
 
         {/* Max deposit */}
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <AppText variant="labelLarge" color="textSecondary">
             Max deposit
           </AppText>
@@ -247,11 +249,11 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
         <Divider />
 
         {/* Rating */}
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <AppText variant="labelLarge" color="textSecondary">
             Minimum rating
           </AppText>
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', gap: z(spacing.sm) }}>
             {[3, 3.5, 4, 4.5].map((rating) => (
               <Chip
                 key={rating}
@@ -269,7 +271,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
         </View>
 
         {/* Verified owners */}
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <Chip
             label="Verified owners only"
             variant={draft.verifiedOwnersOnly ? 'active' : 'default'}
@@ -285,11 +287,11 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
         <Divider />
 
         {/* Condition */}
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <AppText variant="labelLarge" color="textSecondary">
             Condition
           </AppText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
             {conditions.map((condition) => (
               <Chip
                 key={condition}
@@ -311,7 +313,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
         <Divider />
 
         {/* Actions */}
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <AppButton
             title={`Show Results${resultCount !== undefined ? ` (${resultCount})` : ''}`}
             onPress={() => onApply(draft)}
@@ -352,7 +354,7 @@ function PriceInput({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flex: 1, gap: spacing.xs }}>
+    <View style={{ flex: 1, gap: z(spacing.xs) }}>
       <AppText variant="bodySmall" color="textTertiary">
         {label}
       </AppText>
@@ -361,11 +363,11 @@ function PriceInput({
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: colors.surface,
-          borderRadius: radius.input,
+          borderRadius: z(radius.input),
           borderWidth: 1,
           borderColor: colors.border,
-          paddingHorizontal: spacing.md,
-          height: 44,
+          paddingHorizontal: z(spacing.md),
+          height: z(44),
         }}
       >
         <AppText variant="bodyMedium" color="textTertiary">
@@ -382,7 +384,7 @@ function DollarInput({ value, onChange }: { value?: number; onChange: (val?: num
   const [text, setText] = React.useState(value ? String(value / 100) : '');
 
   return (
-    <AppText variant="bodyMedium" color="textPrimary" style={{ flex: 1, marginLeft: 4 }}>
+    <AppText variant="bodyMedium" color="textPrimary" style={{ flex: 1, marginLeft: z(4) }}>
       {text || 'Any'}
     </AppText>
   );

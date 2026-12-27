@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { typography, type TypographyToken } from '../../theme/typography';
+import { zs } from '../../theme/scale';
 
 export interface AppTextProps extends TextProps {
   variant?: TypographyToken;
@@ -23,7 +24,7 @@ export function AppText({
   const { colors } = useTheme();
 
   const textStyle: TextStyle = {
-    ...typography[variant],
+    ...zs(typography[variant]),
     color: color ? colors[color] : colors.textPrimary,
     textAlign: align,
   };

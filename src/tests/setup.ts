@@ -135,11 +135,14 @@ jest.mock('react-native', () => {
     ScrollView,
     createAnimatedComponent: (component: any) => component,
     timing: () => ({
-      start: (callback?: () => void) => {
-        if (typeof callback === 'function') callback();
+      start: (callback?: (result: { finished: boolean }) => void) => {
+        if (typeof callback === 'function') callback({ finished: true });
       },
+      stop: jest.fn(),
     }),
-    spring: () => ({ start: jest.fn() }),
+    spring: () => ({ start: jest.fn(), stop: jest.fn() }),
+    add: jest.fn(() => 0),
+    multiply: jest.fn(() => 0),
     Value: jest.fn(() => ({
       setValue: jest.fn(),
       interpolate: jest.fn(() => 0),
@@ -153,6 +156,8 @@ jest.mock('react-native', () => {
   };
 
   // App state & linking
+  const PanResponder = { create: jest.fn(() => ({ panHandlers: {} })) };
+
   const AppState = {
     currentState: 'active',
     addEventListener: jest.fn(() => ({ remove: jest.fn() })),
@@ -215,6 +220,7 @@ jest.mock('react-native', () => {
     Dimensions,
     PixelRatio,
     Animated,
+    PanResponder,
     FlatList,
     AppState,
     Linking,

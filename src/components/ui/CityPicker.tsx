@@ -1,9 +1,12 @@
+import { Sheet } from '../motion';
 import React from 'react';
-import { Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ScrollView, Text, View } from 'react-native';
+import { Tap as Pressable } from '../motion';
+import { Icon } from '../../features/market/Icon';
 import { CITIES } from '../../constants/cities';
 import { fontFamilies } from '../../theme/typography';
-import { useTheme } from '../../theme/ThemeContext';
+import { createStyles } from '../../theme/scale';
+import { glass, shadows } from '../../theme/figma';
 
 interface Props {
   visible: boolean;
@@ -17,64 +20,60 @@ interface Props {
 
 /** A simple sheet listing cities. Used to browse by city and to place a listing. */
 export function CityPicker({ visible, selected, onSelect, onClose, allowAll = true, title = 'Where are you?' }: Props) {
-  const { colors } = useTheme();
   const rows: (string | null)[] = allowAll ? [null, ...CITIES] : [...CITIES];
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        onPress={onClose}
-        accessibilityLabel="Close city list"
-        style={{ flex: 1, backgroundColor: 'rgba(11,18,32,0.45)', justifyContent: 'flex-end' }}
-      >
-        <Pressable
-          onPress={() => {}}
-          style={{
-            backgroundColor: colors.surfaceElevated,
-            borderTopLeftRadius: 22,
-            borderTopRightRadius: 22,
-            paddingTop: 18,
-            paddingBottom: 28,
-            maxHeight: '75%',
-            width: '100%',
-            maxWidth: 560,
-            alignSelf: 'center',
-          }}
-        >
-          <Text style={{ fontFamily: fontFamilies.spaceGrotesk.bold, fontSize: 20, color: colors.textPrimary, paddingHorizontal: 20, paddingBottom: 8 }}>
-            {title}
-          </Text>
-          <ScrollView>
+    <Sheet visible={visible} onClose={onClose}>
+        <View style={s.sheet}>
+          <View style={s.handle} />
+          <Text style={s.title}>{title}</Text>
+          <ScrollView contentContainerStyle={s.list}>
             {rows.map((c) => {
-              const active = c === selected;
+              const on = c === selected;
               return (
-                <TouchableOpacity
+                <Pressable feel="row"
                   key={c ?? 'all'}
                   onPress={() => {
                     onSelect(c);
                     onClose();
                   }}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14, gap: 12 }}
+                  accessibilityState={{ selected: on }}
+                  style={[s.row, on && s.rowOn]}
                 >
-                  <Ionicons name={c ? 'location-outline' : 'globe-outline'} size={20} color={colors.primary} />
-                  <Text
-                    style={{
-                      flex: 1,
-                      fontFamily: active ? fontFamilies.inter.bold : fontFamilies.inter.regular,
-                      fontSize: 16,
-                      color: colors.textPrimary,
-                    }}
-                  >
-                    {c ?? 'All cities'}
-                  </Text>
-                  {active ? <Ionicons name="checkmark" size={20} color={colors.primary} /> : null}
-                </TouchableOpacity>
+                  <Text style={[s.label, on && s.labelOn]}>{c ?? 'All cities'}</Text>
+                  <Icon name="chevronRight" color={on ? '#1D4ED8' : '#636366'} />
+                </Pressable>
               );
             })}
           </ScrollView>
-        </Pressable>
-      </Pressable>
-    </Modal>
+        </View>
+    </Sheet>
   );
 }
+
+const s = createStyles({
+  sheet: {
+    width: '100%',
+    maxWidth: 480,
+    maxHeight: '75%',
+    alignSelf: 'center',
+    gap: 12,
+    paddingTop: 10,
+    paddingHorizontal: 18,
+    paddingBottom: 18,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    ...shadows.overlay,
+    ...glass(12),
+  },
+  handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 99, backgroundColor: '#E5E5EA' },
+  title: { fontFamily: fontFamilies.inter.bold, fontSize: 16, lineHeight: 22, color: '#111113' },
+  list: { gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: '#E5E5EA', backgroundColor: '#F5F5F7' },
+  rowOn: { borderColor: '#1D4ED8', backgroundColor: '#EFF6FF' },
+  label: { fontFamily: fontFamilies.inter.medium, fontSize: 15, lineHeight: 20, color: '#111113' },
+  labelOn: { fontFamily: fontFamilies.inter.bold, color: '#1D4ED8' },
+});

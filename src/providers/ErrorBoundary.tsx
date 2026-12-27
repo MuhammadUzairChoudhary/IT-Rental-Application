@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { typography } from '../theme/typography';
 import { spacing, radius } from '../theme/spacing';
+import { z, zs } from '../theme/scale';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -56,28 +57,28 @@ function ErrorFallback({ error, onReset }: { error: Error | null; onReset: () =>
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        padding: spacing.xxxxl,
+        padding: z(spacing.xxxxl),
         backgroundColor: colors.background,
-        gap: spacing.md,
+        gap: z(spacing.md),
       }}
       accessibilityRole="alert"
     >
-      <Text style={[typography.titleLarge, { color: colors.error }]}>Unexpected Error</Text>
-      <Text style={[typography.bodyMedium, { color: colors.textSecondary }]}>
+      <Text style={[zs(typography.titleLarge), { color: colors.error }]}>Unexpected Error</Text>
+      <Text style={[zs(typography.bodyMedium), { color: colors.textSecondary }]}>
         {error?.message ?? 'An unexpected error occurred'}
       </Text>
       <TouchableOpacity
         style={{
-          paddingHorizontal: spacing.xxl,
-          paddingVertical: spacing.md,
-          borderRadius: radius.button,
+          paddingHorizontal: z(spacing.xxl),
+          paddingVertical: z(spacing.md),
+          borderRadius: z(radius.button),
           backgroundColor: colors.primary,
         }}
         onPress={onReset}
         accessibilityRole="button"
         accessibilityLabel="Try again"
       >
-        <Text style={[typography.labelLarge, { color: colors.carbon950 }]}>Try Again</Text>
+        <Text style={[zs(typography.labelLarge), { color: colors.carbon950 }]}>Try Again</Text>
       </TouchableOpacity>
     </View>
   );

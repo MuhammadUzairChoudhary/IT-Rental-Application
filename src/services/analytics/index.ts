@@ -24,7 +24,7 @@ export type AnalyticsEvent =
     }
   | { name: 'rental_request_failed'; params?: { listingId: string; reason: string } }
   | { name: 'request_sent_viewed'; params?: { rentalId: string } }
-  | { name: 'rentals_viewed'; params?: { filter: 'borrowing' | 'lending' } }
+  | { name: 'rentals_viewed'; params?: { filter: 'active' | 'requests' | 'past' } }
   | { name: 'inbox_tab_changed'; params?: { tab: 'all' | 'updates' | 'archived' } }
   | { name: 'profile_viewed' }
   | { name: 'profile_shared'; params?: { userId?: string } }

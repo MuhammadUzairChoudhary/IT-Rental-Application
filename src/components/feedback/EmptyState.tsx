@@ -5,6 +5,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
 import { AppText } from '../ui/AppText';
 import { AppButton } from '../ui/AppButton';
+import { z } from '../../theme/scale';
 
 interface EmptyStateProps {
   icon?: keyof typeof Ionicons.glyphMap;
@@ -29,13 +30,13 @@ export function EmptyState({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.xxxxl,
-    gap: spacing.md,
+    paddingHorizontal: z(spacing.xxxxl),
+    gap: z(spacing.md),
   };
 
   return (
     <View style={containerStyle} testID={testID}>
-      <Ionicons name={icon} size={48} color={colors.graphite500} />
+      <Ionicons name={icon} size={z(48)} color={colors.graphite500} />
       <AppText variant="titleMedium" color="textPrimary" align="center">
         {title}
       </AppText>

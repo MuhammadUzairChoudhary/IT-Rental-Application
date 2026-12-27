@@ -1,10 +1,12 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { Animated, Text, View, TouchableOpacity, type ViewStyle } from 'react-native';
+import { Animated, Text, View, type ViewStyle } from 'react-native';
+import { Tap as TouchableOpacity } from '../components/motion';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
 import { typography } from '../theme/typography';
 import { spacing, radius } from '../theme/spacing';
 import { motionDuration, motionEasing, toastMotion, usePrefersReducedMotion } from '../theme/motion';
+import { z, zs } from '../theme/scale';
 
 type ToastType = 'success' | 'error' | 'info';
 
@@ -114,10 +116,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <View
         style={{
           position: 'absolute',
-          bottom: 100,
-          left: spacing.lg,
-          right: spacing.lg,
-          gap: spacing.sm,
+          bottom: z(100),
+          left: z(spacing.lg),
+          right: z(spacing.lg),
+          gap: z(spacing.sm),
           pointerEvents: 'box-none',
         }}
       >
@@ -127,11 +129,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           const toastStyle: ViewStyle = {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: spacing.md,
+            gap: z(spacing.md),
             backgroundColor: colors.carbon850,
-            borderRadius: radius.card,
-            paddingHorizontal: spacing.lg,
-            paddingVertical: spacing.md,
+            borderRadius: z(radius.card),
+            paddingHorizontal: z(spacing.lg),
+            paddingVertical: z(spacing.md),
             borderWidth: 1,
             borderColor: colors.graphite700,
           };
@@ -158,17 +160,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
             >
-              <Ionicons name={iconFor[toast.type]} size={18} color={tint} />
+              <Ionicons name={iconFor[toast.type]} size={z(18)} color={tint} />
               <Text
                 style={[
-                  typography.bodyMedium,
+                  zs(typography.bodyMedium),
                   { color: colors.titanium50, flex: 1 },
                 ]}
               >
                 {toast.message}
               </Text>
               {toast.action && (
-                <TouchableOpacity
+                <TouchableOpacity feel="link"
                   onPress={() => {
                     toast.action?.onPress();
                     dismiss(toast.id);
@@ -176,11 +178,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   accessibilityRole="button"
                   accessibilityLabel={toast.action.label}
-                  style={{ paddingVertical: 2, paddingHorizontal: 4 }}
+                  style={{ paddingVertical: z(2), paddingHorizontal: z(4) }}
                 >
                   <Text
                     style={[
-                      typography.labelMedium,
+                      zs(typography.labelMedium),
                       { color: colors.accent, textTransform: 'uppercase' },
                     ]}
                   >

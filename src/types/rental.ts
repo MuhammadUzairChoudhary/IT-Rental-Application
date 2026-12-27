@@ -85,6 +85,7 @@ export interface Rental {
   pickupWindow: string | null;
   returnWindow: string | null;
   intendedUse: string | null;
+  quantity?: number;
   rentalCharge: number;
   fees: number;
   depositHold: number;
@@ -109,6 +110,7 @@ export interface CreateRentalRequestInput {
   pickupWindow?: string;
   returnWindow?: string;
   renterId: string;
+  quantity?: number;
 }
 
 export type UpdateRentalInput = Partial<

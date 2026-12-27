@@ -1,9 +1,19 @@
 import React, { useState } from 'react';
-import { View, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { AppText } from '../ui/AppText';
-import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme/spacing';
+import { Text, View } from 'react-native';
+import { Tap as Pressable } from '../motion';
+import { Icon } from '../../features/market/Icon';
+import { fontFamilies } from '../../theme/typography';
+import { createStyles } from '../../theme/scale';
+
+const font = fontFamilies.inter;
+const ob = {
+  blue: '#1D4ED8',
+  soft: '#EFF6FF',
+  text: '#111113',
+  secondary: '#63636B',
+  field: '#F5F5F7',
+  white: '#FFFFFF',
+} as const;
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -29,10 +39,11 @@ interface RentalCalendarProps {
   startDate: string;
   endDate: string;
   onChange: (startDate: string, endDate: string) => void;
+  /** Shorter rows, for short screens. */
+  compact?: boolean;
 }
 
-export function RentalCalendar({ startDate, endDate, onChange }: RentalCalendarProps) {
-  const { colors } = useTheme();
+export function RentalCalendar({ startDate, endDate, onChange, compact: short }: RentalCalendarProps) {
   const [month, setMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -40,90 +51,90 @@ export function RentalCalendar({ startDate, endDate, onChange }: RentalCalendarP
   const today = toDateKey(new Date());
   const year = month.getFullYear();
   const index = month.getMonth();
-  const blanks = month.getDay();
+  // Weeks start on Monday, as in the design.
+  const blanks = (month.getDay() + 6) % 7;
   const days = new Date(year, index + 1, 0).getDate();
+  const weeks = Math.ceil((blanks + days) / 7);
+  // A sixth week would not fit the sheet at full height.
+  const compact = short || weeks > 5;
 
   const arrow = (step: number) => (
-    <Pressable
+    <Pressable feel="icon"
       onPress={() => setMonth(new Date(year, index + step, 1))}
       accessibilityRole="button"
       accessibilityLabel={step < 0 ? 'Previous month' : 'Next month'}
-      style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+      hitSlop={8}
+      style={styles.arrow}
     >
-      <Ionicons
-        name={step < 0 ? 'chevron-back' : 'chevron-forward'}
-        size={18}
-        color={colors.textPrimary}
-      />
+      <Icon name={step < 0 ? 'chevronLeft' : 'chevronRight'} box={13} size={18} color={ob.text} />
     </Pressable>
   );
 
   return (
-    <View
-      style={{
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.card,
-        padding: spacing.sm,
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <View style={styles.box}>
+      <View style={styles.header}>
         {arrow(-1)}
-        <AppText variant="titleSmall">
+        <Text style={styles.month}>
           {MONTHS[index]} {year}
-        </AppText>
+        </Text>
         {arrow(1)}
       </View>
-      <View style={{ flexDirection: 'row' }}>
-        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-          <AppText
-            key={day}
-            variant="bodySmall"
-            color="textTertiary"
-            align="center"
-            style={{ width: `${100 / 7}%` }}
-          >
+      <View style={styles.week}>
+        {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((day) => (
+          <Text key={day} style={styles.weekday}>
             {day}
-          </AppText>
+          </Text>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {Array.from({ length: blanks }, (_, i) => (
-          <View key={`blank-${i}`} style={{ width: `${100 / 7}%` }} />
-        ))}
-        {Array.from({ length: days }, (_, i) => {
-          const key = toDateKey(new Date(year, index, i + 1));
-          const past = key < today;
-          const picked = key === startDate || key === endDate;
-          const between = Boolean(endDate) && key > startDate && key < endDate;
-          return (
-            <Pressable
-              key={key}
-              disabled={past}
-              onPress={() => onChange(...nextRange(startDate, endDate, key))}
-              accessibilityRole="button"
-              accessibilityLabel={`${i + 1} ${MONTHS[index]}`}
-              accessibilityState={{ disabled: past, selected: picked }}
-              style={{
-                width: `${100 / 7}%`,
-                height: 40,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: radius.button,
-                backgroundColor: picked
-                  ? colors.primary
-                  : between
-                    ? colors.surface
-                    : 'transparent',
-              }}
-            >
-              <AppText variant="bodyMedium" color={picked ? 'white' : past ? 'textTertiary' : 'textPrimary'}>
-                {i + 1}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
+      {Array.from({ length: weeks }, (_, week) => (
+        <View key={week} style={styles.week}>
+          {Array.from({ length: 7 }, (_, weekday) => {
+            const number = week * 7 + weekday - blanks + 1;
+            const cell = [styles.cell, compact && styles.cellCompact];
+            if (number < 1 || number > days) return <View key={weekday} style={cell} />;
+            const key = toDateKey(new Date(year, index, number));
+            const past = key < today;
+            const picked = key === startDate || key === endDate;
+            const between = Boolean(endDate) && key > startDate && key < endDate;
+            return (
+              <Pressable feel="icon"
+                key={weekday}
+                disabled={past}
+                onPress={() => onChange(...nextRange(startDate, endDate, key))}
+                accessibilityRole="button"
+                accessibilityLabel={`${number} ${MONTHS[index]}`}
+                accessibilityState={{ disabled: past, selected: picked }}
+                style={cell}
+              >
+                <View style={[styles.circle, compact && styles.circleCompact, between && styles.between, picked && styles.picked]}>
+                  <Text style={[styles.day, past && styles.past, between && styles.betweenText, picked && styles.pickedText]}>
+                    {number}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
     </View>
   );
 }
+
+const styles = createStyles({
+  box: { paddingHorizontal: 12, paddingVertical: 14, gap: 6, borderRadius: 16, backgroundColor: ob.field },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 4 },
+  arrow: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  month: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 17, color: ob.text },
+  week: { flexDirection: 'row', justifyContent: 'center', gap: 2 },
+  weekday: { flex: 1, maxWidth: 44, height: 22, lineHeight: 22, textAlign: 'center', fontFamily: font.semiBold, fontSize: 11, color: ob.secondary },
+  cellCompact: { height: 28 },
+  circleCompact: { height: 27 },
+  cell: { flex: 1, maxWidth: 44, height: 34, alignItems: 'center', justifyContent: 'center' },
+  circle: { width: 34, height: 32, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  between: { backgroundColor: ob.soft },
+  picked: { backgroundColor: ob.blue },
+  day: { fontFamily: font.medium, fontSize: 13, lineHeight: 16, color: ob.text },
+  past: { color: '#B8B8BF' },
+  betweenText: { fontFamily: font.semiBold, color: ob.blue },
+  pickedText: { fontFamily: font.semiBold, color: ob.white },
+});

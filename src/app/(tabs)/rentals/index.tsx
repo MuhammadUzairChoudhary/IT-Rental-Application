@@ -1,292 +1,141 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, SectionList, RefreshControl, Text, type SectionListData } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Tap as Pressable } from '../../../components/motion';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { Screen } from '../../../components/ui/Screen';
-import { NotificationButton } from '../../../components/ui/NotificationButton';
-import { AppText } from '../../../components/ui/AppText';
-import { AppButton } from '../../../components/ui/AppButton';
-import { RentalSummaryCard } from '../../../components/ui/RentalSummaryCard';
+import { AlpineDialog } from '../../../components/ui/AlpineDialog';
+import { Rise, SlidingPill } from '../../../components/motion';
+import { useTabBarSpace } from '../../../components/ui/tabBarSpace';
+import { SignedOut } from '../../../components/feedback/SignedOut';
 import { EmptyState } from '../../../components/feedback/EmptyState';
 import { LoadingState } from '../../../components/feedback/LoadingState';
 import { ErrorState } from '../../../components/feedback/ErrorState';
-import { Chip } from '../../../components/ui/Chip';
+import { RentalCard } from '../../../features/rentals/RentalCard';
+import { RateSheet } from '../../../features/rentals/RateSheet';
+import { useRentalActions } from '../../../features/rentals/actions';
+import { rentalTab, toDate, type RentalTab } from '../../../features/rentals/view';
+import { ink, muted } from '../../../features/rentals/ui';
+import { page } from '../../../features/market/ui';
+import { font } from '../../../features/onboarding/ui';
 import { useUserRentals } from '../../../hooks/useRentals';
-import { spacing, radius } from '../../../theme/spacing';
-import { fontFamilies, typeScale } from '../../../theme/typography';
-import { rf } from '../../../theme/responsiveFont';
-import { useTheme } from '../../../theme/ThemeContext';
-import { ROUTES } from '../../../constants/routes';
 import { getAnalyticsService } from '../../../services/analytics';
-import type { Rental, RentalStatus } from '../../../types/rental';
+import { createStyles, z } from '../../../theme/scale';
+import { shadows } from '../../../theme/figma';
+import type { Rental } from '../../../types/rental';
 
-type FilterTab = 'borrowing' | 'lending';
-
-const TERMINAL_STATUSES: RentalStatus[] = ['completed', 'cancelled'];
-const ATTENTION_STATUSES: RentalStatus[] = ['overdue', 'checked', 'converted_to_purchase'];
-
-interface RentalsSection {
-  title: string;
-  data: Rental[];
-}
-
-// Two tabs split rentals by direction: gear you're borrowing (as renter)
-// vs gear you've lent out (as owner). The tab itself carries the direction,
-// so the cards never need 'from' / 'to' prefixes.
-const FILTER_TABS: { key: FilterTab; label: string }[] = [
-  { key: 'borrowing', label: 'Borrowing' },
-  { key: 'lending', label: 'Lending' },
+const TABS: { key: RentalTab; label: string }[] = [
+  { key: 'active', label: 'Active' },
+  { key: 'requests', label: 'Requests' },
+  { key: 'past', label: 'Past' },
 ];
 
-export default function RentalsScreen() {
-  const { colors } = useTheme();
-  const { isAuthenticated, isLoading: authLoading, user } = useAuthContext();
-  const {
-    data: rentals,
-    isLoading: rentalsLoading,
-    isError,
-    refetch,
-    isFetching,
-  } = useUserRentals(isAuthenticated ? (user?.id ?? '') : '');
+const EMPTY: Record<RentalTab, { title: string; description: string }> = {
+  active: { title: 'Nothing rented right now', description: 'Confirmed rentals and their return dates show up here.' },
+  requests: { title: 'No open requests', description: 'Requests waiting for a shop to answer show up here.' },
+  past: { title: 'No past rentals yet', description: 'Finished, cancelled and bought items show up here.' },
+};
 
-  const [activeTab, setActiveTab] = useState<FilterTab>('borrowing');
+export default function RentalsScreen() {
+  const tabBarSpace = useTabBarSpace();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuthContext();
+  const userId = isAuthenticated ? (user?.id ?? '') : '';
+  const { data: rentals, isLoading, isError, refetch, isFetching } = useUserRentals(userId);
+  const [tab, setTab] = useState<RentalTab>('active');
+  const [rating, setRating] = useState<Rental | null>(null);
+  const act = useRentalActions();
 
   useEffect(() => {
-    getAnalyticsService().trackEvent({ name: 'rentals_viewed', params: { filter: activeTab } });
-  }, [activeTab]);
+    getAnalyticsService().trackEvent({ name: 'rentals_viewed', params: { filter: tab } });
+  }, [tab]);
 
-  const borrowingRentals = useMemo(
-    () => (rentals ?? []).filter((r) => r.renterId === user?.id),
-    [rentals, user?.id],
-  );
-  const lendingRentals = useMemo(
-    () => (rentals ?? []).filter((r) => r.ownerId === user?.id),
-    [rentals, user?.id],
-  );
-  const needsAttentionCount = useMemo(
-    () => (rentals ?? []).filter((r) => ATTENTION_STATUSES.includes(r.status)).length,
-    [rentals],
-  );
+  // What you are renting. What others rent from you is under your shop's requests.
+  const grouped = useMemo(() => {
+    const out: Record<RentalTab, Rental[]> = { active: [], requests: [], past: [] };
+    for (const rental of rentals ?? []) {
+      if (rental.renterId === userId) out[rentalTab(rental.status)].push(rental);
+    }
+    out.active.sort((a, b) => toDate(a.dueDate ?? a.endDate).getTime() - toDate(b.dueDate ?? b.endDate).getTime());
+    out.requests.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    out.past.sort((a, b) => toDate(b.endDate).getTime() - toDate(a.endDate).getTime());
+    return out;
+  }, [rentals, userId]);
 
-  // The active tab's rentals, grouped into Upcoming / Past sections.
-  const activeRentals = activeTab === 'borrowing' ? borrowingRentals : lendingRentals;
-  const upcomingRentals = useMemo(
-    () => activeRentals.filter((r) => !TERMINAL_STATUSES.includes(r.status)),
-    [activeRentals],
-  );
-  const pastRentals = useMemo(
-    () => activeRentals.filter((r) => TERMINAL_STATUSES.includes(r.status)),
-    [activeRentals],
-  );
-
-  const sections = useMemo<RentalsSection[]>(
-    () => [
-      ...(upcomingRentals.length > 0 ? [{ title: 'Upcoming', data: upcomingRentals }] : []),
-      ...(pastRentals.length > 0 ? [{ title: 'Past', data: pastRentals }] : []),
-    ],
-    [upcomingRentals, pastRentals],
-  );
-
-  if (authLoading) {
-    return (
-      <Screen>
-        <LoadingState message="Loading rentals..." />
-      </Screen>
-    );
+  if (!authLoading && !isAuthenticated) {
+    return <SignedOut icon="calendar-outline" title="My Rentals" message="Sign in to see your rentals." />;
   }
 
-  if (!isAuthenticated) {
-    return (
-      <Screen>
-        <View style={{ paddingTop: spacing.xxxl }}>
-          <AppText variant="displayMedium">My Rentals</AppText>
-          <AppText variant="bodyMedium" color="textSecondary" style={{ marginTop: spacing.sm }}>
-            Sign in to see your rentals.
-          </AppText>
-          <View style={{ marginTop: spacing.xxl }}>
-            <AppButton
-              title="Sign In"
-              onPress={() => router.push(ROUTES.AUTH.SIGN_IN)}
-              variant="primary"
-              fullWidth
-            />
-          </View>
-        </View>
-      </Screen>
-    );
-  }
-
-  if (rentalsLoading) {
-    return (
-      <Screen>
-        <LoadingState message="Loading rentals..." />
-      </Screen>
-    );
-  }
-
-  if (isError) {
-    return (
-      <Screen>
-        <ErrorState onRetry={() => refetch()} />
-      </Screen>
-    );
-  }
-
-  const handleRentalPress = (rentalId: string) => {
-    router.push(ROUTES.RENTAL(rentalId));
-  };
-
-  const attentionLabel =
-    needsAttentionCount === 1
-      ? '1 rental needs your attention'
-      : `${needsAttentionCount} rentals need your attention`;
-
-  const renderSectionHeader = ({ section }: { section: SectionListData<Rental> }) => {
-    const count = section.data.length;
-    return (
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.sm,
-          paddingTop: spacing.lg,
-          paddingBottom: spacing.md,
-        }}
-      >
-        <Text style={[typeScale.subtitle, { color: colors.textSecondary }]}>{section.title}</Text>
-        <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-        <Text style={[typeScale.monoSmall, { color: colors.textTertiary }]}>{count}</Text>
-      </View>
-    );
-  };
-
-  // Explore/Chat-style filter pills — they scroll with the list.
-  const renderFilterChips = () => (
-    <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-      {FILTER_TABS.map((tab) => (
-        <Chip
-          key={tab.key}
-          label={tab.label}
-          pill
-          variant={activeTab === tab.key ? 'active' : 'default'}
-          onPress={() => setActiveTab(tab.key)}
-        />
-      ))}
-    </View>
-  );
+  const shown = grouped[tab];
 
   return (
-    <Screen>
-      {/* ── Header ─────────────────────────────────────────────────── */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          paddingTop: spacing.xxl,
-        }}
+    <Screen padded={false} style={{ backgroundColor: page, paddingBottom: 0 }}>
+      <ScrollView
+        contentContainerStyle={[s.content, { paddingBottom: tabBarSpace }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} />}
       >
-        <Text style={[typeScale.h1, { color: colors.textPrimary }]}>My Rentals</Text>
-        <NotificationButton />
-      </View>
-
-      {/* ── Needs-attention strip — explicit, actionable, never decorative ── */}
-      {needsAttentionCount > 0 && (
-        <View
-          style={{
-            marginTop: spacing.lg,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: spacing.md,
-            padding: spacing.md,
-            backgroundColor: colors.carbon850,
-            borderRadius: radius.input,
-            borderWidth: 1,
-            borderColor: colors.graphite700,
-          }}
-        >
-          <Ionicons name="alert-circle-outline" size={18} color={colors.warning} />
-          <Text
-            style={{
-              flex: 1,
-              fontFamily: fontFamilies.inter.semiBold,
-              fontSize: rf(11),
-              lineHeight: rf(16),
-              color: colors.titanium50,
-            }}
-          >
-            {attentionLabel}
-          </Text>
+        <Text style={s.title}>My rentals</Text>
+        <View style={s.segments}>
+          <SlidingPill
+            index={TABS.findIndex((t) => t.key === tab)}
+            count={TABS.length}
+            inset={z(4)}
+            gap={z(4)}
+            style={s.segmentOn}
+          />
+          {TABS.map(({ key, label }) => {
+            const on = tab === key;
+            const count = grouped[key].length;
+            return (
+              <Pressable feel="link"
+                key={key}
+                onPress={() => setTab(key)}
+                style={s.segment}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+              >
+                <Text style={[s.segmentText, on && s.segmentTextOn]}>
+                  {label}
+                  {count ? ` (${count})` : ''}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
-      )}
 
-      {/* ── List / empty states — pills above both, scroll with the list ── */}
-      {!rentals || rentals.length === 0 ? (
-        <View style={{ marginTop: spacing.lg }}>
-          {renderFilterChips()}
-          <View style={{ marginTop: spacing.xxxl }}>
+        {authLoading || isLoading ? (
+          <LoadingState message="Loading rentals..." />
+        ) : isError ? (
+          <ErrorState onRetry={() => refetch()} />
+        ) : shown.length === 0 ? (
+          <View style={{ marginTop: z(48) }}>
             <EmptyState
               icon="calendar-outline"
-              title="No rentals yet"
-              description="Rent equipment from nearby shops — requests, pickups, and returns will appear here."
+              {...EMPTY[tab]}
               actionLabel="Find Equipment"
-              onAction={() => router.push(ROUTES.TABS.DISCOVER)}
+              onAction={() => router.push('/discover')}
             />
           </View>
-        </View>
-      ) : activeRentals.length === 0 ? (
-        <View style={{ marginTop: spacing.lg }}>
-          {renderFilterChips()}
-          <View style={{ marginTop: spacing.xxxl }}>
-            {activeTab === 'borrowing' ? (
-              <EmptyState
-                icon="bag-handle-outline"
-                title="Nothing borrowed yet"
-                description="Equipment you're renting from shops — requests, pickups, and returns will appear here."
-                actionLabel="Find Equipment"
-                onAction={() => router.push(ROUTES.TABS.DISCOVER)}
-              />
-            ) : (
-              <EmptyState
-                icon="pricetag-outline"
-                title="Nothing lent out yet"
-                description="When someone books your listed equipment, the rental will appear here."
-                actionLabel="Add Equipment"
-                onAction={() => router.push('/owner/listing/new')}
-              />
-            )}
-          </View>
-        </View>
-      ) : (
-        <SectionList
-          sections={sections}
-          keyExtractor={(item: Rental) => item.id}
-          renderItem={({ item }) => (
-            <RentalSummaryCard
-              rental={item}
-              role={activeTab === 'borrowing' ? 'renter' : 'owner'}
-              onPress={() => handleRentalPress(item.id)}
-            />
-          )}
-          ItemSeparatorComponent={() => <View style={{ height: spacing.lg }} />}
-          ListHeaderComponent={
-            <View style={{ marginVertical: spacing.lg }}>{renderFilterChips()}</View>
-          }
-          renderSectionHeader={renderSectionHeader}
-          stickySectionHeadersEnabled={false}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: spacing.xxxxl }}
-          refreshControl={
-            <RefreshControl
-              refreshing={isFetching}
-              onRefresh={refetch}
-              tintColor={colors.graphite500}
-              colors={[colors.primary]}
-            />
-          }
-        />
-      )}
+        ) : (
+          <Rise key={tab} style={{ gap: z(14) }}>
+            {shown.map((rental) => (
+              <RentalCard key={rental.id} rental={rental} act={act} onRate={setRating} />
+            ))}
+          </Rise>
+        )}
+      </ScrollView>
+      <AlpineDialog {...act.dialog} />
+      <RateSheet rental={rating} userId={userId} onClose={() => setRating(null)} />
     </Screen>
   );
 }
+
+const s = createStyles({
+  content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 8, gap: 14 },
+  title: { fontFamily: font.bold, fontSize: 24, color: ink },
+  segments: { flexDirection: 'row', gap: 4, height: 44, padding: 4, borderRadius: 14, backgroundColor: '#ECEEF2' },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  segmentOn: { borderRadius: 10, backgroundColor: '#FFFFFF', ...shadows.soft },
+  segmentText: { fontFamily: font.medium, fontSize: 13, color: muted },
+  segmentTextOn: { fontFamily: font.semiBold, color: ink },
+});

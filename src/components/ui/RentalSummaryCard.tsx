@@ -12,6 +12,7 @@ import { Avatar } from './Avatar';
 import { getRentalStatusLabel, type Rental } from '../../types/rental';
 import { formatDateRange } from '../../utils/format';
 import { formatMoney } from '../../utils/money';
+import { z } from '../../theme/scale';
 
 interface RentalSummaryCardProps {
   rental: Rental;
@@ -53,15 +54,15 @@ export function RentalSummaryCard({
       onPress={onPress}
       testID={testID}
       accessibilityLabel={`Rental ${gearName}, ${statusLabel} - ${datesLabel}${otherParty ? `, ${otherParty.fullName}` : ''}`}
-      style={{ padding: spacing.md }}
+      style={{ padding: z(spacing.md) }}
     >
-      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}>
+      <View style={{ flexDirection: 'row', gap: z(spacing.md), alignItems: 'flex-start' }}>
         {/* Gear thumbnail */}
         <View
           style={{
-            width: 64,
-            height: 64,
-            borderRadius: radius.image,
+            width: z(64),
+            height: z(64),
+            borderRadius: z(radius.image),
             backgroundColor: colors.surface,
             overflow: 'hidden',
             alignItems: 'center',
@@ -76,20 +77,20 @@ export function RentalSummaryCard({
               accessibilityLabel={gearName}
             />
           ) : (
-            <Ionicons name="image-outline" size={24} color={colors.graphite300} />
+            <Ionicons name="image-outline" size={z(24)} color={colors.graphite300} />
           )}
         </View>
 
-        <View style={{ flex: 1, gap: spacing.xs }}>
+        <View style={{ flex: 1, gap: z(spacing.xs) }}>
           {/* ── Row 1: gear · status (plain text — no pill, no colour) ── */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
             <AppText
               numberOfLines={1}
               style={{
                 flex: 1,
                 fontFamily: fontFamilies.spaceGrotesk.semiBold,
-                fontSize: rf(15),
-                lineHeight: rf(20),
+                fontSize: rf(z(15)),
+                lineHeight: rf(z(20)),
               }}
             >
               {gearName}
@@ -100,10 +101,10 @@ export function RentalSummaryCard({
           </View>
 
           {/* ── Row 2: other party · total charge ── */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
             {otherParty ? (
               <>
-                <Avatar uri={otherParty.avatarUrl} name={otherParty.fullName} size={20} />
+                <Avatar uri={otherParty.avatarUrl} name={otherParty.fullName} size={z(20)} />
                 <AppText
                   variant="bodySmall"
                   color="textSecondary"
@@ -119,12 +120,12 @@ export function RentalSummaryCard({
             <MoneyText
               minorUnits={rental.rentalCharge}
               variant="amount"
-              style={{ fontSize: rf(13), lineHeight: rf(18) }}
+              style={{ fontSize: rf(z(13)), lineHeight: rf(z(18)) }}
             />
           </View>
 
           {/* ── Row 3: dates · deposit hold ── */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
             <AppText
               variant="monoSmall"
               color="textTertiary"

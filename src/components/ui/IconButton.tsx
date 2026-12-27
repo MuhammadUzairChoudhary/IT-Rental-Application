@@ -10,6 +10,7 @@ import {
   resolveHeaderActionMode,
 } from './headerActionStyles';
 import type { ViewStyle } from 'react-native';
+import { z } from '../../theme/scale';
 
 interface IconButtonProps {
   /** Ionicons glyph — used unless `appIcon` is provided. */
@@ -64,14 +65,14 @@ export function IconButton({
     justifyContent: 'center',
     minWidth: minTouchSize,
     minHeight: minTouchSize,
-    borderRadius: radius.button,
-    padding: spacing.xs,
+    borderRadius: z(radius.button),
+    padding: z(spacing.xs),
     ...(mode ? headerActionContainer(mode, colors, isDark) : null),
     ...style,
   };
 
   return (
-    <AlpinePressable
+    <AlpinePressable pressedScale={0.85}
       onPress={onPress}
       disabled={disabled}
       haptic={haptic}

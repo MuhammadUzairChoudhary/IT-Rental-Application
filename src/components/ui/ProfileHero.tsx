@@ -7,9 +7,10 @@ import { fontFamilies } from '../../theme/typography';
 import { rf } from '../../theme/responsiveFont';
 import { Avatar } from './Avatar';
 import { AppText } from './AppText';
+import { z } from '../../theme/scale';
 
 /** Width of the verified tick beside the profile name (used to optically center the name). */
-const VERIFIED_TICK_SIZE = 20;
+const VERIFIED_TICK_SIZE = z(20);
 
 export interface ProfileHeroPresence {
   label: string;
@@ -79,7 +80,7 @@ export function ProfileHero({
   ];
 
   return (
-    <View testID={testID} style={{ alignItems: 'center', gap: spacing.sm }}>
+    <View testID={testID} style={{ alignItems: 'center', gap: z(spacing.sm) }}>
       {/* ── Avatar — hidden by state once the page scrolls (its header-layer
           copy takes over the animation). Kept mounted for a stable layout. ── */}
       <Animated.View style={{ opacity: avatarHidden ? 0 : 1 }} accessibilityElementsHidden={avatarHidden}>
@@ -88,17 +89,17 @@ export function ProfileHero({
             <View
               testID="avatar-verified-ring"
               style={{
-                borderRadius: 9999,
+                borderRadius: z(9999),
                 borderWidth: 3,
                 borderColor: colors.verified,
-                padding: 3,
+                padding: z(3),
                 backgroundColor: colors.white,
               }}
             >
-              <Avatar uri={avatarUrl ?? null} name={name} size={96} />
+              <Avatar uri={avatarUrl ?? null} name={name} size={z(96)} />
             </View>
           ) : (
-            <Avatar uri={avatarUrl ?? null} name={name} size={96} />
+            <Avatar uri={avatarUrl ?? null} name={name} size={z(96)} />
           )}
         </View>
       </Animated.View>
@@ -112,8 +113,8 @@ export function ProfileHero({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            gap: spacing.sm,
-            marginTop: spacing.xs,
+            gap: z(spacing.sm),
+            marginTop: z(spacing.xs),
             maxWidth: '100%',
             ...(verified
               ? { transform: [{ translateX: (VERIFIED_TICK_SIZE + spacing.sm) / 2 }] }
@@ -124,8 +125,8 @@ export function ProfileHero({
           numberOfLines={1}
           style={{
             fontFamily: fontFamilies.spaceGrotesk.bold,
-            fontSize: rf(22),
-            lineHeight: rf(28),
+            fontSize: rf(z(22)),
+            lineHeight: rf(z(28)),
             color: colors.textPrimary,
             flexShrink: 1,
           }}
@@ -135,7 +136,7 @@ export function ProfileHero({
         {verified && (
           <Ionicons
             name="checkmark-circle"
-            size={20}
+            size={z(20)}
             color={colors.verified}
             accessibilityLabel="Verified member"
           />
@@ -145,10 +146,10 @@ export function ProfileHero({
 
       {/* ── Location · presence ─────────────────────────────────────── */}
       {(location || presence) && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
           {location && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-              <Ionicons name="location-outline" size={12} color={colors.textTertiary} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}>
+              <Ionicons name="location-outline" size={z(12)} color={colors.textTertiary} />
               <AppText variant="bodySmall" color="textSecondary" numberOfLines={1}>
                 {location}
               </AppText>
@@ -156,16 +157,16 @@ export function ProfileHero({
           )}
           {location && presence && (
             <View
-              style={{ width: 3, height: 3, borderRadius: 1.5, backgroundColor: colors.textTertiary }}
+              style={{ width: z(3), height: z(3), borderRadius: z(1.5), backgroundColor: colors.textTertiary }}
             />
           )}
           {presence && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}>
               <View
                 style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 4,
+                  width: z(8),
+                  height: z(8),
+                  borderRadius: z(4),
                   backgroundColor: presence.isOnline ? colors.success : colors.textTertiary,
                 }}
               />
@@ -184,21 +185,21 @@ export function ProfileHero({
             flexDirection: 'row',
             flexWrap: 'wrap',
             justifyContent: 'center',
-            gap: spacing.lg,
-            marginTop: spacing.xs,
+            gap: z(spacing.lg),
+            marginTop: z(spacing.xs),
           }}
         >
           {trustBadges.map((badge) => (
             <View
               key={badge}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}
             >
-              <Ionicons name="checkmark-circle" size={13} color={colors.verified} />
+              <Ionicons name="checkmark-circle" size={z(13)} color={colors.verified} />
               <Text
                 style={{
                   fontFamily: fontFamilies.inter.medium,
-                  fontSize: rf(12),
-                  lineHeight: rf(16),
+                  fontSize: rf(z(12)),
+                  lineHeight: rf(z(16)),
                   color: colors.textSecondary,
                 }}
               >
@@ -214,7 +215,7 @@ export function ProfileHero({
         <AppText
           variant="bodyMedium"
           color="textSecondary"
-          style={{ textAlign: 'center', marginTop: spacing.xs, maxWidth: 340 }}
+          style={{ textAlign: 'center', marginTop: z(spacing.xs), maxWidth: z(340) }}
         >
           {bio}
         </AppText>
@@ -222,8 +223,8 @@ export function ProfileHero({
 
       {/* ── Member since ────────────────────────────────────────────── */}
       {memberSince ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-          <Ionicons name="calendar-outline" size={12} color={colors.textTertiary} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}>
+          <Ionicons name="calendar-outline" size={z(12)} color={colors.textTertiary} />
           <AppText variant="bodySmall" color="textSecondary">
             Member since {memberSince}
           </AppText>
@@ -236,18 +237,18 @@ export function ProfileHero({
           flexDirection: 'row',
           alignItems: 'stretch',
           width: '100%',
-          marginTop: spacing.lg,
+          marginTop: z(spacing.lg),
         }}
       >
         {stats.map((stat, index) => (
           <React.Fragment key={stat.label}>
             {index > 0 && <View style={{ width: 1, backgroundColor: colors.border }} />}
-            <View style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: spacing.sm }}>
+            <View style={{ flex: 1, alignItems: 'center', gap: z(2), paddingVertical: z(spacing.sm) }}>
               <Text
                 style={{
                   fontFamily: fontFamilies.spaceGrotesk.bold,
-                  fontSize: rf(18),
-                  lineHeight: rf(24),
+                  fontSize: rf(z(18)),
+                  lineHeight: rf(z(24)),
                   color: colors.textPrimary,
                 }}
               >

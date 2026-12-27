@@ -5,6 +5,7 @@ import { spacing } from '../../theme/spacing';
 import { AppText } from './AppText';
 import { MoneyText } from './MoneyText';
 import { formatMoney } from '../../utils/money';
+import { z } from '../../theme/scale';
 
 interface PriceBreakdownProps {
   dailyPrice: number;
@@ -32,10 +33,10 @@ export function PriceBreakdown({
   const { colors } = useTheme();
 
   return (
-    <View style={{ gap: spacing.sm }} testID={testID}>
+    <View style={{ gap: z(spacing.sm) }} testID={testID}>
       <AppText variant="titleSmall">Price Breakdown</AppText>
 
-      <View style={{ gap: spacing.sm }}>
+      <View style={{ gap: z(spacing.sm) }}>
         <Row
           label={`${formatMoney(dailyPrice)} x ${days} day${days > 1 ? 's' : ''}`}
           value={<MoneyText minorUnits={rentalCharge} variant="amount" />}
@@ -57,7 +58,7 @@ export function PriceBreakdown({
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
-          paddingTop: spacing.sm,
+          paddingTop: z(spacing.sm),
         }}
       >
         <AppText variant="titleSmall">Total rent</AppText>
@@ -67,11 +68,11 @@ export function PriceBreakdown({
       <View
         style={{
           backgroundColor: colors.surface,
-          borderRadius: 8,
-          padding: spacing.md,
+          borderRadius: z(8),
+          padding: z(spacing.md),
           borderWidth: 1,
           borderColor: colors.border,
-          gap: spacing.sm,
+          gap: z(spacing.sm),
         }}
       >
         <Row

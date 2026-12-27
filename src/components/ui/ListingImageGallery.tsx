@@ -4,6 +4,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { radius } from '../../theme/spacing';
 import { AppText } from './AppText';
 import type { ListingImage } from '../../types/listing';
+import { z } from '../../theme/scale';
 
 interface ListingImageGalleryProps {
   images: ListingImage[];
@@ -27,9 +28,9 @@ export function ListingImageGallery({
     return (
       <View
         style={{
-          height: 300,
+          height: z(300),
           backgroundColor: colors.surface,
-          borderRadius: radius.image,
+          borderRadius: z(radius.image),
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -57,9 +58,9 @@ export function ListingImageGallery({
           <View
             key={image.id}
             style={{
-              width: SCREEN_WIDTH - 32,
-              height: 300,
-              marginRight: index < sortedImages.length - 1 ? 8 : 0,
+              width: SCREEN_WIDTH - z(32),
+              height: z(300),
+              marginRight: index < sortedImages.length - 1 ? z(8) : 0,
             }}
           >
             <Image
@@ -67,7 +68,7 @@ export function ListingImageGallery({
               style={{
                 width: '100%',
                 height: '100%',
-                borderRadius: radius.image,
+                borderRadius: z(radius.image),
               }}
               resizeMode="cover"
               accessibilityLabel={`Listing image ${index + 1}`}
@@ -82,17 +83,17 @@ export function ListingImageGallery({
           style={{
             flexDirection: 'row',
             justifyContent: 'center',
-            gap: 6,
-            marginTop: 12,
+            gap: z(6),
+            marginTop: z(12),
           }}
         >
           {sortedImages.map((_, index) => (
             <View
               key={index}
               style={{
-                width: 8,
-                height: 8,
-                borderRadius: 4,
+                width: z(8),
+                height: z(8),
+                borderRadius: z(4),
                 backgroundColor: index === activeIndex ? colors.primary : colors.graphite500,
               }}
             />

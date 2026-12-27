@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEdges } from '../../theme/edges';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
 
 import { ScrollView } from 'react-native';
+import { z } from '../../theme/scale';
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -24,7 +25,7 @@ export function Screen({
   testID,
 }: ScreenProps) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const insets = useEdges();
 
   const screenStyle: ViewStyle = {
     flex: 1,
@@ -37,7 +38,7 @@ export function Screen({
 
   const contentStyle: ViewStyle = {
     flex: 1,
-    paddingHorizontal: padded ? spacing.lg : 0,
+    paddingHorizontal: padded ? z(spacing.lg) : 0,
   };
 
   const content = <View style={contentStyle}>{children}</View>;

@@ -63,9 +63,9 @@ export const CATEGORY_SPECS: Record<ProductCategory, readonly CategorySpecField[
     { key: 'cpu', label: 'Processor', required: true, options: LAPTOP_CPU_OPTIONS },
     { key: 'ram', label: 'RAM', required: true, options: RAM_OPTIONS },
     { key: 'storage', label: 'Storage', required: true, options: STORAGE_OPTIONS },
-    { key: 'gpu', label: 'Graphics (GPU)', required: true, options: GPU_OPTIONS },
+    { key: 'gpu', label: 'Graphics (GPU)', required: false, options: GPU_OPTIONS },
     { key: 'screenSize', label: 'Screen Size', required: true, options: ['13.3"', '14"', '15.6"', '16"', '17.3"'] },
-    { key: 'os', label: 'Operating System', required: true, options: WIN_LINUX_OS },
+    { key: 'os', label: 'Operating System', required: false, options: WIN_LINUX_OS },
   ],
   macbooks: [
     { key: 'cpu', label: 'Apple Chip', required: true, options: ['Apple M1', 'Apple M1 Pro', 'Apple M2', 'Apple M2 Pro', 'Apple M3', 'Apple M3 Pro', 'Apple M3 Max', 'Apple M4', 'Intel Core i7/i9'] },
@@ -78,8 +78,8 @@ export const CATEGORY_SPECS: Record<ProductCategory, readonly CategorySpecField[
     { key: 'cpu', label: 'Processor', required: true, options: ['Intel Core i5', 'Intel Core i7', 'Intel Core i9', 'AMD Ryzen 5', 'AMD Ryzen 7', 'AMD Ryzen 9', 'Apple M2/M4'] },
     { key: 'ram', label: 'RAM', required: true, options: ['16 GB', '32 GB', '64 GB', '128 GB'] },
     { key: 'storage', label: 'Storage', required: true, options: ['512 GB SSD', '1 TB SSD', '2 TB SSD', '4 TB SSD'] },
-    { key: 'gpu', label: 'Graphics (GPU)', required: true, options: GPU_OPTIONS },
-    { key: 'os', label: 'Operating System', required: true, options: [...WIN_LINUX_OS, 'macOS'] },
+    { key: 'gpu', label: 'Graphics (GPU)', required: false, options: GPU_OPTIONS },
+    { key: 'os', label: 'Operating System', required: false, options: [...WIN_LINUX_OS, 'macOS'] },
   ],
   monitors: [
     { key: 'screenSize', label: 'Screen Size', required: true, options: ['22"', '24"', '27"', '32"', '34" Ultrawide', '49" Ultrawide'] },
@@ -163,18 +163,11 @@ export const CATEGORY_SPECS: Record<ProductCategory, readonly CategorySpecField[
   ],
 };
 
-const LEGACY_MAP: Record<Exclude<GearCategory, ProductCategory>, ProductCategory> = {
-  networking: 'routers',
-  audio_video: 'cameras',
-  accessories: 'keyboards',
-  other: 'laptops',
-};
-
 export function getCategorySpecs(category: GearCategory | null | undefined): readonly CategorySpecField[] {
   if (!category) return [];
   if (category in CATEGORY_SPECS) return CATEGORY_SPECS[category as ProductCategory];
-  const mapped = LEGACY_MAP[category as Exclude<GearCategory, ProductCategory>];
-  return mapped ? CATEGORY_SPECS[mapped] : [];
+  // Broad categories hold several kinds of thing, so no one set of specs fits.
+  return [];
 }
 
 /**

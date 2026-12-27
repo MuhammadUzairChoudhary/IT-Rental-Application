@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEdges } from '../../theme/edges';
 import { useTheme } from '../../theme/ThemeContext';
 import { BackButton } from '../ui/BackButton';
 import { Avatar } from '../ui/Avatar';
@@ -8,6 +8,7 @@ import { AlpinePressable } from '../ui/AlpinePressable';
 import { fontFamilies } from '../../theme/typography';
 import { rf } from '../../theme/responsiveFont';
 import { spacing } from '../../theme/spacing';
+import { z } from '../../theme/scale';
 
 interface AlpineHeaderProps {
   title: string;
@@ -53,7 +54,7 @@ export function AlpineHeader({
   testID,
 }: AlpineHeaderProps) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const insets = useEdges();
 
   // On flat non-white surfaces the header takes no fill of its own, so the
   // surface (e.g. the grey chat field) shows through behind title + back.
@@ -73,19 +74,19 @@ export function AlpineHeader({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          height: 56,
-          paddingHorizontal: spacing.lg,
-          gap: spacing.sm,
+          height: z(56),
+          paddingHorizontal: z(spacing.lg),
+          gap: z(spacing.sm),
         }}
       >
         {onBack ? (
           <BackButton onPress={onBack} bare={bareBack} />
         ) : (
-          <View style={{ width: 44 }} />
+          <View style={{ width: z(44) }} />
         )}
 
         {/* Title block — pressable when onTitlePress is provided (e.g. opens the profile) */}
-        <AlpinePressable
+        <AlpinePressable pressedScale={1}
           onPress={onTitlePress}
           disabled={!onTitlePress}
           style={{ flex: 1 }}
@@ -100,7 +101,7 @@ export function AlpineHeader({
             a column Animated.View (for the scale), so flexDirection on the
             pressable style alone would stack the avatar above the text.
           */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
             {avatar ? <Avatar uri={avatar.uri} name={avatar.name} size="md" /> : null}
 
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -108,9 +109,9 @@ export function AlpineHeader({
                 numberOfLines={1}
                 style={{
                   fontFamily: fontFamilies.spaceGrotesk.bold,
-                  fontSize: rf(14),
-                  lineHeight: rf(20),
-                  letterSpacing: -0.3,
+                  fontSize: rf(z(14)),
+                  lineHeight: rf(z(20)),
+                  letterSpacing: z(-0.3),
                   color: transparent ? colors.carbon950 : colors.textPrimary,
                 }}
               >
@@ -121,8 +122,8 @@ export function AlpineHeader({
                   numberOfLines={1}
                   style={{
                     fontFamily: fontFamilies.inter.regular,
-                    fontSize: rf(9),
-                    lineHeight: rf(13),
+                    fontSize: rf(z(9)),
+                    lineHeight: rf(z(13)),
                     color: transparent ? colors.graphite500 : colors.textSecondary,
                     marginTop: 1,
                   }}
@@ -135,11 +136,11 @@ export function AlpineHeader({
         </AlpinePressable>
 
         {trailing ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.md) }}>
             {trailing}
           </View>
         ) : (
-          <View style={{ width: 44 }} />
+          <View style={{ width: z(44) }} />
         )}
       </View>
     </View>

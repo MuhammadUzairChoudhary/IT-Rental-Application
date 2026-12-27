@@ -1,4 +1,6 @@
 import type { Session, User } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import { getSupabaseClient } from '../../services/supabase/client';
 import { isMockDataEnabled } from '../../constants/env';
 
@@ -45,12 +47,41 @@ const mockSession: Session = {
   user: mockUser,
 };
 
+// Sample-data mode has no server to remember the session, so remember a log out
+// here. Without this, reloading the app signs the person straight back in.
+const MOCK_SIGNED_OUT_KEY = 'rentit.mock.signedOut';
+
+async function rememberMockSignedOut(signedOut: boolean): Promise<void> {
+  try {
+    if (Platform.OS === 'web') {
+      if (signedOut) globalThis.localStorage?.setItem(MOCK_SIGNED_OUT_KEY, '1');
+      else globalThis.localStorage?.removeItem(MOCK_SIGNED_OUT_KEY);
+    } else if (signedOut) await SecureStore.setItemAsync(MOCK_SIGNED_OUT_KEY, '1');
+    else await SecureStore.deleteItemAsync(MOCK_SIGNED_OUT_KEY);
+  } catch {
+    // Storage unavailable: the choice lasts until the app is closed.
+  }
+}
+
+async function wasMockSignedOut(): Promise<boolean> {
+  try {
+    if (Platform.OS === 'web') {
+      return globalThis.localStorage?.getItem(MOCK_SIGNED_OUT_KEY) === '1';
+    }
+    return (await SecureStore.getItemAsync(MOCK_SIGNED_OUT_KEY)) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function setMockSignedIn() {
+  void rememberMockSignedOut(false);
   currentState = { user: mockUser, session: mockSession, isLoading: false };
   notifyListeners();
 }
 
 function setMockSignedOut() {
+  void rememberMockSignedOut(true);
   currentState = { user: null, session: null, isLoading: false };
   notifyListeners();
 }
@@ -73,7 +104,8 @@ export function getCurrentAuthState(): AuthState {
 
 export async function initializeAuth(): Promise<AuthState> {
   if (isMockDataEnabled()) {
-    setMockSignedIn();
+    if (await wasMockSignedOut()) setMockSignedOut();
+    else setMockSignedIn();
     return currentState;
   }
 
@@ -176,6 +208,31 @@ export async function signOut(): Promise<{ error?: string }> {
     }
 
     return {};
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'An unexpected error occurred' };
+  }
+}
+
+export async function sendPhoneCode(phone: string): Promise<{ error?: string }> {
+  if (isMockDataEnabled()) return {};
+
+  try {
+    const { error } = await getSupabaseClient().auth.signInWithOtp({ phone });
+    return error ? { error: error.message } : {};
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'An unexpected error occurred' };
+  }
+}
+
+export async function verifyPhoneCode(phone: string, token: string): Promise<{ error?: string }> {
+  if (isMockDataEnabled()) {
+    setMockSignedIn();
+    return {};
+  }
+
+  try {
+    const { error } = await getSupabaseClient().auth.verifyOtp({ phone, token, type: 'sms' });
+    return error ? { error: error.message } : {};
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unexpected error occurred' };
   }

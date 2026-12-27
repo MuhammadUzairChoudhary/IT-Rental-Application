@@ -1,933 +1,397 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Text, Image } from 'react-native';
-import { Stack, useLocalSearchParams, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { AppIcon } from '../../components/ui/Icons';
-import { useTheme } from '../../theme/ThemeContext';
-import { fontFamilies } from '../../theme/typography';
-import { spacing, radius } from '../../theme/spacing';
-import { rf } from '../../theme/responsiveFont';
-import { AppText } from '../../components/ui/AppText';
-import { BackButton } from '../../components/ui/BackButton';
-import { ListingCardSkeleton } from '../../components/ui/ListingCardSkeleton';
-import { FilterSheet, type FilterState } from '../../components/ui/FilterSheet';
-import type { BottomSheetRef } from '../../components/ui';
-import { EmptyState } from '../../components/feedback/EmptyState';
-import { ErrorState } from '../../components/feedback/ErrorState';
+import { Sheet } from '../../components/motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Tap as Pressable } from '../../components/motion';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Icon } from '../../features/market/Icon';
+import { useEdges } from '../../theme/edges';
 import { useSearchListings } from '../../hooks/useListings';
+import { useLocationStore } from '../../stores/useLocationStore';
+import { useRentalDraftStore } from '../../stores/useRentalDraftStore';
+import { useRecentSearchStore } from '../../stores/useRecentSearchStore';
+import { isInCity } from '../../constants/cities';
 import { ROUTES } from '../../constants/routes';
 import { getAnalyticsService } from '../../services/analytics';
-import { formatMoney } from '../../utils/money';
-import { specEntries } from '../../utils/specs';
+import { ob, font } from '../../features/onboarding/ui';
+import { FiltersPill, GRADE_COLORS, page, PrimaryButton, ResultCard, RoundButton, goBack } from '../../features/market/ui';
+import { LAPTOP_SERIES } from '../../features/market/series';
+import { CityPicker } from '../../components/ui/CityPicker';
+import { RentalCalendar } from '../../components/rental/RentalCalendar';
+import { ErrorState } from '../../components/feedback/ErrorState';
+import type { GearCategory, GearCondition } from '../../types/gear';
 import type { Listing } from '../../types/listing';
+import type { ListingSortOption } from '../../types/search';
+import { createStyles, z } from '../../theme/scale';
+import { fill, glass, shadows } from '../../theme/figma';
 
-import { CATEGORY_LABELS } from '../../utils/listingForm';
-import type { GearCategory } from '../../types/gear';
+const SORTS: { value: ListingSortOption; label: string }[] = [
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'lowest_price', label: 'Lowest price' },
+  { value: 'lowest_deposit', label: 'Lowest deposit' },
+  { value: 'highest_rated', label: 'Highest rated' },
+  { value: 'recently_added', label: 'Newest' },
+];
 
-export default function SearchResultsScreen() {
-  const { colors, isDark } = useTheme();
-  const params = useLocalSearchParams<{ query?: string; activity?: string; category?: GearCategory }>();
+interface Filters {
+  min: string;
+  max: string;
+  grades: GearCondition[];
+}
+const NO_FILTERS: Filters = { min: '', max: '', grades: [] };
 
-  const [filters, setFilters] = useState<FilterState>({
-    minPrice: undefined,
-    maxPrice: undefined,
-    maxDeposit: undefined,
-    verifiedOwnersOnly: false,
-    minRating: undefined,
-    conditions: [],
-    sort: 'recommended',
-  });
-  const [showMap, setShowMap] = useState(false);
-  const [appliedFilters, setAppliedFilters] = useState<FilterState>(filters);
-  const filterSheetRef = useRef<BottomSheetRef>(null);
+/** Rupees typed by a person, as paisa. */
+const paisa = (text: string) => (text ? Number(text) * 100 : undefined);
 
-  const searchInput = useMemo(
-    () => ({
-      query: params.query,
-      activity: params.activity as any,
-      category: params.category,
-      sort: appliedFilters.sort,
-      minimumDailyPriceMinor: appliedFilters.minPrice,
-      maximumDailyPriceMinor: appliedFilters.maxPrice,
-      maximumDepositMinor: appliedFilters.maxDeposit,
-      verifiedOwnersOnly: appliedFilters.verifiedOwnersOnly,
-      minimumRating: appliedFilters.minRating,
-      condition: appliedFilters.conditions.length > 0 ? appliedFilters.conditions : undefined,
-    }),
-    [params.query, params.activity, params.category, appliedFilters],
+export default function SearchScreen() {
+  const params = useLocalSearchParams<{
+    query?: string;
+    category?: GearCategory;
+    series?: string;
+    brand?: string;
+    filters?: string;
+  }>();
+  const insets = useEdges();
+  const { width } = useWindowDimensions();
+  const { city } = useLocationStore();
+  const addSearch = useRecentSearchStore((s) => s.add);
+  const [text, setText] = useState(params.query ?? '');
+  const [query, setQuery] = useState(params.query ?? '');
+  const [sort, setSort] = useState<ListingSortOption>('recommended');
+  const [sorting, setSorting] = useState(false);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filtering, setFiltering] = useState(params.filters === '1');
+
+  useEffect(() => {
+    setText(params.query ?? '');
+    setQuery(params.query ?? '');
+  }, [params.query]);
+
+  const input = useMemo(
+    () => ({ query: query || undefined, category: params.category, sort, limit: 200 }),
+    [query, params.category, sort],
   );
+  const { data, isLoading, isError, refetch } = useSearchListings(input);
 
-  const { data: listings, isLoading, isError, refetch } = useSearchListings(searchInput);
+  const base = useMemo(() => {
+    const series = LAPTOP_SERIES.find((x) => x.key === params.series);
+    return (data ?? []).filter(
+      (l) =>
+        isInCity(l.pickupArea, city) &&
+        (!series || series.match.test(l.gearItem?.name ?? '')) &&
+        (!params.brand || l.gearItem?.brand?.toLowerCase() === params.brand.toLowerCase()),
+    );
+  }, [data, city, params.series, params.brand]);
 
-  const handleApplyFilters = useCallback((newFilters: FilterState) => {
-    setAppliedFilters(newFilters);
-    setFilters(newFilters);
-    getAnalyticsService().trackEvent({
-      name: 'search_filters_applied',
-      params: { filterCount: countActiveFilters(newFilters) },
+  const apply = (list: Listing[], f: Filters) =>
+    list.filter((l) => {
+      const min = paisa(f.min);
+      const max = paisa(f.max);
+      return (
+        (min === undefined || l.dailyPrice >= min) &&
+        (max === undefined || l.dailyPrice <= max) &&
+        (f.grades.length === 0 || (l.gearItem && f.grades.includes(l.gearItem.condition)))
+      );
     });
-  }, []);
 
-  const handleListingPress = useCallback((listingId: string) => {
+  const results = apply(base, filters);
+  const activeCount = (filters.min ? 1 : 0) + (filters.max ? 1 : 0) + (filters.grades.length ? 1 : 0);
+  const columns = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
+  const title = query || params.brand || LAPTOP_SERIES.find((x) => x.key === params.series)?.label || params.category;
+
+  const submit = () => {
+    const q = text.trim();
+    setQuery(q);
+    if (q) {
+      addSearch(q);
+      getAnalyticsService().trackEvent({ name: 'search_submitted', params: { query: q } });
+    }
+  };
+
+  const open = (listing: Listing) => {
     getAnalyticsService().trackEvent({
       name: 'listing_viewed',
-      params: { listingId, categoryId: '', listingType: 'item', source: 'search' },
+      params: { listingId: listing.id, categoryId: '', listingType: 'item', source: 'search' },
     });
-    router.push(ROUTES.LISTING(listingId));
-  }, []);
+    router.push(ROUTES.LISTING(listing.id));
+  };
 
-  const hasActiveFilters = countActiveFilters(appliedFilters) > 0;
-  const resultCount = listings?.length ?? 0;
-
-  // =========================================================================
-  // RENDER: Listing card (Figma CSS — vertical, 335×395)
-  // =========================================================================
-  const renderListingCard = useCallback(
-    (listing: Listing) => {
-      const gear = listing.gearItem;
-      const total = listing.dailyPrice * 3;
-      const rating = listing.owner?.ratingAverage ?? 0;
-      const reviewCount = listing.owner?.ratingCount ?? 0;
-      const priceMinor = listing.dailyPrice;
-      const depositMinor = listing.depositAmount;
-      const location = listing.pickupArea?.split(',')[0] ?? 'Islamabad';
-
-      const figmaCardBg = colors.surfaceElevated;
-      const figmaBorder = colors.border;
-      const figmaTextDark = colors.textPrimary;
-      const figmaTextLabel = colors.textSecondary;
-      const figmaTextSecondary = colors.textSecondary;
-      const figmaWhite = isDark ? 'rgba(11,18,32,0.88)' : 'rgba(255,255,255,0.92)';
-      const specs = specEntries(gear?.specifications).slice(0, 3);
-
-      return (
-        <TouchableOpacity
-          key={listing.id}
-          activeOpacity={0.85}
-          onPress={() => handleListingPress(listing.id)}
-          style={{
-            backgroundColor: figmaCardBg,
-            borderWidth: 1,
-            borderColor: figmaBorder,
-            borderRadius: radius.card,
-            overflow: 'hidden',
-            marginBottom: spacing.xl,
-          }}
-          accessibilityLabel={`${gear?.name ?? 'Listing'} — ${formatMoney(priceMinor)} per day`}
-        >
-          {/* ── Image area ── */}
-          <View style={{ width: '100%', height: 224, backgroundColor: colors.surface }}>
-            {listing.images?.[0]?.storagePath ? (
-              <Image
-                source={{ uri: listing.images[0].storagePath }}
-                style={{ width: '100%', height: '100%' }}
-                resizeMode="cover"
-              />
-            ) : (
-              <View style={{ flex: 1, backgroundColor: colors.graphite300, opacity: 0.3 }} />
-            )}
-
-            {/* Rating — top-left, inline text, no box */}
-            <View
-              style={{
-                position: 'absolute',
-                top: 16,
-                left: 16,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 4,
-                paddingHorizontal: 8,
-                paddingVertical: 4,
-                backgroundColor: figmaWhite,
-                borderWidth: 1,
-                borderColor: figmaBorder,
-                borderRadius: 4,
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: fontFamilies.inter.bold,
-                  fontSize: rf(10),
-                  lineHeight: rf(15),
-                  color: figmaTextDark,
-                }}
-              >
-                <Text style={{ color: '#FACC15' }}>★</Text> {rating.toFixed(1)} ({reviewCount})
-              </Text>
-            </View>
-
-            {/* Heart button — top-right */}
-            <View
-              style={{
-                position: 'absolute',
-                top: 16,
-                right: 16,
-                width: 40,
-                height: 40,
-                backgroundColor: figmaWhite,
-                borderWidth: 1,
-                borderColor: figmaBorder,
-                borderRadius: 10,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Ionicons name="heart-outline" size={16} color={figmaTextDark} />
-            </View>
-
-            {/* Category badge — bottom-left */}
-            {gear?.category && (
-              <View
-                style={{
-                  position: 'absolute',
-                  bottom: 16,
-                  left: 16,
-                  paddingHorizontal: 12,
-                  paddingVertical: 4,
-                  backgroundColor: colors.carbon950,
-                  borderRadius: 6,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: fontFamilies.ibmPlexMono.regular,
-                    fontSize: rf(9),
-                    lineHeight: rf(14),
-                    letterSpacing: 0.9,
-                    textTransform: 'uppercase',
-                    color: '#FFFFFF',
-                  }}
-                >
-                  {gear.category.replace('_', ' ')}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          {/* ── Content area ── */}
-          <View style={{ padding: 20, gap: 8 }}>
-            {/* Title — natural case */}
-            <Text
-              numberOfLines={2}
-              style={{
-                fontFamily: fontFamilies.inter.semiBold,
-                fontSize: rf(14),
-                lineHeight: rf(19),
-                color: figmaTextDark,
-              }}
-            >
-              {gear?.name ?? 'Unknown Item'}
-            </Text>
-
-            {specs.length > 0 && (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {specs.map(([label, val]) => (
-                  <View
-                    key={label}
-                    style={{
-                      backgroundColor: colors.surface,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      borderRadius: 6,
-                      paddingHorizontal: 8,
-                      paddingVertical: 3,
-                    }}
-                  >
-                    <Text style={{ fontFamily: fontFamilies.inter.medium, fontSize: rf(11), color: colors.textSecondary }}>
-                      {val}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            )}
-
-            {/* Location */}
-            <Text
-              style={{
-                fontFamily: fontFamilies.inter.medium,
-                fontSize: rf(11),
-                lineHeight: rf(16),
-                color: figmaTextSecondary,
-              }}
-            >
-              {location}
-            </Text>
-
-            {/* Spacer before pricing */}
-            <View style={{ height: 4 }} />
-
-            {/* Daily rate — prominent */}
-            <Text
-              style={{
-                fontFamily: fontFamilies.inter.bold,
-                fontSize: rf(16),
-                lineHeight: rf(22),
-                color: figmaTextDark,
-              }}
-            >
-              {formatMoney(priceMinor)}<Text style={{ fontFamily: fontFamilies.inter.regular, fontSize: rf(12), color: figmaTextSecondary }}> /day</Text>
-            </Text>
-
-            {/* Est. total + deposit — same line, muted */}
-            <Text
-              style={{
-                fontFamily: fontFamilies.inter.regular,
-                fontSize: rf(11),
-                lineHeight: rf(16),
-                color: figmaTextLabel,
-              }}
-            >
-              {formatMoney(total)} est. total • {formatMoney(depositMinor)} deposit
-            </Text>
-          </View>
-        </TouchableOpacity>
-      );
-    },
-    [colors, isDark, handleListingPress],
-  );
-
-  // =========================================================================
-  // RENDER
-  // =========================================================================
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ headerShown: false }} />
-
-      {/* ── Header with blur backdrop ──────────────────────────────── */}
-      <View
-        style={{
-          backgroundColor: isDark ? 'rgba(22,35,59,0.8)' : 'rgba(255,255,255,0.8)',
-          paddingTop: spacing.xxxxxl,
-          paddingHorizontal: 0,
-        }}
-      >
-        {/* Top row: back + search + filter */}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingHorizontal: spacing.xl,
-            gap: 16,
-            paddingBottom: 12,
-          }}
-        >
-          {/* Back button */}
-          <BackButton />
-
-          {/* Search bar */}
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              height: 40,
-              paddingHorizontal: 16,
-              gap: 12,
-              backgroundColor: colors.background,
-              borderWidth: 1,
-              borderColor: colors.border,
-              borderRadius: radius.card,
-            }}
-          >
-            <Ionicons name="search-outline" size={12} color={colors.graphite500} />
-            <Text
-              numberOfLines={1}
-              style={{
-                flex: 1,
-                fontFamily: fontFamilies.inter.semiBold,
-                fontSize: rf(12),
-                lineHeight: rf(16),
-                color: colors.textPrimary,
-                letterSpacing: 0.003,
-              }}
-            >
-              {params.query ||
-                (params.category ? CATEGORY_LABELS[params.category] : 'All equipment')}
-            </Text>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityLabel="Clear search"
-            >
-              <AppIcon name="close" size={12} color="#ABACAE" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Filter button */}
-          <TouchableOpacity
-            onPress={() => filterSheetRef.current?.open()}
-            style={{
-              width: 40,
-              height: 40,
-              backgroundColor: colors.carbon950,
-              borderRadius: 10,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            accessibilityLabel="Open filters"
-          >
-            <AppIcon name="filters" size={14} color={colors.accent} />
-          </TouchableOpacity>
-        </View>
-
-
+    <View style={[s.root, { paddingTop: insets.top }]}>
+      <View style={s.top}>
+        <RoundButton small icon="chevronLeft" label="Back" onPress={goBack} />
+        <FiltersPill onPress={() => setFiltering(true)} count={activeCount} />
       </View>
-
-      {showMap ? (
-        <MapPreview
-          listings={listings ?? []}
-          onListingPress={handleListingPress}
-          onToggleView={() => setShowMap(false)}
+      <View style={s.search}>
+        <Icon name="magnifyingglass" box={18} color={ob.secondary} />
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={submit}
+          returnKeyType="search"
+          placeholder="Search laptops, projectors..."
+          placeholderTextColor={ob.secondary}
+          accessibilityLabel="Search"
+          style={s.input}
         />
-      ) : (
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingBottom: 112 }}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Results header + List/Map toggle */}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              paddingHorizontal: spacing.xl,
-              paddingTop: 32,
-              paddingBottom: 24,
+        {text ? (
+          <Pressable feel="icon"
+            onPress={() => {
+              setText('');
+              setQuery('');
             }}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
           >
-            {/* Title */}
-            <View style={{ gap: 2 }}>
-              <Text
-                style={{
-                  fontFamily: fontFamilies.ibmPlexMono.semiBold,
-                  fontSize: rf(10),
-                  lineHeight: rf(15),
-                  letterSpacing: 0.5,
-                  textTransform: 'uppercase',
-                  color: isDark ? 'rgba(236,230,221,0.4)' : 'rgba(22,35,59,0.68)',
-                }}
-              >
-                Search Results
-              </Text>
-              <Text
-                style={{
-                  fontFamily: fontFamilies.spaceGrotesk.bold,
-                  fontSize: rf(18),
-                  lineHeight: rf(28),
-                  color: colors.textPrimary,
-                }}
-              >
-                {resultCount} item{resultCount !== 1 ? 's' : ''} found
-              </Text>
-            </View>
-
-            {/* List/Map toggle */}
-            <View
-              style={{
-                flexDirection: 'row',
-                padding: 4,
-                backgroundColor: colors.background,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: radius.card,
-                gap: 0,
+            <Icon name="xmarkCircleFill" box={18} color="#8E8E93" />
+          </Pressable>
+        ) : null}
+      </View>
+      <View style={s.meta}>
+        <Text style={s.count} numberOfLines={1}>
+          {results.length} result{results.length === 1 ? '' : 's'}
+          {title ? ` for "${title}"` : ''}
+        </Text>
+        <Pressable feel="chip" style={s.sort} onPress={() => setSorting((v) => !v)} accessibilityRole="button">
+          <Text style={s.sortText}>
+            <Text style={{ color: ob.secondary }}>Sort: </Text>
+            {SORTS.find((o) => o.value === sort)?.label}
+          </Text>
+          <Icon name={sorting ? 'chevronUp' : 'chevronDown'} box={13} color={ob.text} />
+        </Pressable>
+      </View>
+      {sorting ? (
+        <View style={s.sortMenu}>
+          {SORTS.map((o) => (
+            <Pressable feel="row"
+              key={o.value}
+              style={s.sortItem}
+              onPress={() => {
+                setSort(o.value);
+                setSorting(false);
               }}
+              accessibilityRole="button"
             >
-              <TouchableOpacity
-                onPress={() => setShowMap(false)}
-                style={{
-                  paddingHorizontal: 16,
-                  paddingVertical: 6,
-                  backgroundColor: !showMap ? colors.primary : 'transparent',
-                  borderRadius: 7,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: fontFamilies.inter.bold,
-                    fontSize: rf(10),
-                    lineHeight: rf(15),
-                    letterSpacing: 1,
-                    textTransform: 'uppercase',
-                    color: !showMap ? colors.white : colors.textSecondary,
-                  }}
-                >
-                  List
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setShowMap(true)}
-                style={{
-                  paddingHorizontal: 16,
-                  paddingVertical: 6,
-                  backgroundColor: showMap ? colors.primary : 'transparent',
-                  borderRadius: 7,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: fontFamilies.inter.bold,
-                    fontSize: rf(10),
-                    lineHeight: rf(15),
-                    letterSpacing: 1,
-                    textTransform: 'uppercase',
-                    color: showMap ? colors.white : colors.textSecondary,
-                  }}
-                >
-                  Map
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+              <Text style={[s.sortItemText, o.value === sort && { color: ob.blue }]}>{o.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
 
-          {/* ── Listing cards or states ──────────────────────────────── */}
-          {isLoading ? (
-            <View style={{ paddingHorizontal: spacing.xl }}>
-              {[1, 2, 3].map((i) => (
-                <View key={i} style={{ marginBottom: spacing.xl }}>
-                  <ListingCardSkeleton />
-                </View>
-              ))}
+      <ScrollView contentContainerStyle={s.list}>
+        {isError ? (
+          <ErrorState onRetry={() => refetch()} />
+        ) : isLoading ? (
+          <Text style={s.empty}>Searching...</Text>
+        ) : results.length === 0 ? (
+          <Text style={s.empty}>No results. Try another word or clear the filters.</Text>
+        ) : (
+          results.map((listing) => (
+            <View key={listing.id} style={{ width: `${100 / columns}%`, padding: z(7) }}>
+              <ResultCard listing={listing} onPress={() => open(listing)} />
             </View>
-          ) : isError ? (
-            <ErrorState onRetry={() => refetch()} />
-          ) : !listings || listings.length === 0 ? (
-            <EmptyState
-              icon="search-outline"
-              title="No results found"
-              description="Try adjusting your filters or search term."
-              actionLabel="Clear Filters"
-              onAction={() =>
-                handleApplyFilters({
-                  minPrice: undefined,
-                  maxPrice: undefined,
-                  maxDeposit: undefined,
-                  verifiedOwnersOnly: false,
-                  minRating: undefined,
-                  conditions: [],
-                  sort: 'recommended',
-                })
-              }
-            />
-          ) : (
-            <View style={{ paddingHorizontal: spacing.xl }}>
-              {listings.map((listing) => renderListingCard(listing))}
-            </View>
-          )}
-        </ScrollView>
-      )}
+          ))
+        )}
+      </ScrollView>
 
-      {/* ── Filter Sheet ────────────────────────────────────────────── */}
-      <FilterSheet
-        ref={filterSheetRef}
-        currentFilters={filters}
-        onApply={(newFilters) => {
-          handleApplyFilters(newFilters);
-          filterSheetRef.current?.close();
+      <FiltersSheet
+        visible={filtering}
+        value={filters}
+        countFor={(f) => apply(base, f).length}
+        onClose={() => setFiltering(false)}
+        onApply={(f) => {
+          setFilters(f);
+          setFiltering(false);
         }}
-        resultCount={resultCount}
       />
     </View>
   );
 }
 
-// ── Map Preview ──────────────────────────────────────────────────────────
-const MAP_MARKERS = [
-  { left: '22%', top: '34%', price: 35 },
-  { left: '62%', top: '25%', price: 52 },
-  { left: '76%', top: '52%', price: 28 },
-  { left: '42%', top: '43%', price: 60 },
-  { left: '18%', top: '48%', price: 45, selected: true },
-] as const;
-
-function MapPreview({
-  listings,
-  onListingPress,
-  onToggleView,
+function FiltersSheet({
+  visible,
+  value,
+  countFor,
+  onClose,
+  onApply,
 }: {
-  listings: Listing[];
-  onListingPress: (id: string) => void;
-  onToggleView: () => void;
+  visible: boolean;
+  value: Filters;
+  countFor: (f: Filters) => number;
+  onClose: () => void;
+  onApply: (f: Filters) => void;
 }) {
-  const { colors, isDark } = useTheme();
-  const [selectedMarker, setSelectedMarker] = useState<number>(Math.min(4, listings.length - 1));
-  const previewListing = listings[selectedMarker ?? 0];
-  const gear = previewListing?.gearItem;
-  const owner = previewListing?.owner;
+  const insets = useEdges();
+  const { city, setCity } = useLocationStore();
+  const draft = useRentalDraftStore();
+  const [f, setF] = useState(value);
+  const [pickingCity, setPickingCity] = useState(false);
+  const [pickingDates, setPickingDates] = useState(false);
+
+  useEffect(() => {
+    if (visible) setF(value);
+  }, [visible, value]);
+
+  const money = (key: 'min' | 'max', placeholder: string) => (
+    <TextInput
+      value={f[key]}
+      onChangeText={(t) => setF({ ...f, [key]: t.replace(/\D/g, '') })}
+      keyboardType="number-pad"
+      placeholder={placeholder}
+      placeholderTextColor={ob.secondary}
+      accessibilityLabel={placeholder}
+      style={[s.field, s.number]}
+    />
+  );
+  const count = countFor(f);
 
   return (
-    <View style={{ flex: 1, position: 'relative' }}>
-      {/* ── Map background ──────────────────────────────────────────── */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#E2E8F0' }}>
-        {/* Radial gradient blurs */}
-        <View
-          style={{
-            position: 'absolute',
-            width: 128,
-            height: 64,
-            left: 37,
-            top: '18%',
-            backgroundColor: colors.iceBlue,
-            opacity: 0.2,
-            borderRadius: 9999,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            width: 192,
-            height: 96,
-            right: 18,
-            bottom: '32%',
-            backgroundColor: colors.iceBlue,
-            opacity: 0.3,
-            borderRadius: 9999,
-          }}
-        />
-        {/* Grid lines */}
-        <View
-          style={{
-            position: 'absolute',
-            inset: 0,
-            opacity: 0.1,
-            borderWidth: 0,
-            borderColor: colors.iceBlue,
-          }}
-        />
-      </View>
-
-      {/* ── Map markers ────────────────────────────────────────────── */}
-      {MAP_MARKERS.map((marker, i) => {
-        const isSelected = selectedMarker === i;
-        return (
-          <TouchableOpacity
-            key={i}
-            onPress={() => {
-              setSelectedMarker(i);
-              if (isSelected && previewListing) {
-                onListingPress(previewListing.id);
-              }
-            }}
-            activeOpacity={0.8}
-            style={{
-              position: 'absolute',
-              left: marker.left,
-              top: marker.top,
-              alignItems: 'center',
-              zIndex: isSelected ? 10 : 5,
-            }}
-          >
-            {/* Marker pill */}
-            <View
-              style={{
-                paddingHorizontal: isSelected ? 17.8 : 12,
-                paddingVertical: isSelected ? 9.55 : 9.5,
-                backgroundColor: isSelected ? '#0F172A' : colors.white,
-                borderWidth: isSelected ? 2 : 1,
-                borderColor: isSelected ? colors.white : '#E2E8F0',
-                borderRadius: 9999,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: isSelected ? 10 : 4 },
-                shadowOpacity: 0.15,
-                shadowRadius: isSelected ? 15 : 6,
-                elevation: isSelected ? 8 : 4,
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: fontFamilies.inter.bold,
-                  fontSize: isSelected ? rf(15) : rf(12),
-                  lineHeight: isSelected ? 22 : 16,
-                  color: isSelected ? colors.white : '#1E293B',
-                  letterSpacing: isSelected ? 0.018 : 0.02,
-                }}
-              >
-                ${marker.price}
-              </Text>
+    <Sheet visible={visible} onClose={onClose}>
+        <View style={s.sheet}>
+          <CityPicker visible={pickingCity} selected={city} onSelect={setCity} onClose={() => setPickingCity(false)} />
+          <ScrollView contentContainerStyle={{ paddingTop: z(10), paddingHorizontal: z(20), gap: z(14), paddingBottom: Math.max(insets.bottom, z(32)) }}>
+            <View style={s.grabber} />
+            <View style={s.spread}>
+              <Text style={s.sheetTitle}>Filters</Text>
+              <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
+                <Icon name="xmarkCircleFill" color="#8E8E93" />
+              </Pressable>
             </View>
 
-            {/* Pointer dot */}
-            <View
-              style={{
-                width: 4,
-                height: 8,
-                backgroundColor: isSelected ? '#0F172A' : colors.white,
-                marginTop: -2,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: isSelected ? 10 : 4 },
-                shadowOpacity: 0.1,
-                shadowRadius: isSelected ? 10 : 4,
-                elevation: isSelected ? 6 : 3,
-              }}
-            />
-
-            {/* Selected border ring */}
-            {isSelected && (
-              <View
-                style={{
-                  position: 'absolute',
-                  width: 71.34,
-                  height: 58,
-                  left: -4,
-                  top: -2,
-                  borderWidth: 2,
-                  borderColor: colors.iceBlue,
-                  borderRadius: 9999,
-                }}
-              />
-            )}
-          </TouchableOpacity>
-        );
-      })}
-
-      {/* ── List/Map toggle (overlay at top-right) ──────────────────── */}
-      <View style={{ position: 'absolute', top: 29, right: 20 }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            padding: 4,
-            backgroundColor: colors.white,
-            borderWidth: 1,
-            borderColor: '#E6E0D6',
-            borderRadius: radius.card,
-            gap: 0,
-          }}
-        >
-          <TouchableOpacity
-            onPress={onToggleView}
-            style={{
-              paddingHorizontal: 16,
-              paddingVertical: 6,
-              backgroundColor: colors.carbon950,
-              borderRadius: 7,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: fontFamilies.inter.bold,
-                fontSize: rf(10),
-                lineHeight: rf(15),
-                letterSpacing: 1,
-                textTransform: 'uppercase',
-                color: colors.white,
-              }}
-            >
-              List
-            </Text>
-          </TouchableOpacity>
-          <View
-            style={{
-              paddingHorizontal: 16,
-              paddingVertical: 6,
-              borderRadius: 7,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: fontFamilies.inter.bold,
-                fontSize: rf(10),
-                lineHeight: rf(15),
-                letterSpacing: 1,
-                textTransform: 'uppercase',
-                color: 'rgba(22,35,59,0.68)',
-              }}
-            >
-              Map
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      {/* ── Preview card at bottom ──────────────────────────────────── */}
-      {previewListing && (
-        <View
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            paddingHorizontal: 16,
-            paddingBottom: 16,
-          }}
-        >
-          <View
-            style={{
-              padding: 16,
-              backgroundColor: colors.white,
-              borderWidth: 1,
-              borderColor: '#F1F5F9',
-              borderRadius: 24,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 25 },
-              shadowOpacity: 0.25,
-              shadowRadius: 50,
-              elevation: 12,
-            }}
-          >
-            <View style={{ flexDirection: 'row', gap: 16 }}>
-              {/* Image thumbnail */}
-              <View style={{ width: 96, height: 96 }}>
-                <View
-                  style={{
-                    width: 96,
-                    height: 96,
-                    backgroundColor: '#F1F5F9',
-                    borderRadius: 12,
-                    overflow: 'hidden',
-                  }}
-                >
-                  {previewListing.images?.[0]?.storagePath ? (
-                    <Image
-                      source={{ uri: previewListing.images[0].storagePath }}
-                      style={{ width: 96, height: 96 }}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <View style={{ flex: 1, backgroundColor: colors.graphite300, opacity: 0.3 }} />
-                  )}
-                </View>
-                {/* Heart button overlay */}
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 4,
-                    right: 4,
-                    width: 28,
-                    height: 28,
-                    backgroundColor: 'rgba(255,255,255,0.9)',
-                    borderRadius: 9999,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 1 },
-                    shadowOpacity: 0.05,
-                    shadowRadius: 2,
-                    elevation: 2,
-                  }}
-                >
-                  <Ionicons name="heart" size={10} color="#F43F5E" />
-                </View>
+            <View style={s.section}>
+              <Text style={s.label}>Location</Text>
+              <Pressable feel="chip" style={[s.field, s.row, { paddingHorizontal: z(14) }]} onPress={() => setPickingCity(true)} accessibilityRole="button">
+                <Icon name="location" box={16} color={ob.blue} />
+                <Text style={[s.input, { flex: 1 }]}>{city ?? 'All cities'}</Text>
+                <Icon name="chevronDown" box={14} color={ob.secondary} />
+              </Pressable>
+            </View>
+            <View style={s.section}>
+              <Text style={s.label}>Daily Price (PKR)</Text>
+              <View style={s.range}>
+                <View style={{ flex: 1 }}>{money('min', 'Rs. Min')}</View>
+                <Text style={s.dash}>–</Text>
+                <View style={{ flex: 1 }}>{money('max', 'Rs. Max')}</View>
               </View>
-
-              {/* Details */}
-              <View style={{ flex: 1, justifyContent: 'space-between' }}>
-                {/* Owner name */}
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Text
-                    style={{
-                      fontFamily: fontFamilies.inter.bold,
-                      fontSize: rf(10),
-                      lineHeight: rf(15),
-                      letterSpacing: 0.5,
-                      textTransform: 'uppercase',
-                      color: colors.iceBlue,
-                    }}
-                  >
-                    {owner?.fullName ?? 'Owner'}
-                  </Text>
-                  <Ionicons name="checkmark-circle" size={10} color={colors.iceBlue} />
-                </View>
-
-                {/* Listing name */}
-                <Text
-                  numberOfLines={2}
-                  style={{
-                    fontFamily: fontFamilies.inter.bold,
-                    fontSize: rf(16),
-                    lineHeight: rf(20),
-                    color: '#0F172A',
-                  }}
-                >
-                  {gear?.name ?? 'Listing'}
-                </Text>
-
-                {/* Rating row */}
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 0 }}>
-                  <Ionicons name="star" size={13.5} color="#FACC15" />
-                  <Text
-                    style={{
-                      fontFamily: fontFamilies.inter.bold,
-                      fontSize: rf(12),
-                      lineHeight: rf(16),
-                      letterSpacing: 0.028,
-                      color: '#1E293B',
-                      marginLeft: 4,
-                    }}
-                  >
-                    {owner?.ratingAverage?.toFixed(1) ?? '5.0'}
-                  </Text>
-                  <Text
-                    style={{
-                      fontFamily: fontFamilies.inter.regular,
-                      fontSize: rf(12),
-                      lineHeight: rf(16),
-                      color: '#94A3B8',
-                      marginLeft: 4,
-                    }}
-                  >
-                    ({owner?.ratingCount ?? 0} reviews)
-                  </Text>
-                </View>
-
-                {/* Price + View button */}
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text
-                    style={{
-                      fontFamily: fontFamilies.inter.bold,
-                      fontSize: rf(18),
-                      lineHeight: rf(28),
-                      letterSpacing: -0.019,
-                      color: '#0F172A',
-                    }}
-                  >
-                    {formatMoney(previewListing.dailyPrice)}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={() => onListingPress(previewListing.id)}
-                    style={{
-                      paddingHorizontal: 20,
-                      paddingVertical: 12,
-                      backgroundColor: '#0F172A',
-                      borderRadius: 12,
-                      shadowColor: '#E2E8F0',
-                      shadowOffset: { width: 0, height: 10 },
-                      shadowOpacity: 0.3,
-                      shadowRadius: 15,
-                      elevation: 4,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: fontFamilies.inter.bold,
-                        fontSize: rf(14),
-                        lineHeight: rf(20),
-                        letterSpacing: 0.012,
-                        color: colors.white,
-                      }}
+            </View>
+            <View style={s.section}>
+              <Text style={s.label}>Dates</Text>
+              <View style={s.range}>
+                {(['From', 'To'] as const).map((side, i) => (
+                  <React.Fragment key={side}>
+                    {i === 1 ? <Text style={s.dash}>–</Text> : null}
+                    <Pressable feel="chip"
+                      style={[s.field, s.row, { flex: 1 }]}
+                      onPress={() => setPickingDates((v) => !v)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${side} date`}
                     >
-                      View
+                      <Icon name="calendar" box={15} size={18} color={ob.secondary} />
+                      <Text style={[s.input, !(i === 0 ? draft.startDate : draft.endDate) && { color: ob.secondary }]}>
+                      {(i === 0 ? draft.startDate : draft.endDate) || side}
                     </Text>
-                  </TouchableOpacity>
-                </View>
+                    </Pressable>
+                  </React.Fragment>
+                ))}
               </View>
+              {pickingDates ? (
+                <RentalCalendar
+                  startDate={draft.startDate ?? ''}
+                  endDate={draft.endDate ?? ''}
+                  onChange={(start, end) => draft.setDates(start, end)}
+                />
+              ) : null}
             </View>
-          </View>
+            <View style={s.section}>
+              <Text style={s.label}>Grade</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+                {([null, 'b', 'a', 'c'] as const).map((grade) => {
+                  const on = grade ? f.grades.includes(grade) : f.grades.length === 0;
+                  const color = grade ? GRADE_COLORS[grade] : { fg: ob.secondary, bg: ob.field };
+                  return (
+                    <Pressable feel="chip"
+                      key={grade ?? 'all'}
+                      onPress={() =>
+                        setF({
+                          ...f,
+                          grades: !grade ? [] : on ? f.grades.filter((g) => g !== grade) : [...f.grades, grade],
+                        })
+                      }
+                      style={[s.grade, { backgroundColor: color.bg, borderColor: on && grade ? color.fg : 'transparent' }]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                    >
+                      <Text style={[s.gradeText, { color: color.fg }]}>
+                        {grade ? `Grade ${grade.toUpperCase()}` : 'All Grades'}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+
+            <View style={s.range}>
+              <Pressable
+                style={s.clear}
+                onPress={() => {
+                  setF(NO_FILTERS);
+                  draft.setDates('', '');
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={s.clearText}>Clear all</Text>
+              </Pressable>
+              <PrimaryButton
+                title={`Show ${count} result${count === 1 ? '' : 's'}`}
+                onPress={() => onApply(f)}
+                style={{ width: z(200) }}
+              />
+            </View>
+          </ScrollView>
         </View>
-      )}
-    </View>
+    </Sheet>
   );
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────────
-function countActiveFilters(f: FilterState): number {
-  let count = 0;
-  if (f.minPrice !== undefined) count++;
-  if (f.maxPrice !== undefined) count++;
-  if (f.maxDeposit !== undefined) count++;
-  if (f.verifiedOwnersOnly) count++;
-  if (f.minRating !== undefined) count++;
-  count += f.conditions.length;
-  if (f.sort !== 'recommended') count++;
-  return count;
-}
+const s = createStyles({
+  root: { flex: 1, backgroundColor: page },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 20,
+    marginTop: 14,
+    height: 48,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    ...fill.control,
+    ...shadows.soft,
+    ...glass(8),
+  },
+  number: { ...({ outlineStyle: 'none' } as object), width: '100%', fontFamily: font.regular, fontSize: 14, color: ob.text },
+  input: { ...({ outlineStyle: 'none' } as object), flex: 1, minWidth: 0, fontFamily: font.medium, fontSize: 14, color: ob.text },
+  meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingTop: 14 },
+  count: { flex: 1, fontFamily: font.medium, fontSize: 13, color: ob.secondary },
+  sort: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 28, paddingHorizontal: 10, borderRadius: 999, ...fill.control, ...shadows.soft, ...glass(8) },
+  sortText: { fontFamily: font.medium, fontSize: 12, color: ob.text },
+  sortMenu: { alignSelf: 'flex-end', marginRight: 20, marginTop: 4, borderRadius: 12, borderWidth: 1, borderColor: ob.border, backgroundColor: ob.white, minWidth: 170 },
+  sortItem: { paddingHorizontal: 14, paddingVertical: 10 },
+  sortItemText: { fontFamily: font.semiBold, fontSize: 13, color: ob.text },
+  list: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 13, paddingTop: 7, paddingBottom: 32 },
+  empty: { width: '100%', textAlign: 'center', marginTop: 48, fontFamily: font.regular, fontSize: 13, color: ob.secondary },
+  sheet: { width: '100%', maxWidth: 480, maxHeight: '90%', alignSelf: 'center', backgroundColor: ob.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, ...shadows.sheet },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: '#D1D1D6' },
+  section: { gap: 8 },
+  spread: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sheetTitle: { fontFamily: font.bold, fontSize: 19, color: ob.text },
+  label: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 17, color: ob.text },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  range: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  field: { height: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: ob.border, backgroundColor: ob.field },
+  dash: { fontFamily: font.medium, fontSize: 14, color: ob.secondary },
+  grade: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 23, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1 },
+  gradeText: { fontFamily: font.semiBold, fontSize: 12 },
+  clear: { flex: 1, height: 48, paddingHorizontal: 16, borderRadius: 12, ...fill.quiet, ...shadows.chip, ...glass(10), alignItems: 'center', justifyContent: 'center' },
+  clearText: { fontFamily: font.medium, fontSize: 15, color: ob.text },
+});

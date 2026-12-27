@@ -1,215 +1,97 @@
 import React from 'react';
-import { View, Text } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme/spacing';
-import { AlpinePressable } from './AlpinePressable';
-import { Avatar } from './Avatar';
+import { Text, View } from 'react-native';
+import { Tap as Pressable } from '../motion';
+import { Initials } from '../../features/chat/ui';
 import { fontFamilies } from '../../theme/typography';
-import { rf } from '../../theme/responsiveFont';
-import { formatRelativeTime } from '../../utils/format';
+import { formatDayDivider, formatPresence, formatRelativeTime } from '../../utils/format';
+import { createStyles } from '../../theme/scale';
 import type { Conversation } from '../../types/message';
 
-/** Matches the notification-bell red on the dashboard. */
-const UNREAD_RED = '#EF4444';
+const font = fontFamilies.inter;
 
 interface ConversationCardProps {
   conversation: Conversation;
   onPress?: () => void;
-  /** Long-press enters selection mode. */
-  onLongPress?: () => void;
-  /** True while the list is in selection mode — shows the tick circles. */
-  selectionMode?: boolean;
-  /** True when this card is checked in selection mode. */
-  selected?: boolean;
   testID?: string;
 }
 
-/**
- * A conversation thread in the Chat tab — a borderless, person-first list row.
- *
- * Hierarchy (one line each, scan-friendly) — a definite gray ramp on white:
- *   1. Owner name       → textPrimary  (near-black, bold, largest)
- *   2. Gear + context   → graphite700  (dark, medium)
- *   3. Message preview  → textSecondary (mid gray, regular)
- *   4. Timestamp        → textSecondary (mid gray, but tiny mono → lightest)
- * Separation comes from spacing, not borders.
- */
+/** "2m" today, then "Yesterday", then "Dec 12". */
+function whenLabel(value: string): string {
+  const date = new Date(value);
+  if (Date.now() - date.getTime() < 86400000) return formatRelativeTime(value).replace(' ago', '');
+  const day = formatDayDivider(value);
+  if (day === 'Yesterday') return day;
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+/** A chat in the inbox (Figma "08 Final" thread card). */
 export function ConversationCard({
   conversation,
   onPress,
-  onLongPress,
-  selectionMode = false,
-  selected = false,
   testID,
 }: ConversationCardProps) {
-  const { colors } = useTheme();
-  const { otherParty, listingName, contextLabel, lastMessage, unreadCount } = conversation;
-  const hasUnread = unreadCount > 0;
-
-  const unreadLabel = unreadCount > 9 ? '9+' : String(unreadCount);
+  const { otherParty, listingName, lastMessage, unreadCount } = conversation;
+  const unread = unreadCount > 0;
+  const online = formatPresence(otherParty.lastActiveAt)?.isOnline;
 
   return (
-    <AlpinePressable
+    <Pressable feel="card"
       onPress={onPress}
-      onLongPress={onLongPress}
-      // Keep the selected tint while pressed — don't let the press state wash it out.
-      pressedStyle={{ backgroundColor: selected ? colors.titanium100 : colors.surface }}
-      style={{
-        paddingVertical: spacing.md,
-        paddingHorizontal: spacing.xs,
-        // Selection mode tints the whole row so the checked state reads at a glance.
-        backgroundColor: selected ? colors.titanium100 : undefined,
-      }}
+      style={s.card}
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={`${unreadCount > 0 ? `${unreadCount} unread messages. ` : ''}Conversation with ${otherParty.fullName} about ${listingName}`}
-      accessibilityState={{ selected: selectionMode ? selected : undefined }}
+      accessibilityLabel={`${unread ? `${unreadCount} unread messages. ` : ''}Conversation with ${otherParty.fullName} about ${listingName}`}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        {/* ── Owner avatar — left column. In selection mode the tick sits
-             on the avatar's bottom-right corner. ──────────────────── */}
-        <View>
-          <Avatar
-            uri={otherParty.avatarUrl}
-            name={otherParty.fullName}
-            size={48}
-            accessibilityLabel={`${otherParty.fullName}'s avatar`}
-          />
-          {selectionMode && (
-            <View
-              style={{
-                position: 'absolute',
-                right: -2,
-                bottom: -2,
-                width: 20,
-                height: 20,
-                borderRadius: 10,
-                borderWidth: 2,
-                borderColor: selected ? colors.white : colors.graphite300,
-                backgroundColor: selected ? colors.primary : colors.white,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              accessibilityLabel={selected ? 'Selected' : 'Not selected'}
-            >
-              {selected && (
-                <Text
-                  style={{
-                    fontFamily: fontFamilies.inter.bold,
-                    fontSize: rf(10),
-                    lineHeight: rf(12),
-                    color: colors.white,
-                  }}
-                >
-                  ✓
-                </Text>
-              )}
+      <View>
+        <Initials name={otherParty.fullName} id={otherParty.id} />
+        {online ? <View style={s.online} /> : null}
+      </View>
+      <View style={s.column}>
+        <View style={s.row}>
+          <Text numberOfLines={1} style={unread ? s.nameUnread : s.name}>
+            {otherParty.fullName}
+          </Text>
+          {lastMessage && (
+            <Text style={unread ? s.whenUnread : s.when}>{whenLabel(lastMessage.createdAt)}</Text>
+          )}
+        </View>
+        <View style={s.item}>
+          <Text numberOfLines={1} style={s.itemText}>
+            {listingName}
+          </Text>
+        </View>
+        <View style={s.row}>
+          <Text numberOfLines={1} style={unread ? s.previewUnread : s.preview}>
+            {lastMessage?.body ?? 'Tap to start the conversation'}
+          </Text>
+          {unread && (
+            <View style={s.badge}>
+              <Text style={s.badgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
             </View>
           )}
         </View>
-
-        {/* ── Text column ─────────────────────────────────────────── */}
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          {/* Row 1: owner name + unread circle hugging the name, timestamp right */}
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: spacing.xs,
-                flexShrink: 1,
-              }}
-            >
-              <Text
-                numberOfLines={1}
-                style={{
-                  flexShrink: 1,
-                  fontFamily: fontFamilies.spaceGrotesk.bold,
-                  fontSize: rf(14),
-                  lineHeight: rf(19),
-                  letterSpacing: -0.3,
-                  color: colors.textPrimary,
-                }}
-              >
-                {otherParty.fullName}
-              </Text>
-              {hasUnread && (
-                <View
-                  style={{
-                    minWidth: 18,
-                    height: 18,
-                    paddingHorizontal: 4,
-                    borderRadius: 9,
-                    backgroundColor: UNREAD_RED,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  accessibilityLabel={`${unreadCount} unread messages`}
-                >
-                  <Text
-                    style={{
-                      fontFamily: fontFamilies.inter.bold,
-                      fontSize: rf(9),
-                      lineHeight: rf(12),
-                      color: colors.white,
-                    }}
-                  >
-                    {unreadLabel}
-                  </Text>
-                </View>
-              )}
-            </View>
-            <View style={{ flex: 1 }} />
-            {lastMessage && (
-              <Text
-                numberOfLines={1}
-                style={{
-                  // Unread threads: heavier weight + theme black timestamp so
-                  // the card reads as "has new messages" at a glance.
-                  fontFamily: hasUnread
-                    ? fontFamilies.ibmPlexMono.semiBold
-                    : fontFamilies.ibmPlexMono.regular,
-                  fontSize: rf(8),
-                  lineHeight: rf(12),
-                  color: hasUnread ? colors.textPrimary : colors.textSecondary,
-                }}
-              >
-                {formatRelativeTime(lastMessage.createdAt)}
-              </Text>
-            )}
-          </View>
-
-          {/* Row 2: gear name + context — steps lighter on unread cards so the
-              black preview below stays the focal line, not an inversion. */}
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: fontFamilies.inter.medium,
-              fontSize: rf(12),
-              lineHeight: rf(17),
-              color: hasUnread ? colors.graphite500 : colors.graphite700,
-            }}
-          >
-            {listingName}
-            {contextLabel ? ` · ${contextLabel}` : ''}
-          </Text>
-
-          {/* Row 3: last message preview — heavier + theme black when unread */}
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: hasUnread
-                ? fontFamilies.inter.semiBold
-                : fontFamilies.inter.regular,
-              fontSize: rf(12),
-              lineHeight: rf(17),
-              color: hasUnread ? colors.textPrimary : colors.textSecondary,
-            }}
-          >
-            {lastMessage?.body ?? 'Tap to start the conversation'}
-          </Text>
-        </View>
       </View>
-    </AlpinePressable>
+    </Pressable>
   );
 }
+
+const when = { fontSize: 11.5 } as const;
+const preview = { flex: 1, fontSize: 13 } as const;
+const name = { flexShrink: 1, fontSize: 14.5, color: '#111827' } as const;
+
+const s = createStyles({
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16 },
+  online: { position: 'absolute', left: 34, top: 34, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: '#059669' },
+  column: { flex: 1, minWidth: 0, gap: 3 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  name: { ...name, fontFamily: font.semiBold },
+  nameUnread: { ...name, fontFamily: font.bold },
+  when: { ...when, fontFamily: font.regular, color: '#6B7280' },
+  whenUnread: { ...when, fontFamily: font.semiBold, color: '#1D4ED8' },
+  item: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: '#F4F6F9' },
+  itemText: { fontFamily: font.regular, fontSize: 11.5, color: '#6B7280' },
+  preview: { ...preview, fontFamily: font.regular, color: '#6B7280' },
+  previewUnread: { ...preview, fontFamily: font.medium, color: '#111827' },
+  badge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center' },
+  badgeText: { fontFamily: font.bold, fontSize: 11, color: '#FFFFFF' },
+});

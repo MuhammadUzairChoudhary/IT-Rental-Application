@@ -1,9 +1,10 @@
 import React, { useCallback, useImperativeHandle, useRef, useState } from 'react';
 import { View, Modal, Animated, TouchableWithoutFeedback, useWindowDimensions, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEdges } from '../../theme/edges';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme/spacing';
 import { motionDuration, motionEasing, usePrefersReducedMotion } from '../../theme/motion';
+import { z } from '../../theme/scale';
 
 export interface BottomSheetRef {
   open: () => void;
@@ -31,7 +32,7 @@ export const BottomSheet = React.forwardRef<BottomSheetRef, BottomSheetProps>(fu
   ref,
 ) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const insets = useEdges();
   const reducedMotion = usePrefersReducedMotion();
   const { height: windowHeight } = useWindowDimensions();
   const [isVisible, setIsVisible] = useState(false);
@@ -80,11 +81,14 @@ export const BottomSheet = React.forwardRef<BottomSheetRef, BottomSheetProps>(fu
 
   const sheetStyle: ViewStyle = {
     backgroundColor: colors.surfaceElevated,
-    borderTopLeftRadius: radius.bottomSheet,
-    borderTopRightRadius: radius.bottomSheet,
-    paddingBottom: insets.bottom + spacing.lg,
+    borderTopLeftRadius: z(radius.bottomSheet),
+    borderTopRightRadius: z(radius.bottomSheet),
+    paddingBottom: insets.bottom + z(spacing.lg),
     maxHeight: '80%',
     overflow: 'hidden',
+    width: '100%',
+    maxWidth: z(560),
+    alignSelf: 'center',
   };
 
   return (
@@ -101,10 +105,10 @@ export const BottomSheet = React.forwardRef<BottomSheetRef, BottomSheetProps>(fu
         </TouchableWithoutFeedback>
         <Animated.View style={[sheetStyle, { transform: [{ translateY }] }]} accessibilityViewIsModal>
           {/* Drag handle */}
-          <View style={{ alignItems: 'center', paddingTop: spacing.md, paddingBottom: spacing.xs }}>
-            <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.titanium100 }} />
+          <View style={{ alignItems: 'center', paddingTop: z(spacing.md), paddingBottom: z(spacing.xs) }}>
+            <View style={{ width: z(36), height: z(4), borderRadius: z(2), backgroundColor: colors.titanium100 }} />
           </View>
-          <View style={{ paddingHorizontal: spacing.lg }}>{children}</View>
+          <View style={{ paddingHorizontal: z(spacing.lg) }}>{children}</View>
         </Animated.View>
       </View>
     </Modal>

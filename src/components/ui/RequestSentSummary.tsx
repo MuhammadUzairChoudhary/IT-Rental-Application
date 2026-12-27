@@ -9,6 +9,7 @@ import { Divider } from './Divider';
 import { Card } from './Card';
 import type { Rental } from '../../types/rental';
 import { formatDateRange } from '../../utils/format';
+import { z } from '../../theme/scale';
 
 interface RequestSentSummaryProps {
   rental: Rental;
@@ -21,22 +22,22 @@ export function RequestSentSummary({ rental, testID }: RequestSentSummaryProps) 
   const listing = rental.listing;
 
   return (
-    <View style={{ gap: spacing.xxl }} testID={testID}>
+    <View style={{ gap: z(spacing.xxl) }} testID={testID}>
       {/* Success icon & message */}
-      <View style={{ alignItems: 'center', gap: spacing.md }}>
+      <View style={{ alignItems: 'center', gap: z(spacing.md) }}>
         <View
           style={{
-            width: 64,
-            height: 64,
-            borderRadius: 32,
+            width: z(64),
+            height: z(64),
+            borderRadius: z(32),
             backgroundColor: colors.successBackground,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Ionicons name="checkmark-circle" size={40} color={colors.success} />
+          <Ionicons name="checkmark-circle" size={z(40)} color={colors.success} />
         </View>
-        <View style={{ alignItems: 'center', gap: spacing.xs }}>
+        <View style={{ alignItems: 'center', gap: z(spacing.xs) }}>
           <AppText variant="titleLarge">Request sent</AppText>
           <AppText variant="bodyMedium" color="textSecondary" align="center">
             Waiting for the owner to respond
@@ -46,7 +47,7 @@ export function RequestSentSummary({ rental, testID }: RequestSentSummaryProps) 
 
       {/* Reference */}
       <Card>
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: z(spacing.md) }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <AppText variant="bodySmall" color="textTertiary">
               Reference
@@ -87,7 +88,7 @@ export function RequestSentSummary({ rental, testID }: RequestSentSummaryProps) 
       </Card>
 
       {/* Next steps */}
-      <View style={{ gap: spacing.sm }}>
+      <View style={{ gap: z(spacing.sm) }}>
         <AppText variant="titleSmall">Next steps</AppText>
         <AppText variant="bodyMedium" color="textSecondary">
           The owner usually responds within a few hours. You'll be notified when your request is

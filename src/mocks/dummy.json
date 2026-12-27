@@ -1,0 +1,2170 @@
+{
+ "listings": [
+  {
+   "n": 1,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "Dell",
+   "model": "Latitude 7420",
+   "name": "Dell Latitude 7420",
+   "about": "Dell Latitude 7420 in excellent condition. Tested at the shop before every rental.",
+   "daily": 180000,
+   "deposit": 1500000,
+   "sale": 9500000,
+   "specs": {
+    "cpu": "Intel Core i7",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "14\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 1,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 2,
+   "owner": "user-3",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "Dell",
+   "model": "Inspiron 15",
+   "name": "Dell Inspiron 15",
+   "about": "Dell Inspiron 15 in good condition. Tested at the shop before every rental.",
+   "daily": 110000,
+   "deposit": 1000000,
+   "sale": 6200000,
+   "specs": {
+    "cpu": "Intel Core i3",
+    "ram": "8 GB",
+    "storage": "256 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "15.6\"",
+    "os": "Windows 11 Home"
+   },
+   "stock": 2,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 3,
+   "owner": "user-4",
+   "area": "G-10, Islamabad",
+   "category": "laptops",
+   "brand": "Dell",
+   "model": "XPS 15",
+   "name": "Dell XPS 15",
+   "about": "Dell XPS 15 in excellent condition. Tested at the shop before every rental.",
+   "daily": 320000,
+   "deposit": 3500000,
+   "sale": null,
+   "specs": {
+    "cpu": "Intel Core i7",
+    "ram": "32 GB",
+    "storage": "1 TB SSD",
+    "gpu": "NVIDIA RTX 4050",
+    "screenSize": "15.6\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 3,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 4,
+   "owner": "user-5",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "HP",
+   "model": "ProBook 450",
+   "name": "HP ProBook 450",
+   "about": "HP ProBook 450 in fair condition. Tested at the shop before every rental.",
+   "daily": 140000,
+   "deposit": 1200000,
+   "sale": 7800000,
+   "specs": {
+    "cpu": "Intel Core i5",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "15.6\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 5,
+   "condition": "c",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 5,
+   "owner": "user-6",
+   "area": "Gulberg, Lahore",
+   "category": "laptops",
+   "brand": "HP",
+   "model": "ZBook Fury",
+   "name": "HP ZBook Fury",
+   "about": "HP ZBook Fury in excellent condition. Tested at the shop before every rental.",
+   "daily": 380000,
+   "deposit": 4000000,
+   "sale": null,
+   "specs": {
+    "cpu": "Intel Core i9",
+    "ram": "64 GB",
+    "storage": "2 TB SSD",
+    "gpu": "NVIDIA RTX 4070",
+    "screenSize": "16\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 8,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 6,
+   "owner": "user-7",
+   "area": "Saddar, Karachi",
+   "category": "laptops",
+   "brand": "HP",
+   "model": "Victus 16",
+   "name": "HP Victus 16",
+   "about": "HP Victus 16 in good condition. Tested at the shop before every rental.",
+   "daily": 260000,
+   "deposit": 3000000,
+   "sale": 16500000,
+   "specs": {
+    "cpu": "AMD Ryzen 7",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "NVIDIA RTX 4060",
+    "screenSize": "16\"",
+    "os": "Windows 11 Home"
+   },
+   "stock": 1,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 7,
+   "owner": "user-8",
+   "area": "Saddar, Rawalpindi",
+   "category": "laptops",
+   "brand": "Lenovo",
+   "model": "ThinkPad E14",
+   "name": "Lenovo ThinkPad E14",
+   "about": "Lenovo ThinkPad E14 in excellent condition. Tested at the shop before every rental.",
+   "daily": 130000,
+   "deposit": 1200000,
+   "sale": 7000000,
+   "specs": {
+    "cpu": "AMD Ryzen 5",
+    "ram": "8 GB",
+    "storage": "256 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "14\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 2,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 8,
+   "owner": "user-9",
+   "area": "University Road, Peshawar",
+   "category": "laptops",
+   "brand": "Lenovo",
+   "model": "Legion 5 Pro",
+   "name": "Lenovo Legion 5 Pro",
+   "about": "Lenovo Legion 5 Pro in good condition. Tested at the shop before every rental.",
+   "daily": 300000,
+   "deposit": 3500000,
+   "sale": 21000000,
+   "specs": {
+    "cpu": "AMD Ryzen 7",
+    "ram": "32 GB",
+    "storage": "1 TB SSD",
+    "gpu": "NVIDIA RTX 4060",
+    "screenSize": "16\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 3,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 9,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "Lenovo",
+   "model": "Yoga Slim 7",
+   "name": "Lenovo Yoga Slim 7",
+   "about": "Lenovo Yoga Slim 7 in excellent condition. Tested at the shop before every rental.",
+   "daily": 190000,
+   "deposit": 1800000,
+   "sale": null,
+   "specs": {
+    "cpu": "Intel Core i7",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "14\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 5,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 10,
+   "owner": "user-3",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "Asus",
+   "model": "ZenBook 14",
+   "name": "Asus ZenBook 14",
+   "about": "Asus ZenBook 14 in fair condition. Tested at the shop before every rental.",
+   "daily": 170000,
+   "deposit": 1500000,
+   "sale": 10500000,
+   "specs": {
+    "cpu": "Intel Core i5",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "14\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 8,
+   "condition": "c",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 11,
+   "owner": "user-4",
+   "area": "G-10, Islamabad",
+   "category": "laptops",
+   "brand": "Asus",
+   "model": "TUF Gaming F15",
+   "name": "Asus TUF Gaming F15",
+   "about": "Asus TUF Gaming F15 in excellent condition. Tested at the shop before every rental.",
+   "daily": 240000,
+   "deposit": 2500000,
+   "sale": 15000000,
+   "specs": {
+    "cpu": "Intel Core i7",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "NVIDIA RTX 3050",
+    "screenSize": "15.6\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 1,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 12,
+   "owner": "user-5",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "Acer",
+   "model": "Aspire 5",
+   "name": "Acer Aspire 5",
+   "about": "Acer Aspire 5 in good condition. Tested at the shop before every rental.",
+   "daily": 100000,
+   "deposit": 900000,
+   "sale": 5500000,
+   "specs": {
+    "cpu": "Intel Core i5",
+    "ram": "8 GB",
+    "storage": "256 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "15.6\"",
+    "os": "Windows 11 Home"
+   },
+   "stock": 2,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 13,
+   "owner": "user-6",
+   "area": "Gulberg, Lahore",
+   "category": "desktops",
+   "brand": "Dell",
+   "model": "Precision 3660 Tower",
+   "name": "Dell Precision 3660 Tower",
+   "about": "Dell Precision 3660 Tower in excellent condition. Tested at the shop before every rental.",
+   "daily": 280000,
+   "deposit": 3000000,
+   "sale": null,
+   "specs": {
+    "cpu": "Intel Core i7",
+    "ram": "32 GB",
+    "storage": "1 TB SSD",
+    "gpu": "NVIDIA RTX 3060",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 3,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 14,
+   "owner": "user-7",
+   "area": "Saddar, Karachi",
+   "category": "desktops",
+   "brand": "HP",
+   "model": "EliteDesk 800",
+   "name": "HP EliteDesk 800",
+   "about": "HP EliteDesk 800 in good condition. Tested at the shop before every rental.",
+   "daily": 120000,
+   "deposit": 1200000,
+   "sale": 5800000,
+   "specs": {
+    "cpu": "Intel Core i5",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 5,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 15,
+   "owner": "user-8",
+   "area": "Saddar, Rawalpindi",
+   "category": "desktops",
+   "brand": "Lenovo",
+   "model": "ThinkCentre M90",
+   "name": "Lenovo ThinkCentre M90",
+   "about": "Lenovo ThinkCentre M90 in excellent condition. Tested at the shop before every rental.",
+   "daily": 110000,
+   "deposit": 1000000,
+   "sale": 5200000,
+   "specs": {
+    "cpu": "Intel Core i5",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 8,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 16,
+   "owner": "user-9",
+   "area": "University Road, Peshawar",
+   "category": "desktops",
+   "brand": "Asus",
+   "model": "ROG Strix G16CH",
+   "name": "Asus ROG Strix G16CH",
+   "about": "Asus ROG Strix G16CH in fair condition. Tested at the shop before every rental.",
+   "daily": 350000,
+   "deposit": 4000000,
+   "sale": 26000000,
+   "specs": {
+    "cpu": "Intel Core i7",
+    "ram": "32 GB",
+    "storage": "2 TB SSD",
+    "gpu": "NVIDIA RTX 4070",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 1,
+   "condition": "c",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 17,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "desktops",
+   "brand": "Apple",
+   "model": "Mac mini M2",
+   "name": "Apple Mac mini M2",
+   "about": "Apple Mac mini M2 in excellent condition. Tested at the shop before every rental.",
+   "daily": 220000,
+   "deposit": 2500000,
+   "sale": 12500000,
+   "specs": {
+    "cpu": "Apple M2/M4",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "os": "macOS"
+   },
+   "stock": 2,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 18,
+   "owner": "user-3",
+   "area": "Blue Area, Islamabad",
+   "category": "monitors",
+   "brand": "Dell",
+   "model": "UltraSharp U2723QE",
+   "name": "Dell UltraSharp U2723QE",
+   "about": "Dell UltraSharp U2723QE in good condition. Tested at the shop before every rental.",
+   "daily": 80000,
+   "deposit": 1000000,
+   "sale": 7500000,
+   "specs": {
+    "screenSize": "27\"",
+    "resolution": "4K UHD",
+    "panelType": "IPS",
+    "refreshRate": "60 Hz",
+    "ports": "USB-C + HDMI"
+   },
+   "stock": 3,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 19,
+   "owner": "user-4",
+   "area": "G-10, Islamabad",
+   "category": "monitors",
+   "brand": "LG",
+   "model": "34 Ultrawide 34WP65C",
+   "name": "LG 34 Ultrawide 34WP65C",
+   "about": "LG 34 Ultrawide 34WP65C in excellent condition. Tested at the shop before every rental.",
+   "daily": 90000,
+   "deposit": 1200000,
+   "sale": null,
+   "specs": {
+    "screenSize": "34\" Ultrawide",
+    "resolution": "1440p QHD",
+    "panelType": "VA",
+    "refreshRate": "144 Hz",
+    "ports": "HDMI + DP"
+   },
+   "stock": 5,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 20,
+   "owner": "user-5",
+   "area": "Blue Area, Islamabad",
+   "category": "monitors",
+   "brand": "Samsung",
+   "model": "Odyssey G5",
+   "name": "Samsung Odyssey G5",
+   "about": "Samsung Odyssey G5 in good condition. Tested at the shop before every rental.",
+   "daily": 70000,
+   "deposit": 900000,
+   "sale": 5800000,
+   "specs": {
+    "screenSize": "32\"",
+    "resolution": "1440p QHD",
+    "panelType": "VA",
+    "refreshRate": "165 Hz",
+    "ports": "HDMI + DP"
+   },
+   "stock": 8,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 21,
+   "owner": "user-6",
+   "area": "Gulberg, Lahore",
+   "category": "monitors",
+   "brand": "HP",
+   "model": "P24h G5",
+   "name": "HP P24h G5",
+   "about": "HP P24h G5 in excellent condition. Tested at the shop before every rental.",
+   "daily": 35000,
+   "deposit": 400000,
+   "sale": 2400000,
+   "specs": {
+    "screenSize": "24\"",
+    "resolution": "1080p FHD",
+    "panelType": "IPS",
+    "refreshRate": "75 Hz",
+    "ports": "HDMI + DP"
+   },
+   "stock": 1,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 22,
+   "owner": "user-7",
+   "area": "Saddar, Karachi",
+   "category": "monitors",
+   "brand": "BenQ",
+   "model": "GW2280",
+   "name": "BenQ GW2280",
+   "about": "BenQ GW2280 in fair condition. Tested at the shop before every rental.",
+   "daily": 30000,
+   "deposit": 350000,
+   "sale": 1900000,
+   "specs": {
+    "screenSize": "22\"",
+    "resolution": "1080p FHD",
+    "panelType": "VA",
+    "refreshRate": "60 Hz",
+    "ports": "HDMI only"
+   },
+   "stock": 2,
+   "condition": "c",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 23,
+   "owner": "user-8",
+   "area": "Saddar, Rawalpindi",
+   "category": "monitors",
+   "brand": "Asus",
+   "model": "ProArt PA278CV",
+   "name": "Asus ProArt PA278CV",
+   "about": "Asus ProArt PA278CV in excellent condition. Tested at the shop before every rental.",
+   "daily": 85000,
+   "deposit": 1100000,
+   "sale": null,
+   "specs": {
+    "screenSize": "27\"",
+    "resolution": "1440p QHD",
+    "panelType": "IPS",
+    "refreshRate": "75 Hz",
+    "ports": "USB-C + HDMI"
+   },
+   "stock": 3,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 24,
+   "owner": "user-9",
+   "area": "University Road, Peshawar",
+   "category": "projectors",
+   "brand": "Epson",
+   "model": "EB-FH52",
+   "name": "Epson EB-FH52",
+   "about": "Epson EB-FH52 in good condition. Tested at the shop before every rental.",
+   "daily": 300000,
+   "deposit": 2000000,
+   "sale": null,
+   "specs": {
+    "brightness": "4,000+ Lumens",
+    "resolution": "1080p FHD",
+    "throwType": "Standard Throw",
+    "connectivity": "HDMI + Wireless"
+   },
+   "stock": 5,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 25,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "projectors",
+   "brand": "BenQ",
+   "model": "MW560",
+   "name": "BenQ MW560",
+   "about": "BenQ MW560 in excellent condition. Tested at the shop before every rental.",
+   "daily": 200000,
+   "deposit": 1500000,
+   "sale": 11000000,
+   "specs": {
+    "brightness": "3,500 Lumens",
+    "resolution": "720p HD",
+    "throwType": "Standard Throw",
+    "connectivity": "HDMI + VGA"
+   },
+   "stock": 8,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 26,
+   "owner": "user-3",
+   "area": "Blue Area, Islamabad",
+   "category": "projectors",
+   "brand": "ViewSonic",
+   "model": "PA503S",
+   "name": "ViewSonic PA503S",
+   "about": "ViewSonic PA503S in good condition. Tested at the shop before every rental.",
+   "daily": 160000,
+   "deposit": 1200000,
+   "sale": 7200000,
+   "specs": {
+    "brightness": "3,500 Lumens",
+    "resolution": "720p HD",
+    "throwType": "Standard Throw",
+    "connectivity": "HDMI + VGA"
+   },
+   "stock": 1,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 27,
+   "owner": "user-4",
+   "area": "G-10, Islamabad",
+   "category": "projectors",
+   "brand": "Sony",
+   "model": "VPL-EW575",
+   "name": "Sony VPL-EW575",
+   "about": "Sony VPL-EW575 in excellent condition. Tested at the shop before every rental.",
+   "daily": 340000,
+   "deposit": 3000000,
+   "sale": null,
+   "specs": {
+    "brightness": "4,000+ Lumens",
+    "resolution": "1080p FHD",
+    "throwType": "Short Throw",
+    "connectivity": "HDMI + USB-C"
+   },
+   "stock": 2,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 28,
+   "owner": "user-5",
+   "area": "Blue Area, Islamabad",
+   "category": "printers",
+   "brand": "HP",
+   "model": "LaserJet Pro M404dn",
+   "name": "HP LaserJet Pro M404dn",
+   "about": "HP LaserJet Pro M404dn in fair condition. Tested at the shop before every rental.",
+   "daily": 90000,
+   "deposit": 800000,
+   "sale": 4800000,
+   "specs": {
+    "printerType": "Laser",
+    "printOutput": "Monochrome (B&W)",
+    "duplex": "Auto Duplex",
+    "connectivity": "Ethernet + Wi-Fi + USB"
+   },
+   "stock": 3,
+   "condition": "c",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 29,
+   "owner": "user-6",
+   "area": "Gulberg, Lahore",
+   "category": "printers",
+   "brand": "Canon",
+   "model": "PIXMA G3010",
+   "name": "Canon PIXMA G3010",
+   "about": "Canon PIXMA G3010 in excellent condition. Tested at the shop before every rental.",
+   "daily": 60000,
+   "deposit": 500000,
+   "sale": 3200000,
+   "specs": {
+    "printerType": "Ink Tank",
+    "printOutput": "Color",
+    "duplex": "Manual Duplex",
+    "connectivity": "Wi-Fi + USB"
+   },
+   "stock": 5,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 30,
+   "owner": "user-7",
+   "area": "Saddar, Karachi",
+   "category": "printers",
+   "brand": "Epson",
+   "model": "EcoTank L3250",
+   "name": "Epson EcoTank L3250",
+   "about": "Epson EcoTank L3250 in good condition. Tested at the shop before every rental.",
+   "daily": 65000,
+   "deposit": 500000,
+   "sale": 3800000,
+   "specs": {
+    "printerType": "Ink Tank",
+    "printOutput": "Color",
+    "duplex": "Manual Duplex",
+    "connectivity": "Wi-Fi + USB"
+   },
+   "stock": 8,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 31,
+   "owner": "user-8",
+   "area": "Saddar, Rawalpindi",
+   "category": "printers",
+   "brand": "Brother",
+   "model": "HL-L2350DW",
+   "name": "Brother HL-L2350DW",
+   "about": "Brother HL-L2350DW in excellent condition. Tested at the shop before every rental.",
+   "daily": 70000,
+   "deposit": 600000,
+   "sale": 3600000,
+   "specs": {
+    "printerType": "Laser",
+    "printOutput": "Monochrome (B&W)",
+    "duplex": "Auto Duplex",
+    "connectivity": "Wi-Fi + USB"
+   },
+   "stock": 1,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 32,
+   "owner": "user-9",
+   "area": "University Road, Peshawar",
+   "category": "networking",
+   "brand": "TP-Link",
+   "model": "Deco X50 Mesh (3 pack)",
+   "name": "TP-Link Deco X50 Mesh (3 pack)",
+   "about": "TP-Link Deco X50 Mesh (3 pack) in good condition. Tested at the shop before every rental.",
+   "daily": 70000,
+   "deposit": 800000,
+   "sale": 4200000,
+   "specs": {
+    "wifiStandard": "Wi-Fi 6 (AX)",
+    "coverage": "3,500+ sq ft"
+   },
+   "stock": 2,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 33,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "networking",
+   "brand": "Cisco",
+   "model": "CBS250 24-Port Switch",
+   "name": "Cisco CBS250 24-Port Switch",
+   "about": "Cisco CBS250 24-Port Switch in excellent condition. Tested at the shop before every rental.",
+   "daily": 90000,
+   "deposit": 1200000,
+   "sale": null,
+   "specs": {
+    "ports": "24x Gigabit",
+    "type": "Managed switch"
+   },
+   "stock": 3,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 34,
+   "owner": "user-3",
+   "area": "Blue Area, Islamabad",
+   "category": "networking",
+   "brand": "Netgear",
+   "model": "Nighthawk M6 5G Router",
+   "name": "Netgear Nighthawk M6 5G Router",
+   "about": "Netgear Nighthawk M6 5G Router in fair condition. Tested at the shop before every rental.",
+   "daily": 120000,
+   "deposit": 1800000,
+   "sale": null,
+   "specs": {
+    "wifiStandard": "5G + Wi-Fi 6",
+    "battery": "13 hours"
+   },
+   "stock": 5,
+   "condition": "c",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 35,
+   "owner": "user-4",
+   "area": "G-10, Islamabad",
+   "category": "networking",
+   "brand": "Ubiquiti",
+   "model": "UniFi U6 Pro Access Point",
+   "name": "Ubiquiti UniFi U6 Pro Access Point",
+   "about": "Ubiquiti UniFi U6 Pro Access Point in excellent condition. Tested at the shop before every rental.",
+   "daily": 50000,
+   "deposit": 600000,
+   "sale": 3400000,
+   "specs": {
+    "wifiStandard": "Wi-Fi 6 (AX)",
+    "power": "PoE"
+   },
+   "stock": 8,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 36,
+   "owner": "user-5",
+   "area": "Blue Area, Islamabad",
+   "category": "audio_video",
+   "brand": "JBL",
+   "model": "PartyBox 310",
+   "name": "JBL PartyBox 310",
+   "about": "JBL PartyBox 310 in good condition. Tested at the shop before every rental.",
+   "daily": 220000,
+   "deposit": 1800000,
+   "sale": null,
+   "specs": {
+    "power": "240 W",
+    "battery": "18 hours"
+   },
+   "stock": 1,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 37,
+   "owner": "user-6",
+   "area": "Gulberg, Lahore",
+   "category": "audio_video",
+   "brand": "Sony",
+   "model": "SRS-XV900",
+   "name": "Sony SRS-XV900",
+   "about": "Sony SRS-XV900 in excellent condition. Tested at the shop before every rental.",
+   "daily": 250000,
+   "deposit": 2000000,
+   "sale": null,
+   "specs": {
+    "power": "Tower speaker",
+    "battery": "25 hours"
+   },
+   "stock": 2,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 38,
+   "owner": "user-7",
+   "area": "Saddar, Karachi",
+   "category": "audio_video",
+   "brand": "Anker",
+   "model": "Soundcore Motion X600",
+   "name": "Anker Soundcore Motion X600",
+   "about": "Anker Soundcore Motion X600 in good condition. Tested at the shop before every rental.",
+   "daily": 40000,
+   "deposit": 300000,
+   "sale": 2100000,
+   "specs": {
+    "power": "50 W",
+    "battery": "12 hours"
+   },
+   "stock": 3,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 39,
+   "owner": "user-8",
+   "area": "Saddar, Rawalpindi",
+   "category": "accessories",
+   "brand": "Logitech",
+   "model": "MX Keys Combo",
+   "name": "Logitech MX Keys Combo",
+   "about": "Logitech MX Keys Combo in excellent condition. Tested at the shop before every rental.",
+   "daily": 30000,
+   "deposit": 300000,
+   "sale": 2800000,
+   "specs": {
+    "connectivity": "Bluetooth + USB receiver"
+   },
+   "stock": 5,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 40,
+   "owner": "user-9",
+   "area": "University Road, Peshawar",
+   "category": "accessories",
+   "brand": "Razer",
+   "model": "DeathAdder V3",
+   "name": "Razer DeathAdder V3",
+   "about": "Razer DeathAdder V3 in fair condition. Tested at the shop before every rental.",
+   "daily": 20000,
+   "deposit": 150000,
+   "sale": 1400000,
+   "specs": {
+    "connectivity": "Wired USB"
+   },
+   "stock": 8,
+   "condition": "c",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 41,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "accessories",
+   "brand": "Logitech",
+   "model": "M720 Triathlon",
+   "name": "Logitech M720 Triathlon",
+   "about": "Logitech M720 Triathlon in excellent condition. Tested at the shop before every rental.",
+   "daily": 15000,
+   "deposit": 100000,
+   "sale": 900000,
+   "specs": {
+    "connectivity": "Bluetooth"
+   },
+   "stock": 1,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 42,
+   "owner": "user-3",
+   "area": "Blue Area, Islamabad",
+   "category": "other",
+   "brand": "Apple",
+   "model": "iPad Air M1",
+   "name": "Apple iPad Air M1",
+   "about": "Apple iPad Air M1 in good condition. Tested at the shop before every rental.",
+   "daily": 150000,
+   "deposit": 2000000,
+   "sale": 13500000,
+   "specs": {
+    "screenSize": "10.9\"",
+    "storage": "256 GB"
+   },
+   "stock": 2,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 43,
+   "owner": "user-4",
+   "area": "G-10, Islamabad",
+   "category": "other",
+   "brand": "Samsung",
+   "model": "Galaxy Tab S9",
+   "name": "Samsung Galaxy Tab S9",
+   "about": "Samsung Galaxy Tab S9 in excellent condition. Tested at the shop before every rental.",
+   "daily": 160000,
+   "deposit": 2000000,
+   "sale": null,
+   "specs": {
+    "screenSize": "11\"",
+    "storage": "128 GB"
+   },
+   "stock": 3,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 44,
+   "owner": "user-5",
+   "area": "Blue Area, Islamabad",
+   "category": "other",
+   "brand": "Dell",
+   "model": "PowerEdge T150 Server",
+   "name": "Dell PowerEdge T150 Server",
+   "about": "Dell PowerEdge T150 Server in good condition. Tested at the shop before every rental.",
+   "daily": 400000,
+   "deposit": 5000000,
+   "sale": null,
+   "specs": {
+    "cpu": "Intel Xeon E-2334",
+    "ram": "32 GB"
+   },
+   "stock": 5,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 101,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "Dell",
+   "model": "Latitude 5420",
+   "name": "Dell Latitude 5420",
+   "about": "Dell Latitude 5420 in good condition. Tested at the shop before every rental.",
+   "daily": 150000,
+   "deposit": 1500000,
+   "sale": 8500000,
+   "specs": {
+    "cpu": "Intel Core i5",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "14\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 5,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 102,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "HP",
+   "model": "EliteBook 850 G8",
+   "name": "HP EliteBook 850 G8",
+   "about": "HP EliteBook 850 G8 in excellent condition. Tested at the shop before every rental.",
+   "daily": 170000,
+   "deposit": 1500000,
+   "sale": 9200000,
+   "specs": {
+    "cpu": "Intel Core i7",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "15.6\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 3,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 103,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "laptops",
+   "brand": "Lenovo",
+   "model": "ThinkPad L14",
+   "name": "Lenovo ThinkPad L14",
+   "about": "Lenovo ThinkPad L14 in good condition. Tested at the shop before every rental.",
+   "daily": 120000,
+   "deposit": 1200000,
+   "sale": 6400000,
+   "specs": {
+    "cpu": "AMD Ryzen 5",
+    "ram": "16 GB",
+    "storage": "256 GB SSD",
+    "gpu": "Integrated",
+    "screenSize": "14\"",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 1,
+   "condition": "b",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 104,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "projectors",
+   "brand": "Epson",
+   "model": "EB-X06",
+   "name": "Epson EB-X06",
+   "about": "Epson EB-X06 in excellent condition. Tested at the shop before every rental.",
+   "daily": 200000,
+   "deposit": 1000000,
+   "sale": null,
+   "specs": {
+    "brightness": "3,500 Lumens",
+    "resolution": "720p HD",
+    "throwType": "Standard Throw",
+    "connectivity": "HDMI + VGA"
+   },
+   "stock": 2,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 105,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "monitors",
+   "brand": "Dell",
+   "model": "P2422H",
+   "name": "Dell P2422H",
+   "about": "Dell P2422H in excellent condition. Tested at the shop before every rental.",
+   "daily": 35000,
+   "deposit": 400000,
+   "sale": 2600000,
+   "specs": {
+    "screenSize": "24\"",
+    "resolution": "1080p FHD",
+    "panelType": "IPS",
+    "refreshRate": "60 Hz",
+    "ports": "HDMI + DP"
+   },
+   "stock": 10,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 106,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "printers",
+   "brand": "HP",
+   "model": "LaserJet M15w",
+   "name": "HP LaserJet M15w",
+   "about": "HP LaserJet M15w in fair condition. Tested at the shop before every rental.",
+   "daily": 50000,
+   "deposit": 400000,
+   "sale": 2200000,
+   "specs": {
+    "printerType": "Laser",
+    "printOutput": "Monochrome (B&W)",
+    "duplex": "Manual Duplex",
+    "connectivity": "Wi-Fi + USB"
+   },
+   "stock": 2,
+   "condition": "c",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 107,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "networking",
+   "brand": "TP-Link",
+   "model": "Archer AX55",
+   "name": "TP-Link Archer AX55",
+   "about": "TP-Link Archer AX55 in excellent condition. Tested at the shop before every rental.",
+   "daily": 30000,
+   "deposit": 300000,
+   "sale": 1800000,
+   "specs": {
+    "wifiStandard": "Wi-Fi 6 (AX)"
+   },
+   "stock": 4,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 108,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "audio_video",
+   "brand": "JBL",
+   "model": "Charge 5",
+   "name": "JBL Charge 5",
+   "about": "JBL Charge 5 in excellent condition. Tested at the shop before every rental.",
+   "daily": 45000,
+   "deposit": 400000,
+   "sale": null,
+   "specs": {
+    "battery": "20 hours"
+   },
+   "stock": 6,
+   "condition": "a",
+   "published": "published",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 109,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "desktops",
+   "brand": "Acer",
+   "model": "Veriton Desktop",
+   "name": "Acer Veriton Desktop",
+   "about": "Acer Veriton Desktop in good condition. Tested at the shop before every rental.",
+   "daily": 100000,
+   "deposit": 1000000,
+   "sale": 4800000,
+   "specs": {
+    "cpu": "Intel Core i5",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "gpu": "Integrated",
+    "os": "Windows 11 Pro"
+   },
+   "stock": 2,
+   "condition": "b",
+   "published": "draft",
+   "availability": "available",
+   "photos": [
+    "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=800&h=800&fit=crop&auto=format"
+   ]
+  },
+  {
+   "n": 110,
+   "owner": "user-1",
+   "area": "Blue Area, Islamabad",
+   "category": "accessories",
+   "brand": "Logitech",
+   "model": "MX Anywhere 3",
+   "name": "Logitech MX Anywhere 3",
+   "about": "Logitech MX Anywhere 3 in good condition. Tested at the shop before every rental.",
+   "daily": 15000,
+   "deposit": 150000,
+   "sale": 1200000,
+   "specs": {
+    "connectivity": "Bluetooth"
+   },
+   "stock": 1,
+   "condition": "b",
+   "published": "published",
+   "availability": "unavailable",
+   "photos": [
+    "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&h=800&fit=crop&auto=format",
+    "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800&h=800&fit=crop&auto=format"
+   ]
+  }
+ ],
+ "rentals": [
+  {
+   "n": 1,
+   "listing": 1,
+   "renter": "user-1",
+   "owner": "user-1",
+   "start": 3,
+   "end": 5,
+   "status": "request_sent",
+   "quantity": 1,
+   "use": "Client presentation",
+   "snapshot": null,
+   "charge": 540000,
+   "deposit": 1500000,
+   "lateFee": 9000,
+   "age": 0
+  },
+  {
+   "n": 2,
+   "listing": 4,
+   "renter": "user-1",
+   "owner": "user-5",
+   "start": 2,
+   "end": 8,
+   "status": "request_sent",
+   "quantity": 1,
+   "use": "Training week. Price offer: Rs. 1,200",
+   "snapshot": {
+    "counterOfferPerDay": 130000
+   },
+   "charge": 980000,
+   "deposit": 1200000,
+   "lateFee": 7000,
+   "age": 1
+  },
+  {
+   "n": 3,
+   "listing": 8,
+   "renter": "user-1",
+   "owner": "user-9",
+   "start": 4,
+   "end": 6,
+   "status": "confirmed",
+   "quantity": 1,
+   "use": "Video editing",
+   "snapshot": null,
+   "charge": 900000,
+   "deposit": 3500000,
+   "lateFee": 15000,
+   "age": 1
+  },
+  {
+   "n": 4,
+   "listing": 14,
+   "renter": "user-1",
+   "owner": "user-7",
+   "start": 0,
+   "end": 2,
+   "status": "confirmed",
+   "quantity": 2,
+   "use": "Temporary office desks",
+   "snapshot": null,
+   "charge": 720000,
+   "deposit": 2400000,
+   "lateFee": 12000,
+   "age": 1
+  },
+  {
+   "n": 5,
+   "listing": 18,
+   "renter": "user-1",
+   "owner": "user-3",
+   "start": -2,
+   "end": 3,
+   "status": "active",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 480000,
+   "deposit": 1000000,
+   "lateFee": 4000,
+   "age": 3
+  },
+  {
+   "n": 6,
+   "listing": 25,
+   "renter": "user-1",
+   "owner": "user-1",
+   "start": -3,
+   "end": 0,
+   "status": "picked_up",
+   "quantity": 1,
+   "use": "Seminar",
+   "snapshot": null,
+   "charge": 800000,
+   "deposit": 1500000,
+   "lateFee": 10000,
+   "age": 4
+  },
+  {
+   "n": 7,
+   "listing": 28,
+   "renter": "user-1",
+   "owner": "user-5",
+   "start": -8,
+   "end": -2,
+   "status": "active",
+   "quantity": 1,
+   "use": "Stock taking",
+   "snapshot": null,
+   "charge": 630000,
+   "deposit": 800000,
+   "lateFee": 4500,
+   "age": 9
+  },
+  {
+   "n": 8,
+   "listing": 2,
+   "renter": "user-1",
+   "owner": "user-3",
+   "start": -10,
+   "end": -5,
+   "status": "overdue",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 660000,
+   "deposit": 1000000,
+   "lateFee": 5500,
+   "age": 11
+  },
+  {
+   "n": 9,
+   "listing": 36,
+   "renter": "user-1",
+   "owner": "user-5",
+   "start": -6,
+   "end": -1,
+   "status": "returned",
+   "quantity": 1,
+   "use": "Wedding function",
+   "snapshot": null,
+   "charge": 1320000,
+   "deposit": 1800000,
+   "lateFee": 11000,
+   "age": 7
+  },
+  {
+   "n": 10,
+   "listing": 10,
+   "renter": "user-1",
+   "owner": "user-3",
+   "start": -12,
+   "end": -8,
+   "status": "checked",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 850000,
+   "deposit": 1500000,
+   "lateFee": 8500,
+   "age": 13
+  },
+  {
+   "n": 11,
+   "listing": 32,
+   "renter": "user-1",
+   "owner": "user-9",
+   "start": -20,
+   "end": -15,
+   "status": "completed",
+   "quantity": 1,
+   "use": "Office network setup",
+   "snapshot": null,
+   "charge": 420000,
+   "deposit": 800000,
+   "lateFee": 3500,
+   "age": 21
+  },
+  {
+   "n": 12,
+   "listing": 21,
+   "renter": "user-1",
+   "owner": "user-6",
+   "start": -35,
+   "end": -30,
+   "status": "completed",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 210000,
+   "deposit": 400000,
+   "lateFee": 1750,
+   "age": 36
+  },
+  {
+   "n": 13,
+   "listing": 39,
+   "renter": "user-1",
+   "owner": "user-8",
+   "start": -14,
+   "end": -12,
+   "status": "cancelled",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 90000,
+   "deposit": 300000,
+   "lateFee": 1500,
+   "age": 15
+  },
+  {
+   "n": 14,
+   "listing": 5,
+   "renter": "user-1",
+   "owner": "user-6",
+   "start": -7,
+   "end": -4,
+   "status": "cancelled",
+   "quantity": 1,
+   "use": null,
+   "snapshot": {
+    "declinedByShop": true,
+    "declineReason": "All units are booked for those dates."
+   },
+   "charge": 1520000,
+   "deposit": 4000000,
+   "lateFee": 19000,
+   "age": 8
+  },
+  {
+   "n": 15,
+   "listing": 7,
+   "renter": "user-1",
+   "owner": "user-8",
+   "start": -45,
+   "end": -40,
+   "status": "converted_to_purchase",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 780000,
+   "deposit": 1200000,
+   "lateFee": 6500,
+   "age": 46
+  },
+  {
+   "n": 21,
+   "listing": 101,
+   "renter": "user-2",
+   "owner": "user-1",
+   "start": 2,
+   "end": 6,
+   "status": "request_sent",
+   "quantity": 2,
+   "use": "Exam week",
+   "snapshot": null,
+   "charge": 1500000,
+   "deposit": 3000000,
+   "lateFee": 15000,
+   "age": 0
+  },
+  {
+   "n": 22,
+   "listing": 104,
+   "renter": "user-4",
+   "owner": "user-1",
+   "start": 5,
+   "end": 6,
+   "status": "request_sent",
+   "quantity": 1,
+   "use": "Conference. Price offer: Rs. 1,700",
+   "snapshot": null,
+   "charge": 400000,
+   "deposit": 1000000,
+   "lateFee": 10000,
+   "age": 0
+  },
+  {
+   "n": 23,
+   "listing": 105,
+   "renter": "user-8",
+   "owner": "user-1",
+   "start": 1,
+   "end": 14,
+   "status": "request_sent",
+   "quantity": 5,
+   "use": "Call centre setup",
+   "snapshot": null,
+   "charge": 2450000,
+   "deposit": 2000000,
+   "lateFee": 8750,
+   "age": 1
+  },
+  {
+   "n": 24,
+   "listing": 102,
+   "renter": "user-2",
+   "owner": "user-1",
+   "start": 1,
+   "end": 4,
+   "status": "confirmed",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 680000,
+   "deposit": 1500000,
+   "lateFee": 8500,
+   "age": 1
+  },
+  {
+   "n": 25,
+   "listing": 104,
+   "renter": "user-3",
+   "owner": "user-1",
+   "start": -1,
+   "end": 2,
+   "status": "active",
+   "quantity": 1,
+   "use": "Workshop",
+   "snapshot": null,
+   "charge": 800000,
+   "deposit": 1000000,
+   "lateFee": 10000,
+   "age": 2
+  },
+  {
+   "n": 26,
+   "listing": 103,
+   "renter": "user-5",
+   "owner": "user-1",
+   "start": -9,
+   "end": -3,
+   "status": "overdue",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 840000,
+   "deposit": 1200000,
+   "lateFee": 6000,
+   "age": 10
+  },
+  {
+   "n": 27,
+   "listing": 106,
+   "renter": "user-6",
+   "owner": "user-1",
+   "start": -5,
+   "end": -1,
+   "status": "returned",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 250000,
+   "deposit": 400000,
+   "lateFee": 2500,
+   "age": 6
+  },
+  {
+   "n": 28,
+   "listing": 107,
+   "renter": "user-7",
+   "owner": "user-1",
+   "start": -8,
+   "end": -4,
+   "status": "checked",
+   "quantity": 2,
+   "use": null,
+   "snapshot": null,
+   "charge": 300000,
+   "deposit": 600000,
+   "lateFee": 3000,
+   "age": 9
+  },
+  {
+   "n": 29,
+   "listing": 101,
+   "renter": "user-9",
+   "owner": "user-1",
+   "start": -25,
+   "end": -18,
+   "status": "completed",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 1200000,
+   "deposit": 1500000,
+   "lateFee": 7500,
+   "age": 26
+  },
+  {
+   "n": 30,
+   "listing": 108,
+   "renter": "user-2",
+   "owner": "user-1",
+   "start": -30,
+   "end": -28,
+   "status": "completed",
+   "quantity": 3,
+   "use": null,
+   "snapshot": null,
+   "charge": 405000,
+   "deposit": 1200000,
+   "lateFee": 6750,
+   "age": 31
+  },
+  {
+   "n": 31,
+   "listing": 105,
+   "renter": "user-4",
+   "owner": "user-1",
+   "start": -6,
+   "end": -2,
+   "status": "cancelled",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 175000,
+   "deposit": 400000,
+   "lateFee": 1750,
+   "age": 7
+  }
+ ],
+ "messages": [
+  {
+   "n": 1,
+   "rental": 1,
+   "sender": "user-1",
+   "body": "Is it available from the start of next week?",
+   "type": "text",
+   "read": true,
+   "minutes": 62
+  },
+  {
+   "n": 2,
+   "rental": 1,
+   "sender": "user-1",
+   "body": "Yes, it is ready. Come by after 10 AM.",
+   "type": "text",
+   "read": false,
+   "minutes": 55
+  },
+  {
+   "n": 3,
+   "rental": 1,
+   "sender": "user-1",
+   "body": "Please bring your CNIC.",
+   "type": "text",
+   "read": false,
+   "minutes": 48
+  },
+  {
+   "n": 4,
+   "rental": 2,
+   "sender": "user-1",
+   "body": "Can you do Rs. 1,200 a day for the week?",
+   "type": "text",
+   "read": true,
+   "minutes": 96
+  },
+  {
+   "n": 5,
+   "rental": 2,
+   "sender": "user-5",
+   "body": "We can do Rs. 1,300 a day. Let me know.",
+   "type": "text",
+   "read": false,
+   "minutes": 89
+  },
+  {
+   "n": 6,
+   "rental": 3,
+   "sender": "user-9",
+   "body": "Request confirmed",
+   "type": "status_update",
+   "read": true,
+   "minutes": 144
+  },
+  {
+   "n": 7,
+   "rental": 3,
+   "sender": "user-1",
+   "body": "Great, I will pick it up at 11.",
+   "type": "text",
+   "read": true,
+   "minutes": 137
+  },
+  {
+   "n": 8,
+   "rental": 3,
+   "sender": "user-9",
+   "body": "Perfect, see you then.",
+   "type": "text",
+   "read": true,
+   "minutes": 130
+  },
+  {
+   "n": 9,
+   "rental": 5,
+   "sender": "user-1",
+   "body": "The second HDMI cable is missing.",
+   "type": "text",
+   "read": true,
+   "minutes": 226
+  },
+  {
+   "n": 10,
+   "rental": 5,
+   "sender": "user-3",
+   "body": "Sorry about that, we will send it today.",
+   "type": "text",
+   "read": true,
+   "minutes": 219
+  },
+  {
+   "n": 11,
+   "rental": 5,
+   "sender": "user-3",
+   "body": "Rider is on the way.",
+   "type": "text",
+   "read": false,
+   "minutes": 212
+  },
+  {
+   "n": 12,
+   "rental": 8,
+   "sender": "user-3",
+   "body": "Your return date has passed. Please bring it back today.",
+   "type": "text",
+   "read": false,
+   "minutes": 335
+  },
+  {
+   "n": 13,
+   "rental": 9,
+   "sender": "user-1",
+   "body": "Returned it at the counter.",
+   "type": "text",
+   "read": true,
+   "minutes": 383
+  },
+  {
+   "n": 14,
+   "rental": 9,
+   "sender": "user-5",
+   "body": "Received, we are checking it now.",
+   "type": "text",
+   "read": true,
+   "minutes": 376
+  },
+  {
+   "n": 15,
+   "rental": 11,
+   "sender": "user-9",
+   "body": "Deposit has been released. Thank you!",
+   "type": "text",
+   "read": true,
+   "minutes": 465
+  },
+  {
+   "n": 16,
+   "rental": 11,
+   "sender": "user-1",
+   "body": "Got it, thanks.",
+   "type": "text",
+   "read": true,
+   "minutes": 458
+  },
+  {
+   "n": 17,
+   "rental": 14,
+   "sender": "user-6",
+   "body": "Sorry, all units are booked for those dates.",
+   "type": "text",
+   "read": true,
+   "minutes": 581
+  },
+  {
+   "n": 18,
+   "rental": 21,
+   "sender": "user-2",
+   "body": "Hello, can I get two laptops for exam week?",
+   "type": "text",
+   "read": false,
+   "minutes": 868
+  },
+  {
+   "n": 19,
+   "rental": 22,
+   "sender": "user-4",
+   "body": "Would you take Rs. 1,700 a day?",
+   "type": "text",
+   "read": false,
+   "minutes": 916
+  },
+  {
+   "n": 20,
+   "rental": 22,
+   "sender": "user-4",
+   "body": "It is for a two day conference.",
+   "type": "text",
+   "read": false,
+   "minutes": 909
+  },
+  {
+   "n": 21,
+   "rental": 24,
+   "sender": "user-2",
+   "body": "What time do you open?",
+   "type": "text",
+   "read": true,
+   "minutes": 998
+  },
+  {
+   "n": 22,
+   "rental": 24,
+   "sender": "user-1",
+   "body": "10 AM to 8 PM, Monday to Saturday.",
+   "type": "text",
+   "read": true,
+   "minutes": 991
+  },
+  {
+   "n": 23,
+   "rental": 25,
+   "sender": "user-3",
+   "body": "Projector works great.",
+   "type": "text",
+   "read": true,
+   "minutes": 1039
+  },
+  {
+   "n": 24,
+   "rental": 25,
+   "sender": "user-1",
+   "body": "Glad to hear it!",
+   "type": "text",
+   "read": true,
+   "minutes": 1032
+  },
+  {
+   "n": 25,
+   "rental": 26,
+   "sender": "user-1",
+   "body": "The laptop was due three days ago.",
+   "type": "text",
+   "read": true,
+   "minutes": 1080
+  },
+  {
+   "n": 26,
+   "rental": 26,
+   "sender": "user-5",
+   "body": "Sorry, returning it tomorrow.",
+   "type": "text",
+   "read": false,
+   "minutes": 1073
+  }
+ ],
+ "reviews": [
+  {
+   "n": 1,
+   "rental": 12,
+   "listing": 21,
+   "reviewer": "user-1",
+   "reviewed": "user-6",
+   "stars": 5,
+   "text": "Clean monitor, quick handover."
+  },
+  {
+   "n": 2,
+   "rental": 29,
+   "listing": 101,
+   "reviewer": "user-9",
+   "reviewed": "user-1",
+   "stars": 5,
+   "text": "Laptop was exactly as described."
+  },
+  {
+   "n": 3,
+   "rental": 30,
+   "listing": 108,
+   "reviewer": "user-2",
+   "reviewed": "user-1",
+   "stars": 4,
+   "text": "Good speakers, pickup took a while."
+  },
+  {
+   "n": 4,
+   "rental": 29,
+   "listing": 101,
+   "reviewer": "user-1",
+   "reviewed": "user-9",
+   "stars": 5,
+   "text": "Returned on time and in good shape."
+  }
+ ],
+ "saved": [
+  1,
+  4,
+  8,
+  18,
+  25,
+  36
+ ],
+ "archived": [
+  14
+ ]
+}

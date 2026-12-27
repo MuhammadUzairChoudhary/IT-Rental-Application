@@ -10,7 +10,7 @@ import type {
 } from '../types/listing';
 import type { GearItem } from '../types/gear';
 import type { ListingSearchInput } from '../types/search';
-import { mockListings, mockProfiles, mockRentals } from '../mocks/data';
+import { mockListings, mockProfiles, mockRentals, mockRules, mockSavedIds } from '../mocks/data';
 import { getActiveRenterIds } from '../utils/rentalConflict';
 import { searchListingsIn } from '../utils/listingSearch';
 
@@ -40,7 +40,7 @@ export class MockListingsRepository implements ListingsRepository {
    */
   private excludeActiveRenters(listings: Listing[]): Listing[] {
     const hiddenOwnerIds = getActiveRenterIds(mockRentals);
-    if (hiddenOwnerIds.size === 0) return listings;
+    if (!mockRules.antiSublet || hiddenOwnerIds.size === 0) return listings;
     return listings.filter((l) => !hiddenOwnerIds.has(l.ownerId));
   }
 
@@ -182,10 +182,10 @@ export class MockListingsRepository implements ListingsRepository {
   }
 
   async getSavedListings(_userId: string): Promise<Listing[]> {
-    // Deterministic mock wishlist: always the same two saved listings.
+    // Deterministic mock wishlist.
     // Saved is a browse surface too — hide listings of actively-renting owners.
     return this.excludeActiveRenters(
-      mockListings.filter((l) => l.id === 'listing-4' || l.id === 'listing-7'),
+      mockListings.filter((l) => mockSavedIds.includes(l.id)),
     );
   }
 

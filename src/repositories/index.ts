@@ -1,5 +1,6 @@
 import { isMockDataEnabled } from '../constants/env';
 import { sampleMessages, sampleRentals } from '../mocks/data';
+import { loadDummyData } from '../mocks/dummy';
 import { MockListingsRepository, SupabaseListingsRepository } from './ListingsRepository';
 import { MockRentalsRepository, SupabaseRentalsRepository } from './RentalsRepository';
 import { MockMessagesRepository, SupabaseMessagesRepository } from './MessagesRepository';
@@ -24,10 +25,16 @@ let repositories: Repositories | null = null;
 export function getRepositories(): Repositories {
   if (!repositories) {
     if (isMockDataEnabled()) {
+      const dummy = loadDummyData();
+      const rentals = [...sampleRentals, ...dummy.rentals];
       repositories = {
         listings: new MockListingsRepository(),
-        rentals: new MockRentalsRepository(sampleRentals),
-        messages: new MockMessagesRepository(sampleRentals, sampleMessages),
+        rentals: new MockRentalsRepository(rentals),
+        messages: new MockMessagesRepository(
+          rentals,
+          [...sampleMessages, ...dummy.messages],
+          dummy.archived,
+        ),
         profiles: new MockProfilesRepository(),
         reviews: new MockReviewsRepository(),
       };

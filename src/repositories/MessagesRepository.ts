@@ -57,14 +57,16 @@ export interface MessagesRepository {
 
 export class MockMessagesRepository implements MessagesRepository {
   private messages: Message[];
-  private archivedIds = new Set<string>();
+  private archivedIds: Set<string>;
   private deletedIds = new Set<string>();
 
   /** `extra` and `extraMessages` are the sample rentals and chats the app adds on top. */
   constructor(
     private extra: Rental[] = [],
     extraMessages: Message[] = [],
+    archived: string[] = [],
   ) {
+    this.archivedIds = new Set(archived);
     this.messages = [...mockMessages, ...extraMessages];
   }
 

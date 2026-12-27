@@ -118,6 +118,10 @@ for (const [id, fullName, location, bio, ratingAverage, ratingCount, ok] of extr
 
 export const mockProfile = mockProfiles[0]!;
 
+/** Rules only the sample data applies, and what its Saved list holds. */
+export const mockRules = { antiSublet: true };
+export const mockSavedIds = ['listing-4', 'listing-7'];
+
 /** Shop details for the owners above, keyed by user id. */
 export const mockShopProfiles: Record<string, ShopProfile> = {
   'user-1': { shopName: 'Ahmed Raza IT', area: 'Blue Area, Islamabad', address: 'Shop 12, Blue Area, Islamabad', contactPhone: '+92 300 0000001', whatsappNumber: '+92 300 0000001', openingHours: 'Mon-Sat 10:00-20:00', verified: true },

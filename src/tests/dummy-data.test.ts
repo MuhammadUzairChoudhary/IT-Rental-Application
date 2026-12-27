@@ -22,6 +22,11 @@ describe('dummy data', () => {
     expect(dummy.messages.some((m) => m.readAt === null && m.senderId !== 'user-1')).toBe(true);
   });
 
+  it('takes no photo from another website', () => {
+    const addresses = mockListings.flatMap((l) => (l.images ?? []).map((i) => i.storagePath));
+    expect(addresses.filter((a) => a.includes('unsplash.com'))).toEqual([]);
+  });
+
   it('loads once', () => {
     const count = mockListings.length;
     expect(loadDummyData()).toBe(dummy);

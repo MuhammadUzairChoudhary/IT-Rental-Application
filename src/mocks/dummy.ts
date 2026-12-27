@@ -15,6 +15,7 @@ import {
   mockRules,
   mockSavedIds,
 } from './data';
+import { packedPhoto } from './photos';
 
 const day = (offset: number) => {
   const d = new Date();
@@ -145,6 +146,13 @@ export function loadDummyData() {
       updatedAt: ago(1440),
     });
   }
+
+  // Nothing is fetched from other websites: photos come with the app, and people
+  // without a packed picture show their initials.
+  for (const listing of mockListings) {
+    for (const image of listing.images ?? []) image.storagePath = packedPhoto(image.storagePath);
+  }
+  for (const profile of mockProfiles) profile.avatarUrl = null;
 
   mockSavedIds.splice(0, mockSavedIds.length, ...data.saved.map((n) => `dummy-listing-${n}`));
   // The server has no such rule, and with it half of these states would block the tester.

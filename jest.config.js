@@ -10,6 +10,7 @@ module.exports = {
   ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'ios.js', 'android.js', 'native.js'],
   moduleNameMapper: {
+    '\\.(png|jpg|jpeg)$': '<rootDir>/src/tests/fixtures/image-stub.js',
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@components/(.*)$': '<rootDir>/src/components/$1',
     '^@features/(.*)$': '<rootDir>/src/features/$1',

@@ -1,5 +1,27 @@
-/** An equipment type id from constants/catalog, e.g. 'laptops' or 'network_cables'. */
-export type GearCategory = string;
+export type ProductCategory =
+  | 'laptops'
+  | 'macbooks'
+  | 'desktops'
+  | 'monitors'
+  | 'projectors'
+  | 'printers'
+  | 'scanners'
+  | 'cameras'
+  | 'microphones'
+  | 'routers'
+  | 'tablets'
+  | 'keyboards'
+  | 'headphones'
+  | 'webcams'
+  | 'ups_power'
+  | 'vr_headsets';
+
+export type GearCategory =
+  | ProductCategory
+  | 'networking'
+  | 'audio_video'
+  | 'accessories'
+  | 'other';
 
 export type GearCondition = 'a' | 'b' | 'c';
 

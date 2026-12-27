@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import type { GearCondition } from '../types';
-import { findType } from '../constants/catalog';
+import type { GearCategory, GearCondition } from '../types';
 
 export const profileSchema = z.object({
   fullName: z
@@ -53,7 +52,17 @@ export const verifySchema = z.object({
 });
 
 export const gearItemSchema = z.object({
-  category: z.string().refine((id) => findType(id) !== null, 'Choose a category'),
+  category: z.enum([
+    'laptops',
+    'desktops',
+    'monitors',
+    'projectors',
+    'networking',
+    'printers',
+    'audio_video',
+    'accessories',
+    'other',
+  ] as const satisfies readonly GearCategory[]),
   name: z.string().min(1, 'Name is required').max(200, 'Name must be 200 characters or less'),
   brand: z.string().max(100).nullable().optional(),
   model: z.string().max(100).nullable().optional(),

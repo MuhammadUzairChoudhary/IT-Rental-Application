@@ -50,8 +50,8 @@ export const useAddItemStore = create<AddItemState>((set, get) => ({
     if (!text || get().draft) return;
     try {
       const draft = { ...emptyDraft(), ...(JSON.parse(text) as Partial<AddItemDraft>) };
-      // A half-finished item of a type that no longer exists starts again.
-      set({ draft: draft.typeId && !findType(draft.typeId) ? { ...draft, step: 0, categoryId: null, typeId: null } : draft });
+      // A half-finished item of a type that is not in the catalogue starts again.
+      set({ draft: draft.typeId && !findType(draft.typeId) ? emptyDraft(draft.pickup) : draft });
     } catch {
       write(null);
     }

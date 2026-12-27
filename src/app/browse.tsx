@@ -6,7 +6,6 @@ import { Icon } from '../features/market/Icon';
 import { Categories, HomeLayout, home } from '../features/home/ui';
 import { ob, font } from '../features/onboarding/ui';
 import { FiltersPill } from '../features/market/ui';
-import { TYPES, findType, typeIdOf } from '../constants/catalog';
 import { useRecentSearchStore } from '../stores/useRecentSearchStore';
 import { useSearchListings } from '../hooks/useListings';
 import { getAnalyticsService } from '../services/analytics';
@@ -23,7 +22,7 @@ export default function BrowseScreen() {
   // Suggestions come from what is actually listed: item names, then brands.
   const suggestions = useMemo(() => {
     if (!typed) return [];
-    const words = [...TYPES.map((t) => t.label), ...(data ?? []).flatMap((l) => [l.gearItem?.name, l.gearItem?.brand])];
+    const words = (data ?? []).flatMap((l) => [l.gearItem?.name, l.gearItem?.brand]);
     return [...new Set(words.filter((w): w is string => Boolean(w?.toLowerCase().includes(typed))))].slice(0, 6);
   }, [data, typed]);
 
@@ -32,7 +31,8 @@ export default function BrowseScreen() {
     const hit = (data ?? []).find((l) =>
       [l.gearItem?.name, l.gearItem?.brand].some((w) => w?.toLowerCase().includes(term)),
     );
-    return hit ? (findType(typeIdOf(hit.gearItem))?.type.label ?? '') : '';
+    const category = hit?.gearItem?.category ?? '';
+    return category.charAt(0).toUpperCase() + category.slice(1).replace('_', ' ');
   };
 
   const search = (text: string) => {
@@ -54,7 +54,7 @@ export default function BrowseScreen() {
           onSubmitEditing={() => search(query)}
           returnKeyType="search"
           autoFocus
-          placeholder="Search any IT equipment..."
+          placeholder="Search laptops, projectors..."
           placeholderTextColor={ob.secondary}
           accessibilityLabel="Search"
           style={home.searchText}
@@ -81,7 +81,7 @@ export default function BrowseScreen() {
         </View>
       ) : (
         <>
-          <Categories title="Categories" />
+          <Categories title="Popular categories" single />
           <View>
             {searches.length ? <Text style={local.label}>Recent searches</Text> : null}
             {searches.map((word) => (

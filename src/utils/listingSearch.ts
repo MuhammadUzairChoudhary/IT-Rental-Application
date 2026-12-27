@@ -1,4 +1,4 @@
-import { findType, typeIdOf } from '../constants/catalog';
+import { kindOf } from '../constants/catalog';
 import type { Listing } from '../types/listing';
 import type { ListingSearchInput } from '../types/search';
 
@@ -40,15 +40,13 @@ export function searchListingsIn(listings: Listing[], input: ListingSearchInput)
         l.gearItem?.description.toLowerCase().includes(q) ||
         l.gearItem?.brand?.toLowerCase().includes(q) ||
         l.gearItem?.model?.toLowerCase().includes(q) ||
-        findType(typeIdOf(l.gearItem))?.type.label.toLowerCase().includes(q),
+        kindOf(l.gearItem?.brand, l.gearItem?.model)?.words.toLowerCase().includes(q),
     );
   }
   if (input.category) {
-    // Either one equipment type, or a whole category of them.
-    results = results.filter((l) => {
-      const type = typeIdOf(l.gearItem);
-      return type === input.category || findType(type)?.category.id === input.category;
-    });
+    results = results.filter(
+      (l) => l.gearItem?.category === input.category || kindOf(l.gearItem?.brand, l.gearItem?.model)?.set === input.category,
+    );
   }
   if (input.startDate && input.endDate) {
     results = results.filter((l) => l.availabilityStatus === 'available');

@@ -22,6 +22,10 @@ export interface RentalNotes {
   declinedByShop?: boolean;
   declineReason?: string;
   counterOfferPerDay?: number;
+  /** Set by the shop when the item comes back and is checked. */
+  lateFee?: number;
+  damageFee?: number;
+  damageNote?: string;
 }
 
 export const notesOf = (rental: Rental): RentalNotes => (rental.acceptedTermsSnapshot ?? {}) as RentalNotes;

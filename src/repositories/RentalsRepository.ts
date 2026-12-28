@@ -154,6 +154,7 @@ export class SupabaseRentalsRepository implements RentalsRepository {
         .update(
           defined({
             status: input.status,
+            rental_charge: input.rentalCharge,
             pickup_window: input.pickupWindow,
             return_window: input.returnWindow,
             due_date: input.dueDate,

@@ -1,128 +1,102 @@
-import React, { useMemo, useState } from 'react';
-import { View, ScrollView, Text } from 'react-native';
+/** Everything others have asked for or rented from you. */
+import React, { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
+import { Tap as Pressable } from '../../components/motion';
 import { Screen } from '../../components/ui/Screen';
-import { StatusBadge } from '../../components/ui/StatusBadge';
+import { PageHeader } from '../../components/ui/PageHeader';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { ErrorState } from '../../components/feedback/ErrorState';
 import { LoadingState } from '../../components/feedback/LoadingState';
 import { useAuthContext } from '../../features/auth/AuthProvider';
-import { useUpdateRental, useUserRentals } from '../../hooks/useRentals';
-import { useToast } from '../../providers/ToastProvider';
-import { getRentalStatusLabel, getRentalStatusVariant } from '../../types/rental';
-import { getShopActions, rentalSortRank } from '../../utils/rentalActions';
-import { formatDateRange } from '../../utils/format';
-import { formatMoney } from '../../utils/money';
-import { PageHeader } from '../../components/ui/PageHeader';
-import { page } from '../../features/market/ui';
+import { ownerStage, STAGE_ACTIONS, STAGE_CHIPS } from '../../features/owner/stages';
+import { page, rs } from '../../features/market/ui';
 import { font } from '../../features/onboarding/ui';
-import { ActionButton, ink, muted } from '../../features/rentals/ui';
-import { createStyles } from '../../theme/scale';
-import { shadows } from '../../theme/figma';
-import { spacing } from '../../theme/spacing';
+import { Segmented } from '../../features/profile/Segmented';
+import { ActionButton, Chip, Thumb, ink, muted } from '../../features/rentals/ui';
+import { dateRange, rentalTab, type RentalTab } from '../../features/rentals/view';
+import { useUserRentals } from '../../hooks/useRentals';
+import { rentalSortRank } from '../../utils/rentalActions';
+import { shortAmount } from '../../utils/myListings';
 import { ROUTES } from '../../constants/routes';
-import { z } from '../../theme/scale';
+import { createStyles, z } from '../../theme/scale';
+import { shadows } from '../../theme/figma';
+import type { Rental } from '../../types/rental';
 
+const EMPTY: Record<RentalTab, string> = {
+  requests: 'When someone asks to rent your equipment, it shows up here.',
+  active: 'Accepted and ongoing rentals show up here.',
+  past: 'Finished, declined and cancelled rentals show up here.',
+};
 
-export default function ShopRequestsScreen() {
+function ShopCard({ rental }: { rental: Rental }) {
+  const stage = ownerStage(rental);
+  const open = () => router.push(ROUTES.RENTAL(rental.id));
+  const name = rental.listing?.gearItem?.name ?? 'Equipment';
+  return (
+    <View style={s.card} testID={`request-${rental.id}`}>
+      <View style={{ alignSelf: 'flex-start' }}>
+        <Chip {...STAGE_CHIPS[stage]} />
+      </View>
+      <Pressable feel="card" style={s.item} onPress={open} accessibilityRole="button" accessibilityLabel={`Open ${name}`}>
+        <Thumb uri={rental.listing?.images?.[0]?.storagePath} />
+        <View style={{ flex: 1, gap: z(4) }}>
+          <Text style={s.name} numberOfLines={1}>{name}</Text>
+          <Text style={s.sub} numberOfLines={1}>{rental.renter?.fullName ?? 'Renter'}</Text>
+        </View>
+      </Pressable>
+      <View style={s.facts}>
+        <View style={s.fact}>
+          <Text style={s.label}>Dates</Text>
+          <Text style={s.value} numberOfLines={1}>{dateRange(rental)}</Text>
+        </View>
+        <View style={s.rule} />
+        <View style={s.fact}>
+          <Text style={s.label}>Rent · Deposit</Text>
+          <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit>{`${rs(rental.rentalCharge + rental.fees)} · ${shortAmount(rental.depositHold)}`}</Text>
+        </View>
+      </View>
+      <View style={s.actions}>
+        <ActionButton label="Message" kind="neutral" icon="message" onPress={() => router.push(ROUTES.CHAT(rental.id))} />
+        <ActionButton label={STAGE_ACTIONS[stage]} kind="primary" onPress={open} />
+      </View>
+    </View>
+  );
+}
+
+export default function ShopRentalsScreen() {
   const { isAuthenticated, user } = useAuthContext();
   const { data: rentals, isLoading, isError, refetch } = useUserRentals(user?.id ?? '');
-  const update = useUpdateRental();
-  const { showToast } = useToast();
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [tab, setTab] = useState<RentalTab>('requests');
 
-  const mine = useMemo(
-    () =>
-      (rentals ?? [])
-        .filter((r) => r.ownerId === user?.id)
-        .sort(
-          (a, b) =>
-            rentalSortRank(a.status) - rentalSortRank(b.status) ||
-            b.createdAt.localeCompare(a.createdAt),
-        ),
-    [rentals, user?.id],
-  );
+  const mine = (rentals ?? []).filter((r) => r.ownerId === user?.id);
+  const inTab = (key: RentalTab) => mine.filter((r) => rentalTab(r.status) === key);
+  const shown = inTab(tab).sort((a, b) => rentalSortRank(a.status) - rentalSortRank(b.status) || b.createdAt.localeCompare(a.createdAt));
+  const tabs = ([['requests', 'Requests'], ['active', 'Active'], ['past', 'Past']] as const).map(([key, label]) => ({
+    key,
+    label: key === 'past' ? label : `${label} (${inTab(key).length})`,
+  }));
 
   let body: React.ReactNode;
   if (!isAuthenticated) {
     body = (
-      <EmptyState
-        icon="briefcase-outline"
-        title="Rental requests"
-        description="Sign in to see requests for your equipment."
-        actionLabel="Sign in"
-        onAction={() => router.push(ROUTES.AUTH.SIGN_IN)}
-      />
+      <EmptyState icon="briefcase-outline" title="Your items' rentals" description="Sign in to see requests for your equipment." actionLabel="Sign in" onAction={() => router.push(ROUTES.AUTH.SIGN_IN)} />
     );
   } else if (isLoading) {
     body = <LoadingState />;
   } else if (isError) {
     body = <ErrorState onRetry={() => refetch()} />;
-  } else if (mine.length === 0) {
-    body = (
-      <EmptyState
-        icon="document-text-outline"
-        title="No requests yet"
-        description="When someone asks to rent your equipment, it shows up here."
-      />
-    );
   } else {
     body = (
-      <ScrollView contentContainerStyle={{ gap: z(14), paddingVertical: z(spacing.md) }} showsVerticalScrollIndicator={false}>
-        {mine.map((rental) => (
-          <View key={rental.id} testID={`request-${rental.id}`} style={s.card}>
-            <View style={s.between}>
-              <Text style={s.name} numberOfLines={1}>{rental.listing?.gearItem?.name ?? 'Equipment'}</Text>
-              <StatusBadge label={getRentalStatusLabel(rental.status)} variant={getRentalStatusVariant(rental.status)} />
-            </View>
-            <View style={{ gap: z(2) }}>
-              <Text style={s.line}>{rental.renter?.fullName ?? 'Renter'} · {formatDateRange(rental.startDate, rental.endDate)}</Text>
-              <Text style={s.line}>Rent {formatMoney(rental.rentalCharge)} · Deposit {formatMoney(rental.depositHold)}</Text>
-              {rental.intendedUse ? <Text style={s.line}>For: {rental.intendedUse}</Text> : null}
-            </View>
-            {getShopActions(rental.status).length ? (
-              <View style={s.actions}>
-                {getShopActions(rental.status).map((action) => (
-                  <ActionButton
-                    key={action.to}
-                    label={action.label}
-                    kind={action.variant === 'primary' ? 'primary' : 'neutral'}
-                    onPress={() => {
-                      if (busyId === rental.id) return;
-                        setBusyId(rental.id);
-                        update.mutate(
-                          {
-                            id: rental.id,
-                            input: {
-                              status: action.to,
-                              // Tells the renter the shop said no, rather than that it was cancelled.
-                              ...(rental.status === 'request_sent' && action.to === 'cancelled'
-                                ? { acceptedTermsSnapshot: { declinedByShop: true } }
-                                : {}),
-                            },
-                          },
-                          {
-                            onSuccess: () => showToast(`${action.label}: done`, 'success'),
-                            onError: (error) =>
-                              showToast(
-                                error instanceof Error ? error.message : 'Could not update the rental',
-                                'error',
-                              ),
-                            onSettled: () => setBusyId(null),
-                          },
-                        );
-                    }}
-                  />
-                ))}
-              </View>
-            ) : null}
-            <View style={s.actions}>
-              <ActionButton label="Details" kind="neutral" onPress={() => router.push(ROUTES.RENTAL(rental.id))} />
-              <ActionButton label="Chat" kind="outline" icon="message" onPress={() => router.push(ROUTES.CHAT(rental.id))} />
-            </View>
-          </View>
-        ))}
-      </ScrollView>
+      <>
+        <Segmented options={tabs} value={tab} onChange={setTab} />
+        <ScrollView contentContainerStyle={{ gap: z(14), paddingVertical: z(14) }} showsVerticalScrollIndicator={false}>
+          {shown.map((rental) => (
+            <ShopCard key={rental.id} rental={rental} />
+          ))}
+          {shown.length === 0 ? <Text style={s.empty}>{EMPTY[tab]}</Text> : null}
+        </ScrollView>
+      </>
     );
   }
 
@@ -137,8 +111,14 @@ export default function ShopRequestsScreen() {
 
 const s = createStyles({
   card: { gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  name: { flex: 1, fontFamily: font.bold, fontSize: 16, color: ink },
-  line: { fontFamily: font.regular, fontSize: 12.5, color: muted },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  name: { fontFamily: font.bold, fontSize: 16, color: ink },
+  sub: { fontFamily: font.regular, fontSize: 12.5, color: muted },
+  facts: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: '#F4F6F9' },
+  fact: { flex: 1, minWidth: 0, gap: 2 },
+  label: { fontFamily: font.medium, fontSize: 11, color: muted },
+  value: { fontFamily: font.bold, fontSize: 13, color: ink },
+  rule: { width: 1, height: 28, backgroundColor: '#E5E7EB' },
   actions: { flexDirection: 'row', gap: 10 },
+  empty: { fontFamily: font.regular, fontSize: 13, color: muted, textAlign: 'center', paddingVertical: 40 },
 });

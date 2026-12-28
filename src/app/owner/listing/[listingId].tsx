@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '../../../components/ui/Screen';
 import { PageHeader } from '../../../components/ui/PageHeader';
@@ -7,12 +7,11 @@ import { page } from '../../../features/market/ui';
 import { EmptyState } from '../../../components/feedback/EmptyState';
 import { ErrorState } from '../../../components/feedback/ErrorState';
 import { LoadingState } from '../../../components/feedback/LoadingState';
-import { ListingForm, type PhotoChanges } from '../../../components/listing/ListingForm';
+import { EditItemForm, type PhotoChanges } from '../../../features/owner/EditItemForm';
 import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { useListing, useListingPhotos, useUpdateListing } from '../../../hooks/useListings';
 import { useToast } from '../../../providers/ToastProvider';
 import { listingToForm } from '../../../utils/listingForm';
-import { spacing } from '../../../theme/spacing';
 import { ROUTES } from '../../../constants/routes';
 import type { ListingSaveInput } from '../../../types/listing';
 import { z } from '../../../theme/scale';
@@ -67,26 +66,23 @@ export default function EditListingScreen() {
     );
   } else {
     body = (
-      <ScrollView
-        contentContainerStyle={{ gap: z(spacing.xxl), paddingBottom: z(spacing.xxxxl) }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <ListingForm
-          initial={listingToForm(listing)}
-          existingImages={listing.images ?? []}
-          isPublished={listing.publishedStatus === 'published'}
-          saving={update.isPending || photoUpload.isPending}
-          saveError={saveError}
-          onSubmit={save}
-        />
-      </ScrollView>
+      <EditItemForm
+        initial={listingToForm(listing)}
+        existingImages={listing.images ?? []}
+        isPublished={listing.publishedStatus === 'published'}
+        saving={update.isPending || photoUpload.isPending}
+        saveError={saveError}
+        onSubmit={save}
+      />
     );
   }
 
   return (
-    <Screen style={{ backgroundColor: page }}>
+    <Screen padded={false} style={{ backgroundColor: page, paddingBottom: 0 }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <PageHeader title="Edit listing" />
+      <View style={{ paddingHorizontal: z(20) }}>
+        <PageHeader title="Edit item" />
+      </View>
       {body}
     </Screen>
   );

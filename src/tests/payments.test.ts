@@ -20,7 +20,7 @@ describe('paymentsOf', () => {
   });
 
   it('shows the owner the rent coming in, then received', () => {
-    expect(totalOf(paymentsOf([rental('active', 'them', 'me')], 'me').receivables)).toBe(1000);
+    expect(totalOf(paymentsOf([rental('active', 'them', 'me')], 'me').receivables)).toBe(1100);
     expect(paymentsOf([rental('completed', 'them', 'me')], 'me').completed[0]?.status).toBe('Received');
   });
 

@@ -41,9 +41,9 @@ export function paymentsOf(rentals: Rental[], userId: string): Record<PaymentTab
       add('receivables', 'Deposit', `Due ${due} · From ${shop}`, r.depositHold, 'Deposit back');
       add('payables', 'Rent', `Due ${due} · To ${shop}`, fee, 'To pay');
     } else if (done) {
-      add('completed', 'Rental fee', `${due} · From ${renter}`, r.rentalCharge, 'Received');
+      add('completed', 'Rental fee', `${due} · From ${renter}`, fee, 'Received');
     } else {
-      add('receivables', 'Rent', `Rented by ${renter} · Due ${due}`, r.rentalCharge, 'Pending');
+      add('receivables', 'Rent', `Rented by ${renter} · Due ${due}`, fee, 'Pending');
     }
   }
   return out;

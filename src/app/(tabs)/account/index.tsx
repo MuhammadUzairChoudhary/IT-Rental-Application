@@ -123,9 +123,9 @@ export default function AccountScreen() {
       >
         <View style={s.header}>
           <Text style={s.title}>Profile</Text>
-          {requests > 0 ? (
+          {requests > 0 || tab === 'listings' ? (
             <Pressable feel="link" onPress={() => router.push(ROUTES.OWNER.REQUESTS)} hitSlop={8} accessibilityRole="button">
-              <Text style={s.requests}>{`${requests} rental request${requests === 1 ? '' : 's'}`}</Text>
+              <Text style={s.requests}>{requests ? `${requests} rental request${requests === 1 ? '' : 's'}` : 'Rentals of my items'}</Text>
             </Pressable>
           ) : null}
         </View>

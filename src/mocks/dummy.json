@@ -1463,7 +1463,7 @@
   {
    "n": 1,
    "listing": 1,
-   "renter": "user-1",
+   "renter": "user-3",
    "owner": "user-1",
    "start": 3,
    "end": 5,
@@ -1880,6 +1880,75 @@
    "deposit": 400000,
    "lateFee": 1750,
    "age": 7
+  },
+  {
+   "n": 32,
+   "listing": 109,
+   "renter": "user-5",
+   "owner": "user-1",
+   "start": 3,
+   "end": 6,
+   "status": "request_sent",
+   "quantity": 1,
+   "use": "Exam hall. Price offer: Rs. 800",
+   "snapshot": {
+    "counterOfferPerDay": 90000
+   },
+   "charge": 800000,
+   "deposit": 2000000,
+   "lateFee": 10000,
+   "age": 1
+  },
+  {
+   "n": 33,
+   "listing": 110,
+   "renter": "user-6",
+   "owner": "user-1",
+   "start": -3,
+   "end": 0,
+   "status": "active",
+   "quantity": 1,
+   "use": "Travel",
+   "snapshot": null,
+   "charge": 120000,
+   "deposit": 300000,
+   "lateFee": 1500,
+   "age": 4
+  },
+  {
+   "n": 34,
+   "listing": 102,
+   "renter": "user-7",
+   "owner": "user-1",
+   "start": 2,
+   "end": 4,
+   "status": "cancelled",
+   "quantity": 1,
+   "use": null,
+   "snapshot": {
+    "declinedByShop": true,
+    "declineReason": "Already booked for those dates"
+   },
+   "charge": 480000,
+   "deposit": 1500000,
+   "lateFee": 8000,
+   "age": 2
+  },
+  {
+   "n": 35,
+   "listing": 103,
+   "renter": "user-9",
+   "owner": "user-1",
+   "start": -20,
+   "end": -15,
+   "status": "converted_to_purchase",
+   "quantity": 1,
+   "use": null,
+   "snapshot": null,
+   "charge": 900000,
+   "deposit": 1500000,
+   "lateFee": 7500,
+   "age": 12
   }
  ],
  "messages": [

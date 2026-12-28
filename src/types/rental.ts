@@ -117,6 +117,7 @@ export type UpdateRentalInput = Partial<
   Pick<
     Rental,
     | 'status'
+    | 'rentalCharge'
     | 'pickupWindow'
     | 'returnWindow'
     | 'dueDate'

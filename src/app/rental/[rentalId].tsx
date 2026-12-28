@@ -13,6 +13,8 @@ import { font } from '../../features/onboarding/ui';
 import { ActionButton, Chip, Thumb, ink, line, muted, tint, type Action } from '../../features/rentals/ui';
 import { useRentalActions } from '../../features/rentals/actions';
 import { RateSheet } from '../../features/rentals/RateSheet';
+import { Timeline, type Step } from '../../features/rentals/Timeline';
+import { OwnerRental } from '../../features/owner/OwnerRental';
 import {
   chipOf,
   dateRange,
@@ -39,12 +41,6 @@ interface Row {
   label: string;
   value: string;
   color?: string;
-}
-
-interface Step {
-  steps: string[];
-  /** The step in progress; past the end once all are done. */
-  current: number;
 }
 
 function timeline(phase: Phase): Step | null {
@@ -133,25 +129,32 @@ function describe(rental: Rental, phase: Phase) {
       ];
       total = { label: 'Condition check', value: 'In progress' };
       break;
-    case 'checked':
+    case 'checked': {
+      const damage = notes.damageFee ?? 0;
+      const late = notes.lateFee ?? 0;
       aside = `Checked ${shortDate(rental.updatedAt)}`;
-      headline = 'Condition passed · Deposit ready';
+      headline = damage ? 'Damage recorded · Deposit ready' : 'Condition passed · Deposit ready';
+      note = notes.damageNote ?? '';
       rows = [
-        { label: 'Condition check', value: 'Passed', color: green },
-        { label: 'Damage deductions', value: rs(0) },
+        { label: 'Condition check', value: damage ? 'Damage found' : 'Passed', color: damage ? '#C2410C' : green },
+        { label: 'Damage deductions', value: rs(damage) },
+        ...(late ? [{ label: 'Late fee', value: rs(late) }] : []),
       ];
-      total = { label: 'Deposit to release', value: rs(rental.depositHold), color: green };
+      total = { label: 'Deposit to release', value: rs(Math.max(0, rental.depositHold - damage - late)), color: green };
       break;
-    case 'completed':
+    }
+    case 'completed': {
+      const kept = (notes.damageFee ?? 0) + (notes.lateFee ?? 0);
       aside = shortDate(rental.updatedAt);
       headline = 'Completed · Deposit returned';
       rows = [
         { label: 'Rental period', value: span },
         { label: 'Rent paid', value: rs(paid) },
-        { label: 'Deposit returned', value: `${rs(rental.depositHold)} (full)`, color: green },
+        { label: 'Deposit returned', value: kept ? rs(Math.max(0, rental.depositHold - kept)) : `${rs(rental.depositHold)} (full)`, color: green },
       ];
-      total = { label: 'Final rental cost', value: rs(paid) };
+      total = { label: 'Final rental cost', value: rs(paid + kept) };
       break;
+    }
     case 'declined':
       aside = shortDate(rental.updatedAt);
       headline = 'Request declined by shop';
@@ -210,6 +213,8 @@ export default function RentalDetailScreen() {
     );
   }
 
+  if (user?.id === rental.ownerId) return <OwnerRental rental={rental} />;
+
   const phase = phaseOf(rental);
   const { aside, headline, note, rows, total } = describe(rental, phase);
   const track = timeline(phase);
@@ -218,7 +223,6 @@ export default function RentalDetailScreen() {
     .slice(0, 2)
     .map(([, value]) => value)
     .join(' / ');
-  const isShop = user?.id === rental.ownerId;
 
   const message: Action = { label: 'Message shop', kind: 'neutral', icon: 'message', onPress: () => act.chat(rental) };
   const directions = (kind: Action['kind']): Action => ({
@@ -254,9 +258,7 @@ export default function RentalDetailScreen() {
     bought: [later('View receipt', 'neutral', 'The receipt'), rate],
   };
 
-  const bar: Action[] = isShop
-    ? [{ label: 'Manage in rental requests', kind: 'primary', onPress: () => router.push(ROUTES.OWNER.REQUESTS) }]
-    : actions[phase];
+  const bar = actions[phase];
 
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>
@@ -337,40 +339,6 @@ export default function RentalDetailScreen() {
   );
 }
 
-/** Done steps are ticked green, the one in progress is ringed blue. */
-function Timeline({ steps, current }: Step) {
-  return (
-    <View style={{ flexDirection: 'row' }}>
-      {steps.map((label, i) => {
-        const done = i < current;
-        const now = i === current;
-        return (
-          <View key={label} style={s.step}>
-            <View style={s.track}>
-              <View style={[s.join, i === 0 && s.hidden, i <= current && { backgroundColor: green }]} />
-              <View style={s.marker}>
-                {done ? (
-                  <View style={s.done}>
-                    <Icon name="check" box={10} size={10} color="#FFFFFF" />
-                  </View>
-                ) : now ? (
-                  <View style={s.now}>
-                    <View style={s.nowDot} />
-                  </View>
-                ) : (
-                  <View style={s.todo} />
-                )}
-              </View>
-              <View style={[s.join, i === steps.length - 1 && s.hidden, done && { backgroundColor: green }]} />
-            </View>
-            <Text style={[s.stepText, done && s.stepDone, now && s.stepNow]}>{label}</Text>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 const card = {
   padding: 16,
   borderRadius: 16,
@@ -405,18 +373,6 @@ const s = createStyles({
   codeLabel: { fontFamily: font.medium, fontSize: 11.5, color: muted },
   codeHint: { fontFamily: font.regular, fontSize: 12, color: muted },
   code: { fontFamily: font.bold, fontSize: 22, color: blue },
-  step: { flex: 1, alignItems: 'center', gap: 6 },
-  track: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', height: 20 },
-  join: { flex: 1, height: 2, backgroundColor: line },
-  hidden: { opacity: 0 },
-  marker: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
-  done: { width: 18, height: 18, borderRadius: 9, backgroundColor: green, alignItems: 'center', justifyContent: 'center' },
-  now: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: blue, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  nowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: blue },
-  todo: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: line, backgroundColor: '#FFFFFF' },
-  stepText: { fontFamily: font.regular, fontSize: 11, color: '#94A3B8', textAlign: 'center' },
-  stepDone: { fontFamily: font.semiBold, color: ink },
-  stepNow: { fontFamily: font.semiBold, color: blue },
   heading: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 14, color: ink },
   rowLabel: { fontFamily: font.regular, fontSize: 13, color: muted },
   rowValue: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 13, color: ink, textAlign: 'right' },

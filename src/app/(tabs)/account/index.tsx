@@ -97,7 +97,6 @@ export default function AccountScreen() {
     .join(' · ');
   const savedCount = saved?.length ?? 0;
   const requests = (rentals ?? []).filter((r) => r.ownerId === userId && r.status === 'request_sent').length;
-  const soon = (what: string) => showToast(`${what} is coming in the full release`, 'info');
 
   const logOut = async () => {
     setLeaving(false);
@@ -140,9 +139,9 @@ export default function AccountScreen() {
             <Pressable
               feel="card"
               style={s.identity}
-              onPress={() => router.push(ROUTES.PROFILE(userId))}
+              onPress={() => router.push(ROUTES.SETTINGS.EDIT_PROFILE)}
               accessibilityRole="button"
-              accessibilityLabel="View your profile"
+              accessibilityLabel="Edit your profile"
               testID="profile-identity"
             >
               <View style={s.avatar}>
@@ -171,18 +170,18 @@ export default function AccountScreen() {
                 icon="heart"
                 label="Saved items"
                 value={`${savedCount} item${savedCount === 1 ? '' : 's'}`}
-                onPress={() => soon('The saved items list')}
+                onPress={() => router.push(ROUTES.SETTINGS.SAVED)}
               />
               <View style={s.divider} />
-              <Row icon="shield" label="Deposits & payments" value="History" onPress={() => router.push(ROUTES.TABS.RENTALS)} />
+              <Row icon="shield" label="Deposits & payments" value="History" onPress={() => router.push(ROUTES.SETTINGS.PAYMENTS)} />
             </View>
 
             <View style={s.group}>
-              <Row icon="bell" label="Notifications" onPress={() => soon('Notification settings')} />
+              <Row icon="bell" label="Notifications" onPress={() => router.push(ROUTES.SETTINGS.NOTIFICATIONS)} />
               <View style={s.divider} />
-              <Row icon="lock" label="Language" value="English" onPress={() => soon('Choosing a language')} />
+              <Row icon="lock" label="Language" value="English" onPress={() => router.push(ROUTES.SETTINGS.LANGUAGE)} />
               <View style={s.divider} />
-              <Row icon="alert" label="Help & policies" value="Deposits, damage" onPress={() => soon('The help centre')} />
+              <Row icon="alert" label="Help & policies" value="Deposits, damage" onPress={() => router.push(ROUTES.SETTINGS.HELP)} />
               <View style={s.divider} />
               <Pressable feel="link" style={s.row} onPress={() => setLeaving(true)} accessibilityRole="button" testID="sign-out-row">
                 <Text style={[s.label, s.logOut]}>Log out</Text>

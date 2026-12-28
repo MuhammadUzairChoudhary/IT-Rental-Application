@@ -135,3 +135,12 @@ export function useMapListings(input: ListingSearchInput) {
     enabled: Boolean(input.query || input.activity || input.categoryId),
   });
 }
+
+export function useSetSaved(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ listingId, saved }: { listingId: string; saved: boolean }) =>
+      getRepositories().listings.setSaved(userId, listingId, saved),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.savedListings.all(userId) }),
+  });
+}

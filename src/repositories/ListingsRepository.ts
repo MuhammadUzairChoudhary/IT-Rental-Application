@@ -29,6 +29,7 @@ export interface ListingsRepository {
   addListingImage(listingId: string, fileUri: string, sortOrder: number): Promise<ListingImage>;
   removeListingImage(listingId: string, imageId: string): Promise<void>;
   getSavedListings(userId: string): Promise<Listing[]>;
+  setSaved(userId: string, listingId: string, saved: boolean): Promise<void>;
 }
 
 export class MockListingsRepository implements ListingsRepository {
@@ -179,6 +180,12 @@ export class MockListingsRepository implements ListingsRepository {
       ...existing,
       images: (existing.images ?? []).filter((i) => i.id !== imageId),
     }));
+  }
+
+  async setSaved(_userId: string, listingId: string, saved: boolean): Promise<void> {
+    const at = mockSavedIds.indexOf(listingId);
+    if (saved && at < 0) mockSavedIds.push(listingId);
+    if (!saved && at >= 0) mockSavedIds.splice(at, 1);
   }
 
   async getSavedListings(_userId: string): Promise<Listing[]> {
@@ -333,6 +340,14 @@ export class SupabaseListingsRepository implements ListingsRepository {
 
   async removeListingImage(_listingId: string, imageId: string): Promise<void> {
     unwrap(await db().from('listing_images').delete().eq('id', imageId));
+  }
+
+  async setSaved(userId: string, listingId: string, saved: boolean): Promise<void> {
+    if (saved) {
+      unwrap(await db().from('saved_listings').upsert({ user_id: userId, listing_id: listingId }));
+    } else {
+      unwrap(await db().from('saved_listings').delete().eq('user_id', userId).eq('listing_id', listingId));
+    }
   }
 
   async getSavedListings(userId: string): Promise<Listing[]> {

@@ -5,7 +5,7 @@ import { Tap as Pressable } from '../../components/motion';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../../features/market/Icon';
 import { useEdges } from '../../theme/edges';
-import { useListing } from '../../hooks/useListings';
+import { useListing, useSavedListings, useSetSaved } from '../../hooks/useListings';
 import { useShopProfile } from '../../hooks/useProfile';
 import { useAuthContext } from '../../features/auth/AuthProvider';
 import { ROUTES } from '../../constants/routes';
@@ -29,7 +29,9 @@ export default function ListingDetailScreen() {
   const { data: shop } = useShopProfile(listing?.ownerId ?? '');
   const { user, isAuthenticated, setPendingAction } = useAuthContext();
   const [mode, setMode] = useState<'rent' | 'buy'>('rent');
-  const [saved, setSaved] = useState(false);
+  const savedUser = isAuthenticated ? (user?.id ?? '') : '';
+  const { data: savedListings } = useSavedListings(savedUser);
+  const setSaved = useSetSaved(savedUser);
   const [photoIndex, setPhotoIndex] = useState(0);
   const scroller = useRef<ScrollView>(null);
 
@@ -62,6 +64,7 @@ export default function ListingDetailScreen() {
   const verified = shop?.verified || listing.owner?.verificationStatus === 'verified';
   const phone = shop?.whatsappNumber ?? shop?.contactPhone;
 
+  const saved = Boolean(savedListings?.some((item) => item.id === listingId));
   const signInFirst = (type: 'request-rental' | 'save-listing') => {
     if (isAuthenticated) return false;
     const intent: PendingAuthIntent = { type, listingId: listing.id };
@@ -77,7 +80,7 @@ export default function ListingDetailScreen() {
 
   const save = () => {
     if (signInFirst('save-listing')) return;
-    setSaved((v) => !v);
+    setSaved.mutate({ listingId: listing.id, saved: !saved });
     getAnalyticsService().trackEvent({ name: 'listing_saved', params: { listingId: listing.id } });
   };
 

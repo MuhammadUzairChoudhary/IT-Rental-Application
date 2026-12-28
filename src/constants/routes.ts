@@ -16,6 +16,21 @@ export const ROUTES = {
     ACCOUNT: '/(tabs)/account',
   },
 
+  // Account and help
+  SETTINGS: {
+    EDIT_PROFILE: '/settings/edit-profile',
+    SAVED: '/settings/saved',
+    PAYMENTS: '/settings/payments',
+    NOTIFICATIONS: '/settings/notifications',
+    LANGUAGE: '/settings/language',
+    HELP: '/settings/help',
+    DEPOSITS_GUIDE: '/settings/deposits-guide',
+    DAMAGE: '/settings/damage',
+    RENT_TO_OWN: '/settings/rent-to-own',
+    TERMS: '/settings/terms',
+    REPORT: '/settings/report',
+  },
+
   // Detail routes
   PROFILE: (id: string) => `/profile/${id}` as const,
   LISTING: (id: string) => `/listing/${id}` as const,

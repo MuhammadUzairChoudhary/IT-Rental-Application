@@ -36,6 +36,17 @@ function RootNavigator() {
         <Stack.Screen name="owner/listing/new" />
         <Stack.Screen name="owner/listing/[listingId]" />
         <Stack.Screen name="issue/[issueId]" />
+        <Stack.Screen name="settings/edit-profile" />
+        <Stack.Screen name="settings/saved" />
+        <Stack.Screen name="settings/payments" />
+        <Stack.Screen name="settings/notifications" />
+        <Stack.Screen name="settings/language" />
+        <Stack.Screen name="settings/help" />
+        <Stack.Screen name="settings/deposits-guide" />
+        <Stack.Screen name="settings/damage" />
+        <Stack.Screen name="settings/rent-to-own" />
+        <Stack.Screen name="settings/terms" />
+        <Stack.Screen name="settings/report" />
       </Stack>
     </FontGate>
   );

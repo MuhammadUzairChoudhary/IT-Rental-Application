@@ -1,4 +1,4 @@
-/** "My listings" on the Profile tab (Figma "Profile · My listings"). */
+/** The cards of the Listings tab (Figma "My listings"). */
 import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -25,7 +25,7 @@ type Filter = 'all' | 'available' | 'rented' | 'draft';
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: 'All' },
-  { key: 'available', label: 'Available' },
+  { key: 'available', label: 'Not rented' },
   { key: 'rented', label: 'Rented' },
   { key: 'draft', label: 'Drafts' },
 ];
@@ -73,12 +73,12 @@ function ListingCard({ listing, rentals }: { listing: Listing; rentals: Rental[]
   const name = gear?.name ?? 'Unnamed item';
   const photo = listing.images?.[0]?.storagePath;
   const grade = gear ? `Grade ${gear.condition.toUpperCase()}` : '';
-  const specs = specEntries(gear?.specifications).slice(0, 3).map(([, value]) => value).join(' · ');
   const units = rentals.reduce((sum, r) => sum + (r.quantity ?? 1), 0);
+  // What it is, at a glance: the specs, dotted apart on a free item, after the grade on a rented one.
+  const parts = specEntries(gear?.specifications).map(([, value]) => value);
+  const line = rental ? [grade, ...parts.slice(0, 2)].filter(Boolean).join(' · ') : parts.slice(0, 3).join('  •  ') || grade;
 
-  const count = rental
-    ? `${units} unit${units === 1 ? '' : 's'} · Due ${day(rental.dueDate ?? rental.endDate)}`
-    : `${listing.stock ?? 1} in stock · ${grade}`;
+  const count = rental ? `Due ${day(rental.dueDate ?? rental.endDate)}` : `${listing.stock ?? 1} in stock`;
 
   const toggle = () =>
     setAvailability.mutate(
@@ -113,22 +113,30 @@ function ListingCard({ listing, rentals }: { listing: Listing; rentals: Rental[]
         </View>
         <View style={s.itemText}>
           <Text numberOfLines={1} style={s.name}>{name}</Text>
-          <Text numberOfLines={1} style={s.specs}>{specs || grade}</Text>
+          <Text numberOfLines={1} style={s.specs}>{line}</Text>
         </View>
       </View>
 
       <View style={s.facts}>
         {rental ? (
           <>
-            <Fact label="Rented to" value={rental.renter?.fullName ?? 'Renter'} />
+            <Fact label={`Rented ${units} unit${units === 1 ? '' : 's'} to`} value={rental.renter?.fullName ?? 'Renter'} />
             <View style={s.rule} />
-            <Fact label="Rent · Deposit held" value={`${rs(rental.rentalCharge)} · ${shortAmount(rental.depositHold)}`} />
+            <Fact label="Deposit held" value={rs(rental.depositHold)} />
           </>
         ) : (
           <>
-            <Fact label="Rent · Deposit" value={`${rs(listing.dailyPrice)}/d · ${shortAmount(listing.depositAmount)}`} />
+            <View style={s.fact}>
+              <Text numberOfLines={1} style={[s.price, { color: '#1D4ED8' }]}>{`${rs(listing.dailyPrice)}/day`}</Text>
+              <Text numberOfLines={1} style={s.priceNote}>{`Deposit ${rs(listing.depositAmount)}`}</Text>
+            </View>
             <View style={s.rule} />
-            <Fact label="Buy price" value={listing.salePrice ? rs(listing.salePrice) : 'Not for sale'} />
+            <View style={s.fact}>
+              <Text numberOfLines={1} style={s.price}>{listing.salePrice ? `Buy ${rs(listing.salePrice)}` : 'Not for sale'}</Text>
+              <Text numberOfLines={1} style={[s.priceNote, listing.salePrice ? { color: '#059669' } : null]}>
+                {listing.salePrice ? 'Rent credit applies' : 'Rent only'}
+              </Text>
+            </View>
           </>
         )}
       </View>
@@ -166,7 +174,13 @@ export function MyListings({ userId }: { userId: string }) {
     );
   const all = (listings ?? []).map((listing) => ({ listing, rentals: out(listing) }));
   const inFilter = (key: Filter) =>
-    key === 'all' ? all : all.filter((e) => listingState(e.listing, e.rentals) === key);
+    key === 'all'
+      ? all
+      : all.filter((e) => {
+          const state = listingState(e.listing, e.rentals);
+          // An unlisted item is not rented either.
+          return state === key || (key === 'available' && state === 'unlisted');
+        });
   const shown = inFilter(filter);
 
   return (
@@ -212,10 +226,10 @@ const s = createStyles({
   list: { gap: 14 },
   chips: { gap: 8 },
   chip: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
-  chipOn: { backgroundColor: ink, borderColor: ink },
-  chipText: { fontFamily: font.medium, fontSize: 11.5, color: muted },
-  chipTextOn: { fontFamily: font.semiBold, color: '#FFFFFF' },
-  card: { gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
+  chipOn: { backgroundColor: '#EFF6FF', borderColor: '#1D4ED8' },
+  chipText: { fontFamily: font.medium, fontSize: 11.5, color: '#374151' },
+  chipTextOn: { fontFamily: font.semiBold, color: '#1D4ED8' },
+  card: { gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 16 },
   dot: { width: 7, height: 7, borderRadius: 4 },
@@ -225,13 +239,15 @@ const s = createStyles({
   item: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   thumb: { width: 52, height: 52, borderRadius: 12, overflow: 'hidden', backgroundColor: '#F4F6F9' },
   itemText: { flex: 1, minWidth: 0, gap: 3 },
-  name: { fontFamily: font.bold, fontSize: 16, color: ink },
+  name: { fontFamily: font.bold, fontSize: 15.5, color: ink },
   specs: { fontFamily: font.regular, fontSize: 12.5, color: muted },
   facts: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: '#F4F6F9' },
   fact: { flex: 1, minWidth: 0, gap: 2 },
   factLabel: { fontFamily: font.medium, fontSize: 11, color: muted },
   factValue: { fontFamily: font.bold, fontSize: 13, color: ink },
-  rule: { width: 1, height: 28, backgroundColor: '#E5E7EB' },
+  rule: { width: 1, alignSelf: 'stretch', marginVertical: -10, backgroundColor: '#E5E7EB' },
+  price: { fontFamily: font.bold, fontSize: 15, color: ink },
+  priceNote: { fontFamily: font.medium, fontSize: 11.5, color: muted },
   actions: { flexDirection: 'row', gap: 10 },
   action: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 40, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF', ...shadows.soft },
   actionText: { fontFamily: font.bold, fontSize: 13, color: ink },

@@ -43,24 +43,24 @@ export function GradeChip({ grade, shield }: { grade: GearCondition; shield?: bo
   );
 }
 
-export function StockBadge({ listing }: { listing: Listing }) {
+export function StockBadge({ listing, plain }: { listing: Listing; plain?: boolean }) {
   const free = listing.availabilityStatus === 'available';
   return (
     <View style={s.stock}>
-      <View style={[s.dot, { backgroundColor: free ? green : ob.placeholder }]} />
+      {plain ? null : <View style={[s.dot, { backgroundColor: free ? green : ob.placeholder }]} />}
       <Text style={[s.stockText, { color: free ? green : ob.secondary }]}>{free ? `${listing.stock ?? 1} in stock` : 'Out of stock'}</Text>
     </View>
   );
 }
 
-export function Stars({ listing, long, large }: { listing: Listing; long?: boolean; large?: boolean }) {
+export function Stars({ listing, long, large, single }: { listing: Listing; long?: boolean; large?: boolean; single?: boolean }) {
   const count = listing.owner?.ratingCount ?? 0;
   if (!count) return <Text style={s.small}>No reviews yet</Text>;
   const average = listing.owner?.ratingAverage ?? 0;
   return (
     <View style={s.stars}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name="starFill" size={long || large ? 15 : 13} color={i <= Math.round(average) ? amber : '#D1D1D6'} />
+      {(single ? [1] : [1, 2, 3, 4, 5]).map((i) => (
+        <Icon key={i} name="starFill" size={long || large ? 15 : 13} color={single || i <= Math.round(average) ? amber : '#D1D1D6'} />
       ))}
       <Text style={[s.rating, large && s.ratingLarge, long && s.ratingLong]}>{average.toFixed(1)}</Text>
       <Text style={[s.small, large && s.smallLarge, long && s.smallLong]}>

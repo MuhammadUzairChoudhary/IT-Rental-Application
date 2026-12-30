@@ -46,8 +46,8 @@ export default function PaymentsScreen() {
   const entries = paymentsOf(rentals ?? [], userId)[tab];
 
   return (
-    <Page title="Deposits & payments" tight>
-      <Segmented options={TABS} value={tab} onChange={setTab} />
+    <Page title="Deposits & payments">
+      <Segmented bordered options={TABS} value={tab} onChange={setTab} />
       <View style={s.summary}>
         <Text style={s.summaryLabel}>{TOTALS[tab]}</Text>
         <Text style={s.total}>{rs(totalOf(entries))}</Text>

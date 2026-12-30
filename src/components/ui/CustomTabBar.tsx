@@ -16,13 +16,13 @@ const UNREAD_RED = '#EF4444';
 const TAB_BLUE = '#1D4ED8';
 const TAB_GREY = '#636366';
 
-export type TabKey = 'discover' | 'rentals' | 'inbox' | 'account';
+export type TabKey = 'discover' | 'rentals' | 'inbox' | 'listings';
 
 const TAB_CONFIG: { key: TabKey; label: string; icon: IconName; badgeNoun: string }[] = [
   { key: 'discover', label: 'Explore', icon: 'magnifyingglass', badgeNoun: 'updates' },
   { key: 'rentals', label: 'Rentals', icon: 'calendar', badgeNoun: 'rentals need attention' },
   { key: 'inbox', label: 'Chat', icon: 'message', badgeNoun: 'unread messages' },
-  { key: 'account', label: 'Profile', icon: 'person', badgeNoun: 'notifications' },
+  { key: 'listings', label: 'Listings', icon: 'shop', badgeNoun: 'listings need attention' },
 ];
 
 interface CustomTabBarProps extends BottomTabBarProps {

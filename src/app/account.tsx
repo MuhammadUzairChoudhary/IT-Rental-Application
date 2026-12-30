@@ -1,36 +1,27 @@
 /** The Profile tab: the account and the shop's listings (Figma "Profile"). */
 import React, { useEffect, useState } from 'react';
 import { Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Tap as Pressable } from '../../../components/motion';
-import { Screen } from '../../../components/ui/Screen';
-import { AlpineDialog } from '../../../components/ui/AlpineDialog';
-import { useTabBarSpace } from '../../../components/ui/tabBarSpace';
-import { SignedOut } from '../../../components/feedback/SignedOut';
-import { LoadingState } from '../../../components/feedback/LoadingState';
-import { ErrorState } from '../../../components/feedback/ErrorState';
-import { useAuthContext } from '../../../features/auth/AuthProvider';
-import { Icon, type IconName } from '../../../features/market/Icon';
-import { green, page } from '../../../features/market/ui';
-import { font } from '../../../features/onboarding/ui';
-import { ink, muted } from '../../../features/rentals/ui';
-import { MyListings } from '../../../features/profile/MyListings';
-import { Segmented } from '../../../features/profile/Segmented';
-import { useProfile } from '../../../hooks/useProfile';
-import { useUserRentals } from '../../../hooks/useRentals';
-import { useSavedListings } from '../../../hooks/useListings';
-import { useToast } from '../../../providers/ToastProvider';
-import { getAnalyticsService } from '../../../services/analytics';
-import { ROUTES } from '../../../constants/routes';
-import { createStyles } from '../../../theme/scale';
-import { shadows } from '../../../theme/figma';
-
-type Tab = 'account' | 'listings';
-
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'account', label: 'Account' },
-  { key: 'listings', label: 'My listings' },
-];
+import { router, Stack } from 'expo-router';
+import { Tap as Pressable } from '../components/motion';
+import { Screen } from '../components/ui/Screen';
+import { AlpineDialog } from '../components/ui/AlpineDialog';
+import { useEdges } from '../theme/edges';
+import { SignedOut } from '../components/feedback/SignedOut';
+import { LoadingState } from '../components/feedback/LoadingState';
+import { ErrorState } from '../components/feedback/ErrorState';
+import { useAuthContext } from '../features/auth/AuthProvider';
+import { Icon, type IconName } from '../features/market/Icon';
+import { goBack, green, page, RoundButton } from '../features/market/ui';
+import { font } from '../features/onboarding/ui';
+import { ink, muted } from '../features/rentals/ui';
+import { useProfile } from '../hooks/useProfile';
+import { useUserRentals } from '../hooks/useRentals';
+import { useSavedListings } from '../hooks/useListings';
+import { useToast } from '../providers/ToastProvider';
+import { getAnalyticsService } from '../services/analytics';
+import { ROUTES } from '../constants/routes';
+import { createStyles } from '../theme/scale';
+import { shadows } from '../theme/figma';
 
 function Row({ icon, label, value, onPress }: { icon: IconName; label: string; value?: string; onPress: () => void }) {
   return (
@@ -49,12 +40,10 @@ function Row({ icon, label, value, onPress }: { icon: IconName; label: string; v
 const phoneLabel = (phone: string) => phone.replace(/^\+?(92)(\d{3})(\d{3})(\d{4})$/, '+$1 $2 $3 $4');
 
 export default function AccountScreen() {
-  const tabBarSpace = useTabBarSpace();
+  const edges = useEdges();
   const { showToast } = useToast();
   const { isAuthenticated, isLoading: authLoading, user, signOut } = useAuthContext();
   const userId = isAuthenticated ? (user?.id ?? '') : '';
-  const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<Tab>(params.tab === 'listings' ? 'listings' : 'account');
   const [leaving, setLeaving] = useState(false);
 
   const { data: profile, isLoading, isError, refetch, isFetching } = useProfile(userId);
@@ -117,25 +106,17 @@ export default function AccountScreen() {
   return (
     <Screen padded={false} style={{ backgroundColor: page, paddingBottom: 0 }}>
       <ScrollView
-        contentContainerStyle={[s.content, { paddingBottom: tabBarSpace }]}
+        contentContainerStyle={[s.content, { paddingBottom: Math.max(edges.bottom, 16) }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refresh} />}
       >
-        <View style={s.header}>
-          <Text style={s.title}>Profile</Text>
-          {requests > 0 || tab === 'listings' ? (
-            <Pressable feel="link" onPress={() => router.push(ROUTES.OWNER.REQUESTS)} hitSlop={8} accessibilityRole="button">
-              <Text style={s.requests}>{requests ? `${requests} rental request${requests === 1 ? '' : 's'}` : 'Rentals of my items'}</Text>
-            </Pressable>
-          ) : null}
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={{ alignItems: 'flex-start' }}>
+          <RoundButton small icon="chevronLeft" label="Back" onPress={() => (router.canGoBack() ? goBack() : router.replace(ROUTES.TABS.DISCOVER))} />
         </View>
+        <Text style={s.title}>Profile</Text>
 
-        <Segmented options={TABS} value={tab} onChange={setTab} />
-
-        {tab === 'listings' ? (
-          <MyListings userId={userId} />
-        ) : (
-          <>
+        <>
             <Pressable
               feel="card"
               style={s.identity}
@@ -196,8 +177,7 @@ export default function AccountScreen() {
                 <Text style={[s.label, s.logOut]}>Log out</Text>
               </Pressable>
             </View>
-          </>
-        )}
+        </>
       </ScrollView>
 
       <AlpineDialog
@@ -214,10 +194,8 @@ export default function AccountScreen() {
 }
 
 const s = createStyles({
-  content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, gap: 14 },
-  header: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, gap: 16 },
   title: { fontFamily: font.bold, fontSize: 24, color: ink },
-  requests: { fontFamily: font.semiBold, fontSize: 13, color: '#1D4ED8' },
   identity: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
   avatar: { width: 48, height: 48, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF' },
   initials: { fontFamily: font.bold, fontSize: 16, color: '#1D4ED8' },

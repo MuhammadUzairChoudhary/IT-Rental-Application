@@ -30,7 +30,7 @@ export default function TabLayout() {
       <Tabs.Screen name="discover/index" options={{ title: 'Explore' }} />
       <Tabs.Screen name="rentals/index" options={{ title: 'My Rentals' }} />
       <Tabs.Screen name="inbox/index" options={{ title: 'Chat' }} />
-      <Tabs.Screen name="account/index" options={{ title: 'Profile' }} />
+      <Tabs.Screen name="listings/index" options={{ title: 'My listings' }} />
     </Tabs>
   );
 }

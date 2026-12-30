@@ -11,19 +11,22 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  bordered,
 }: {
+  /** The outlined track of Deposits & payments. */
+  bordered?: boolean;
   options: { key: T; label: string }[];
   value: T;
   onChange: (key: T) => void;
 }) {
   return (
-    <View style={s.track}>
+    <View style={[s.track, bordered && s.bordered]}>
       <SlidingPill
         index={options.findIndex((o) => o.key === value)}
         count={options.length}
         inset={z(4)}
         gap={z(4)}
-        style={s.pill}
+        style={[s.pill, bordered && s.pillBordered]}
       />
       {options.map((option) => {
         const on = option.key === value;
@@ -46,6 +49,8 @@ export function Segmented<T extends string>({
 
 const s = createStyles({
   track: { flexDirection: 'row', gap: 4, height: 42, padding: 4, borderRadius: 14, backgroundColor: '#ECEEF2' },
+  bordered: { borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F3F4F6', padding: 3 },
+  pillBordered: { borderRadius: 9 },
   option: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   pill: { borderRadius: 10, backgroundColor: '#FFFFFF', ...shadows.soft },
   text: { fontFamily: font.medium, fontSize: 13, color: muted },

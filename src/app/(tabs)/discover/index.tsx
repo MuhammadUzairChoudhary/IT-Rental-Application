@@ -1,4 +1,4 @@
-import { GradeChip, StockBadge, Stars, rs, shadow } from '../../../features/market/ui';
+import { GradeChip, StockBadge, Stars, RoundButton, rs } from '../../../features/market/ui';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Tap as Pressable } from '../../../components/motion';
@@ -45,17 +45,18 @@ function Card({
           <Ionicons name="image-outline" size={z(28)} color={ob.placeholder} />
         )}
         <View style={local.badge}>
-          <StockBadge listing={listing} />
+          <StockBadge plain listing={listing} />
         </View>
       </View>
       <View style={local.info}>
         <Text style={local.name} numberOfLines={1}>
           {name}
         </Text>
-        <Stars listing={listing} />
+        <Stars single listing={listing} />
         <View style={local.priceRow}>
           <Text style={local.price} numberOfLines={1}>
-            {price}
+            {rs(listing.dailyPrice)}
+            <Text style={local.perDay}>/day</Text>
           </Text>
           {listing.gearItem ? <GradeChip grade={listing.gearItem.condition} /> : null}
         </View>
@@ -68,7 +69,9 @@ function CardRow({
   title,
   listings,
   onPress,
+  seeAll,
 }: {
+  seeAll?: boolean;
   title: string;
   listings: Listing[];
   onPress: (id: string) => void;
@@ -81,8 +84,8 @@ function CardRow({
     <Card key={l.id} listing={l} width={width} onPress={onPress} />
   ));
   return (
-    <View style={{ gap: z(12) }}>
-      <SectionTitle title={title} onSeeAll={() => router.push('/search')} />
+    <View style={{ gap: z(10) }}>
+      <SectionTitle large title={title} onSeeAll={seeAll ? () => router.push('/search') : undefined} />
       {wide ? (
         <View style={home.grid}>{cards}</View>
       ) : (
@@ -130,7 +133,7 @@ export default function DiscoverScreen() {
   }, []);
 
   return (
-    <HomeLayout>
+    <HomeLayout right={<RoundButton small icon="person" label="Profile" onPress={() => router.push('/account')} />}>
       <Pressable feel="card"
         style={home.search}
         onPress={() => router.push('/browse')}
@@ -140,13 +143,13 @@ export default function DiscoverScreen() {
         <Icon name="magnifyingglass" box={18} color={ob.secondary} />
         <Text style={[home.searchText, { color: ob.secondary }]}>Search laptops, projectors...</Text>
       </Pressable>
-      <Categories onSeeAll={() => router.push('/browse')} />
+      <Categories large />
       {isError ? (
         <ErrorState onRetry={refetch} />
       ) : (
         <>
-          <CardRow title="Recently viewed" listings={recentlyViewed} onPress={open} />
-          <CardRow title="Available this weekend" listings={others} onPress={open} />
+          <CardRow title="Recently Viewed" listings={recentlyViewed} onPress={open} />
+          <CardRow seeAll title="Available this weekend" listings={others} onPress={open} />
         </>
       )}
     </HomeLayout>
@@ -162,5 +165,6 @@ const local = createStyles({
   info: { paddingHorizontal: 13, paddingBottom: 10, gap: 8 },
   name: { fontFamily: font.bold, fontSize: 16, lineHeight: 19, color: ob.text },
   priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
-  price: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 13, color: ob.text },
+  price: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 14.5, color: ob.text },
+  perDay: { fontSize: 12, color: ob.secondary },
 });

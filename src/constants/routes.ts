@@ -13,7 +13,7 @@ export const ROUTES = {
     DISCOVER: '/(tabs)/discover',
     RENTALS: '/(tabs)/rentals',
     INBOX: '/(tabs)/inbox',
-    ACCOUNT: '/(tabs)/account',
+    LISTINGS: '/(tabs)/listings',
   },
 
   // Account and help
@@ -41,7 +41,7 @@ export const ROUTES = {
   // Owner routes
   OWNER: {
     INDEX: '/owner',
-    LISTINGS: '/owner/listings',
+    LISTINGS: '/(tabs)/listings',
     REQUESTS: '/owner/requests',
     SHOP: '/owner/shop',
     NEW_LISTING: '/owner/listing/new',

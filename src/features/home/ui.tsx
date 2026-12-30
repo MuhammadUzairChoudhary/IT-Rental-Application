@@ -135,10 +135,10 @@ function Header({ back, right }: { back?: boolean; right?: React.ReactNode }) {
 }
 
 /** A heading with an optional "See all" at its right. */
-export function SectionTitle({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) {
+export function SectionTitle({ title, onSeeAll, large }: { title: string; onSeeAll?: () => void; large?: boolean }) {
   return (
     <View style={home.section}>
-      <Text style={[home.heading, { paddingHorizontal: 0 }]}>{title}</Text>
+      <Text style={[home.heading, { paddingHorizontal: 0 }, large && home.headingLarge]}>{title}</Text>
       {onSeeAll ? (
         <Pressable feel="link" onPress={onSeeAll} hitSlop={8} style={home.seeAll} accessibilityRole="button" accessibilityLabel={`See all: ${title}`}>
           <Text style={home.seeAllText}>See all</Text>
@@ -154,7 +154,9 @@ export function Categories({
   title = 'Browse by category',
   single,
   onSeeAll,
+  large,
 }: {
+  large?: boolean;
   title?: string;
   single?: boolean;
   onSeeAll?: () => void;
@@ -188,7 +190,7 @@ export function Categories({
 
   return (
     <View style={{ gap: z(10) }}>
-      <SectionTitle title={title} onSeeAll={onSeeAll} />
+      <SectionTitle title={title} onSeeAll={onSeeAll} large={large} />
       {wide ? (
         <View style={home.grid}>{ROWS.flat().map(renderTile)}</View>
       ) : (
@@ -251,11 +253,12 @@ export const home = createStyles({
   scrollerBox: { marginTop: -12, marginBottom: -16 },
   scroller: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 12 },
   section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
+  headingLarge: { fontFamily: font.bold, fontSize: 19, lineHeight: 26 },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   seeAllText: { fontFamily: font.semiBold, fontSize: 13, color: ob.blue },
   tile: {
     height: 64,
-    borderRadius: 16,
+    borderRadius: 14,
     backgroundColor: ob.white,
     alignItems: 'center',
     justifyContent: 'center',

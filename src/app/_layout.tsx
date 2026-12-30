@@ -36,6 +36,7 @@ function RootNavigator() {
         <Stack.Screen name="owner/listing/new" />
         <Stack.Screen name="owner/listing/[listingId]" />
         <Stack.Screen name="issue/[issueId]" />
+        <Stack.Screen name="account" />
         <Stack.Screen name="settings/edit-profile" />
         <Stack.Screen name="settings/saved" />
         <Stack.Screen name="settings/payments" />

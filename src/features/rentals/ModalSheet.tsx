@@ -27,7 +27,7 @@ export function ModalSheet({
   title: string;
   sub?: string;
   actions: Action[];
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   const edges = useEdges();
   return (

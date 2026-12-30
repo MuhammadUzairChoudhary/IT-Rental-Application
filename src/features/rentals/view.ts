@@ -169,3 +169,10 @@ export function addDays(value: string, days: number): string {
 
 /** The reference printed on a rental's agreement. */
 export const agreementNumber = (rental: Rental) => `RIT-${pickupCode(rental)}`;
+
+/** "Just now", "2h ago", then the date. */
+export function ago(value: string, now = new Date()): string {
+  const hours = Math.floor((now.getTime() - new Date(value).getTime()) / 3_600_000);
+  if (hours < 1) return 'Just now';
+  return hours < 24 ? `${hours}h ago` : shortDate(value);
+}

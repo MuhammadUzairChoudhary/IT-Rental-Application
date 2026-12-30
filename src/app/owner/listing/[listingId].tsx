@@ -11,6 +11,9 @@ import { LoadingState } from '../../../components/feedback/LoadingState';
 import { EditItemForm, type PhotoChanges } from '../../../features/owner/EditItemForm';
 import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { useListing, useListingPhotos, useUpdateListing } from '../../../hooks/useListings';
+import { useUserRentals } from '../../../hooks/useRentals';
+import { editLock } from '../../../features/owner/stages';
+import { ModalSheet } from '../../../features/rentals/ModalSheet';
 import { useToast } from '../../../providers/ToastProvider';
 import { ROUTES } from '../../../constants/routes';
 import type { ListingSaveInput } from '../../../types/listing';
@@ -51,17 +54,50 @@ export default function EditListingScreen() {
     );
   };
 
+  // Nobody's terms may change under them: see editLock.
+  const rentals = useUserRentals(user?.id ?? '');
+  const lock = listing ? editLock(rentals.data ?? [], listing.id) : null;
+  const leave = () => (router.canGoBack() ? router.back() : router.replace(ROUTES.OWNER.LISTINGS));
+
   let body: React.ReactNode;
-  if (isLoading) {
+  if (isLoading || rentals.isLoading) {
     body = <LoadingState />;
-  } else if (isError) {
-    body = <ErrorState onRetry={() => refetch()} />;
+  } else if (isError || rentals.isError) {
+    body = (
+      <ErrorState
+        onRetry={() => {
+          refetch();
+          rentals.refetch();
+        }}
+      />
+    );
   } else if (!listing || !listing.gearItem || listing.ownerId !== user?.id) {
     body = (
       <EmptyState
         icon="alert-circle-outline"
         title="Listing not found"
         description="This listing does not exist or is not yours to edit."
+      />
+    );
+  } else if (lock) {
+    body = (
+      <ModalSheet
+        visible
+        onClose={leave}
+        title={lock.kind === 'rented' ? 'Item is rented' : 'Decline requests first'}
+        sub={
+          lock.kind === 'rented'
+            ? 'You can edit this listing once the rental is complete.'
+            : `This item has ${lock.count === 1 ? 'a pending request' : `${lock.count} pending requests`}. Decline ${lock.count === 1 ? 'it' : 'them all'} before you edit the listing.`
+        }
+        actions={
+          lock.kind === 'rented'
+            ? [{ label: 'OK', kind: 'primary', onPress: leave }]
+            : [
+                { label: 'Cancel', kind: 'outline', onPress: leave },
+                { label: 'View requests', kind: 'primary', onPress: () => router.replace(ROUTES.OWNER.REQUESTS) },
+              ]
+        }
       />
     );
   } else {
@@ -72,7 +108,7 @@ export default function EditListingScreen() {
         saving={update.isPending || photoUpload.isPending}
         saveError={saveError}
         onSubmit={save}
-        onDiscard={() => (router.canGoBack() ? router.back() : router.replace(ROUTES.OWNER.LISTINGS))}
+        onDiscard={leave}
       />
     );
   }

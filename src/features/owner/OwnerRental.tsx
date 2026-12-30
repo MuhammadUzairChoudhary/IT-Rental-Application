@@ -4,10 +4,10 @@ import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Tap as Pressable } from '../../components/motion';
 import { AlpineDialog } from '../../components/ui/AlpineDialog';
-import { PageHeader } from '../../components/ui/PageHeader';
 import { Icon } from '../market/Icon';
 import { page, rs } from '../market/ui';
 import { font } from '../onboarding/ui';
+import { DetailHeader } from '../rentals/DetailHeader';
 import { RateSheet } from '../rentals/RateSheet';
 import { STEP_BLUE, STEP_GREEN, STEP_GREY, STEP_ORANGE, STEP_RED, Timeline, type Step } from '../rentals/Timeline';
 import { ActionButton, Thumb, type Action } from '../rentals/ui';
@@ -98,6 +98,8 @@ function steps(rental: Rental, stage: OwnerStage): Step[] {
       return { label: pending[i]!, state: 'todo', note: i === 2 ? shortDate(due) : undefined };
     });
 
+  const asked = (list: Step[]): Step[] => [...list, { label: 'Completed', state: 'todo' }];
+
   switch (stage) {
     case 'review':
     case 'countered':
@@ -110,9 +112,9 @@ function steps(rental: Rental, stage: OwnerStage): Step[] {
     case 'overdue':
       return at(2, `Overdue +${plural(daysLate(rental), 'day')}`, STEP_RED);
     case 'extension':
-      return at(2, `Extend ${shortDate(due)} → ${shortDate(addDays(due, notes.extendDays ?? 0))}`, STEP_BLUE);
+      return asked(at(2, `Extend ${shortDate(due)} → ${shortDate(addDays(due, notes.extendDays ?? 0))}`, STEP_BLUE));
     case 'buy':
-      return at(2, 'Buy-out requested', STEP_BLUE);
+      return asked(at(2, 'Buy-out requested', STEP_BLUE));
     case 'early':
       dates[2] = `${dates[2]} (${plural(daysEarly(rental), 'day')} early)`;
       return at(3, 'Action needed', STEP_ORANGE);
@@ -161,7 +163,9 @@ function summary(rental: Rental, stage: OwnerStage): Summary {
   const due = rental.dueDate ?? rental.endDate;
   const time = clockOf(rental.returnWindow, 'end');
   const dueAt = `${shortDate(due)}${time ? ` · ${time}` : ''}`;
-  const held: Row = { label: 'Deposit held', value: rs(m.deposit) };
+  // How the money was paid, as far as it is known. Sample data pays rent by bank and leaves the deposit in cash.
+  const paidBy = isMockDataEnabled() ? ' (Bank transfer)' : '';
+  const held: Row = { label: 'Deposit held', value: `${rs(m.deposit)} (Cash)` };
 
   switch (stage) {
     case 'review':
@@ -198,7 +202,7 @@ function summary(rental: Rental, stage: OwnerStage): Summary {
     case 'dueToday':
       return {
         title: 'Summary',
-        rows: [{ label: 'Rent settled', value: rs(m.rent), color: STEP_GREEN }, held],
+        rows: [{ label: 'Rent settled', value: `${rs(m.rent)}${paidBy}`, color: STEP_GREEN }, held],
         total: { label: 'Return due', value: dueAt },
       };
     case 'overdue':
@@ -282,7 +286,7 @@ function summary(rental: Rental, stage: OwnerStage): Summary {
           { label: 'Total rent earned', value: `${rs(m.rent)} (Settled)`, color: STEP_GREEN },
           ...(m.late ? [{ label: 'Late fee', value: rs(m.late) }] : []),
           ...(m.damage ? [{ label: 'Damage fee', value: rs(m.damage) }] : []),
-          { label: 'Deposit refunded', value: rs(m.refund) },
+          { label: 'Deposit refunded', value: `${rs(m.refund)} (${notes.refundMethod === 'Bank transfer' ? 'Bank transfer' : 'Cash'})` },
         ],
         total: { label: 'Status', value: 'Closed', color: STEP_GREEN },
         rule: true,
@@ -388,16 +392,12 @@ export function OwnerRental({ rental }: { rental: Rental }) {
   const message: Action = { label: 'Message', kind: 'outline', onPress: () => router.push(ROUTES.CHAT(rental.id)) };
   const decline: Action = { label: 'Decline', kind: 'outline', onPress: () => setSheet('decline') };
   const report: Action = { label: 'Report damage', kind: 'outline', onPress: () => setSheet('damage') };
-  const listing: Action = { label: 'View listing', kind: 'primary', onPress: () => router.push(ROUTES.LISTING(rental.listingId)) };
   const takeBack = (label: string): Action => ({ label, kind: 'primary', onPress: () => setSheet('return') });
   const releasing = (label: string): Action => ({ label, kind: 'primary', onPress: () => setSheet('release') });
 
   const bar: Record<OwnerStage, Action[]> = {
     review: [decline, { label: 'Accept request', kind: 'primary', onPress: accept }],
-    countered: [
-      decline,
-      { label: 'Withdraw offer', kind: 'primary', onPress: () => change([{ acceptedTermsSnapshot: noted({ counterOfferPerDay: undefined }) }], 'Offer withdrawn') },
-    ],
+    countered: [decline],
     handover: [message, { label: 'Enter code', kind: 'primary', onPress: () => setSheet('code') }],
     out: [message, takeBack('Mark returned')],
     dueToday: [message, takeBack('Mark returned')],
@@ -428,19 +428,19 @@ export function OwnerRental({ rental }: { rental: Rental }) {
       { label: 'Rate renter', kind: 'outline', onPress: () => setRating(rental) },
       { label: 'View receipt', kind: 'primary', onPress: () => showToast("The receipt isn't available in the app yet.", 'info') },
     ],
-    declined: [listing],
-    cancelled: [listing],
-    sold: [message, listing],
+    declined: [],
+    cancelled: [],
+    sold: [],
   };
 
   return (
     <View style={[s.screen, { paddingTop: edges.top }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-        <PageHeader title={review ? 'Rental request' : 'Rental details'} fallback="/rentals" />
+        <DetailHeader title={review ? 'Rental request' : 'Rental details'} />
 
         <Pressable feel="card" style={s.item} onPress={() => router.push(ROUTES.OWNER.EDIT_LISTING(rental.listingId))} accessibilityRole="button" accessibilityLabel="Edit item">
-          <Thumb size="detail" uri={rental.listing?.images?.[0]?.storagePath} />
+          <Thumb size="shop" uri={rental.listing?.images?.[0]?.storagePath} />
           <View style={{ flex: 1, gap: z(3) }}>
             <Text style={s.itemName} numberOfLines={1}>{gear?.name ?? 'Equipment'}</Text>
             <Text style={s.sub} numberOfLines={1}>
@@ -467,7 +467,7 @@ export function OwnerRental({ rental }: { rental: Rental }) {
               </View>
               <Text style={s.sub} numberOfLines={1}>
                 {[
-                  rental.renter?.ratingCount ? `${(rental.renter.ratingAverage ?? 0).toFixed(1)} ★ (${plural(rental.renter.ratingCount, 'review')})` : 'No reviews yet',
+                  rental.renter?.ratingCount ? `${(rental.renter.ratingAverage ?? 0).toFixed(1)} ★ (${plural(rental.renter.ratingCount, 'rental')})` : 'No reviews yet',
                   verified ? 'Verified ID' : 'Not verified',
                 ].join(' · ')}
               </Text>
@@ -482,8 +482,7 @@ export function OwnerRental({ rental }: { rental: Rental }) {
           <View style={[s.card, { padding: z(16), gap: z(14) }]}>
             <Text style={[s.chip, { color: CHIP[chip.tone].fg, backgroundColor: CHIP[chip.tone].bg }]}>{chip.label}</Text>
             <Text style={s.headline}>{headline(rental, stage)}</Text>
-            {stage === 'release' && notes.damageNote ? <Text style={s.sub}>{notes.damageNote}</Text> : null}
-            <Timeline steps={steps(rental, stage)} />
+              <Timeline steps={steps(rental, stage)} />
           </View>
         )}
 
@@ -507,13 +506,15 @@ export function OwnerRental({ rental }: { rental: Rental }) {
         </View>
       </ScrollView>
 
-      <View style={[s.bar, { paddingBottom: Math.max(edges.bottom, z(32)) }]}>
-        <View style={s.barRow}>
-          {bar[stage].map((action) => (
-            <ActionButton key={action.label} height={48} {...action} />
-          ))}
+      {bar[stage].length ? (
+        <View style={[s.bar, { paddingBottom: Math.max(edges.bottom, z(32)) }]}>
+          <View style={s.barRow}>
+            {bar[stage].map((action) => (
+              <ActionButton key={action.label} height={48} {...action} />
+            ))}
+          </View>
         </View>
-      </View>
+      ) : null}
 
       {/* Each sheet starts fresh, and stays put while it slides away. */}
       <PickupCodeSheet

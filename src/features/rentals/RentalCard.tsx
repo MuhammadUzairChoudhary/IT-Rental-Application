@@ -8,7 +8,7 @@ import { font } from '../onboarding/ui';
 import { createStyles, z } from '../../theme/scale';
 import type { Rental } from '../../types/rental';
 import { ActionButton, Chip, Thumb, ink, line, muted, tint, type Action } from './ui';
-import { chipOf, dateRange, notesOf, offerPerDay, phaseOf, pickupCode, shortDate } from './view';
+import { chipOf, clockOf, dateRange, notesOf, offerPerDay, phaseOf, pickupCode, shortDate } from './view';
 import type { useRentalActions } from './actions';
 
 /** "Rs. 30k" where the card has no room for the zeroes. */
@@ -64,7 +64,7 @@ function content(rental: Rental, act: ReturnType<typeof useRentalActions>, rate:
     case 'overdue':
       return {
         facts: [
-          { label: 'Return due', value: shortDate(rental.dueDate ?? rental.endDate) },
+          { label: 'Return due', value: [shortDate(rental.dueDate ?? rental.endDate), clockOf(rental.returnWindow, 'end')].filter(Boolean).join(' · ') },
           { label: 'Paid · Deposit held', value: `${rs(total)} · ${brief(rental.depositHold)}` },
         ],
         actions: [

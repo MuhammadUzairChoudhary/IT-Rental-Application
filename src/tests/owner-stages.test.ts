@@ -1,4 +1,4 @@
-import { ownerMoney, ownerStage } from '../features/owner/stages';
+import { editLock, ownerMoney, ownerStage } from '../features/owner/stages';
 import { clockOf } from '../features/rentals/view';
 import { mockRentals } from '../mocks/data';
 import type { Rental } from '../types/rental';
@@ -50,5 +50,23 @@ describe('owner stages', () => {
     expect(clockOf('10:00 - 13:00', 'start')).toBe('10:00 AM');
     expect(clockOf('2026-06-05 17:00 - 19:00', 'end')).toBe('7:00 PM');
     expect(clockOf(null, 'end')).toBeNull();
+  });
+});
+
+describe('editLock', () => {
+  const on = (status: string) => ({ listingId: 'l1', status }) as never;
+
+  it('waits for a rental to complete, even with other requests in the queue', () => {
+    expect(editLock([on('request_sent'), on('active')], 'l1')).toEqual({ kind: 'rented' });
+    expect(editLock([on('checked')], 'l1')).toEqual({ kind: 'rented' });
+  });
+
+  it('asks for pending requests to be declined', () => {
+    expect(editLock([on('request_sent'), on('request_sent')], 'l1')).toEqual({ kind: 'requested', count: 2 });
+  });
+
+  it('is open when nothing is pending', () => {
+    expect(editLock([on('completed'), on('cancelled'), on('converted_to_purchase')], 'l1')).toBeNull();
+    expect(editLock([on('active')], 'l2')).toBeNull();
   });
 });

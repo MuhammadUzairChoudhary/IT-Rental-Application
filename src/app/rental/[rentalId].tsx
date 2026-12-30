@@ -4,7 +4,7 @@ import { Tap as Pressable } from '../../components/motion';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { useEdges } from '../../theme/edges';
 import { ErrorState } from '../../components/feedback/ErrorState';
-import { PageHeader } from '../../components/ui/PageHeader';
+import { DetailHeader } from '../../features/rentals/DetailHeader';
 import { LoadingState } from '../../components/feedback/LoadingState';
 import { Icon } from '../../features/market/Icon';
 import { goBack, page, rs } from '../../features/market/ui';
@@ -25,7 +25,9 @@ import {
   pickupCode,
   rentalDays,
   shortDate,
-  type Phase, unitsNote,
+  type Phase,
+  ago,
+  clockOf,
 } from '../../features/rentals/view';
 import { useAuthContext } from '../../features/auth/AuthProvider';
 import { useRental } from '../../hooks/useRentals';
@@ -57,7 +59,7 @@ function timeline(rental: Rental, phase: Phase): Step[] {
     next.map((label, i) => {
       if (i < current) return { label: done[i]!, state: 'done', note: notesDone[i] };
       if (i === current) return { label, state: 'current', note, color };
-      return { label, state: 'todo', note: i === 2 ? `Due ${due}` : undefined };
+      return { label, state: 'todo', note: i === 2 && current > 0 ? `Due ${due}` : undefined };
     });
 
   switch (phase) {
@@ -90,7 +92,9 @@ function timeline(rental: Rental, phase: Phase): Step[] {
 
 function describe(rental: Rental, phase: Phase) {
   const days = rentalDays(rental);
-  const span = `${dateRange(rental)} (${days} day${days === 1 ? '' : 's'})${unitsNote(rental)}`;
+  const span = `${dateRange(rental)} (${days} day${days === 1 ? '' : 's'})`;
+  const units = rental.quantity ?? 1;
+  const today = (value: string) => shortDate(value) === shortDate(new Date().toISOString());
   const paid = rental.rentalCharge + rental.fees;
   const due = rental.dueDate ?? rental.endDate;
   const salePrice = rental.listing?.salePrice ?? null;
@@ -103,10 +107,21 @@ function describe(rental: Rental, phase: Phase) {
   let total: Row = { label: '', value: '' };
 
   switch (phase) {
-    case 'pending':
+    case 'pending': {
+      const offer = offerPerDay(rental) ?? rental.listing?.dailyPrice ?? 0;
+      aside = `Sent ${ago(rental.createdAt)}`;
+      headline = 'Waiting for shop confirmation';
+      rows = [
+        { label: 'Rental dates', value: span },
+        { label: 'Your offer', value: `${rs(offer)}/day${units > 1 ? ` × ${units}` : ''}` },
+        { label: 'Refundable deposit', value: `${rs(rental.depositHold)} (at pickup)` },
+      ];
+      total = { label: 'Due at pickup', value: rs(offer * days * units + rental.fees + rental.depositHold) };
+      break;
+    }
     case 'counter':
       aside = shortDate(rental.createdAt);
-      headline = phase === 'counter' ? 'The shop sent a counter-offer' : 'Waiting for the shop to answer';
+      headline = 'The shop sent a counter-offer';
       note = 'Nothing is charged until you pick the item up at the shop.';
       rows = [
         { label: 'Requested dates', value: span },
@@ -118,8 +133,11 @@ function describe(rental: Rental, phase: Phase) {
       total = { label: 'Total at listed price', value: rs(paid + rental.depositHold) };
       break;
     case 'confirmed':
-      // A window saved with its date reads like the other dates here.
-      aside = rental.pickupWindow?.replace(/^\d{4}-\d{2}-\d{2}/, `${shortDate(rental.startDate)} ·`) ?? shortDate(rental.startDate);
+      {
+        const by = clockOf(rental.pickupWindow, 'end');
+        const day = today(rental.startDate) ? '' : `${shortDate(rental.startDate)}`;
+        aside = by ? (day ? `${day} · by ${by}` : `By ${by}`) : shortDate(rental.startDate);
+      }
       headline = 'Ready for pickup at shop';
       rows = [
         { label: 'Rental dates', value: span },
@@ -130,8 +148,7 @@ function describe(rental: Rental, phase: Phase) {
       break;
     case 'out':
       aside = `Ends ${shortDate(rental.endDate)}`;
-      headline = `Return due ${shortDate(due)}${rental.returnWindow ? ` · ${rental.returnWindow}` : ''}`;
-      note = notes.extendDays ? `You asked for ${notes.extendDays} more day${notes.extendDays === 1 ? '' : 's'}. Waiting for the shop.` : '';
+      headline = `Return due ${shortDate(due)}${clockOf(rental.returnWindow, 'end') ? ` by ${clockOf(rental.returnWindow, 'end')}` : ''}`;
       rows = [
         { label: 'Rental period', value: span },
         { label: 'Rent paid', value: rs(paid) },
@@ -144,19 +161,24 @@ function describe(rental: Rental, phase: Phase) {
     case 'overdue': {
       const late = daysLate(rental);
       const fee = (rental.lateFeePerDay ?? 0) * late;
+      const daily = rental.listing?.dailyPrice ?? 0;
+      const times = daily ? Math.round(((rental.lateFeePerDay ?? 0) / daily) * 10) / 10 : 0;
+      const time = clockOf(rental.returnWindow, 'end');
       aside = `Due ${shortDate(due)}`;
       headline = late ? `${late} day${late === 1 ? '' : 's'} overdue · Return today` : 'Overdue · Return today';
-      note = `A late fee of ${rs(rental.lateFeePerDay ?? 0)} applies per day until it is returned at the shop.`;
+      note = times
+        ? `Late fee of ${times}× daily rate applies per day until returned at shop.`
+        : `Late fee of ${rs(rental.lateFeePerDay ?? 0)} applies per day until returned at shop.`;
       rows = [
-        { label: 'Original return', value: shortDate(due) },
-        { label: 'Late fee so far', value: `+${rs(fee)}`, color: '#C2410C' },
+        { label: 'Original return', value: `${shortDate(due)}${time ? ` · ${time}` : ''}` },
+        { label: times ? `Late fee (${times}× daily)` : 'Late fee', value: `+${rs(fee)}`, color: '#C2410C' },
         { label: 'Deposit held', value: rs(rental.depositHold) },
       ];
       total = { label: 'Est. deposit return', value: rs(Math.max(0, rental.depositHold - fee)) };
       break;
     }
     case 'returned':
-      aside = shortDate(rental.updatedAt);
+      aside = ago(notes.returnedAt ?? rental.updatedAt);
       headline = 'Returned · Condition check in progress';
       rows = [
         { label: 'Rental period', value: span },
@@ -168,11 +190,10 @@ function describe(rental: Rental, phase: Phase) {
     case 'checked': {
       const damage = notes.damageFee ?? 0;
       const late = notes.lateFee ?? 0;
-      aside = `Checked ${shortDate(rental.updatedAt)}`;
+      aside = today(rental.updatedAt) ? 'Checked today' : `Checked ${shortDate(rental.updatedAt)}`;
       headline = damage ? 'Damage recorded · Deposit ready' : 'Condition passed · Deposit ready';
-      note = notes.damageNote ?? '';
       rows = [
-        { label: 'Condition check', value: damage ? 'Damage found' : 'Passed', color: damage ? '#C2410C' : green },
+        { label: 'Condition check', value: damage ? notes.damageNote || 'Damage found' : 'Matches pickup photos', color: damage ? '#C2410C' : green },
         { label: 'Damage deductions', value: rs(damage) },
         ...(late ? [{ label: 'Late fee', value: rs(late) }] : []),
       ];
@@ -235,7 +256,7 @@ export default function RentalDetailScreen() {
   const nav = (
     <View>
       <Stack.Screen options={{ headerShown: false }} />
-      <PageHeader title="Rental details" fallback="/rentals" />
+      <DetailHeader title="Rental details" />
     </View>
   );
   if (isLoading || isError || !rental) {
@@ -277,7 +298,7 @@ export default function RentalDetailScreen() {
   const agreement: Action = { label: 'View agreement', kind: 'primary', onPress: () => act.agreement(rental) };
 
   const actions: Record<Phase, Action[]> = {
-    pending: [{ label: 'Cancel', kind: 'neutral', onPress: () => act.askCancel(rental) }, { ...message, kind: 'primary' }],
+    pending: [{ label: 'Cancel request', kind: 'neutral', onPress: () => act.askCancel(rental) }, { ...message, kind: 'primary' }],
     counter: [
       { label: 'Decline', kind: 'neutral', onPress: () => act.askCancel(rental) },
       { label: 'Accept offer', kind: 'primary', onPress: () => act.chat(rental) },
@@ -312,7 +333,9 @@ export default function RentalDetailScreen() {
           <Thumb size="detail" uri={rental.listing?.images?.[0]?.storagePath} />
           <View style={{ flex: 1, gap: z(4) }}>
             <Text style={s.name}>{gear?.name ?? 'Equipment'}</Text>
-            <Text style={s.units}>{['1 unit', rental.owner?.fullName].filter(Boolean).join(' · ')}</Text>
+            <Text style={s.units}>
+              {[phase === 'declined' ? '' : `${rental.quantity ?? 1} unit${(rental.quantity ?? 1) === 1 ? '' : 's'}`, rental.owner?.fullName].filter(Boolean).join(' · ')}
+            </Text>
             <Text style={s.specs}>
               {[gear ? `Grade ${gear.condition.toUpperCase()}` : '', specs, rental.listing?.pickupArea]
                 .filter(Boolean)

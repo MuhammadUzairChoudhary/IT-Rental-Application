@@ -31,9 +31,9 @@ export function Chip({ label, tone }: { label: string; tone: Tone }) {
   );
 }
 
-export function Thumb({ uri, size = 'card' }: { uri?: string; size?: 'card' | 'detail' }) {
+export function Thumb({ uri, size = 'card' }: { uri?: string; size?: 'card' | 'detail' | 'shop' }) {
   return (
-    <View style={[s.thumb, size === 'detail' && s.thumbLarge]}>
+    <View style={[s.thumb, size === 'detail' && s.thumbLarge, size === 'shop' && s.thumbShop]}>
       {uri ? <Image source={{ uri }} style={s.thumbImage} resizeMode="cover" /> : null}
     </View>
   );
@@ -96,6 +96,7 @@ const s = createStyles({
   chipText: { fontFamily: font.bold, fontSize: 11.5, lineHeight: 16 },
   thumb: { width: 52, height: 52, borderRadius: 12, overflow: 'hidden', backgroundColor: tint },
   thumbLarge: { width: 60, height: 60 },
+  thumbShop: { width: 56, height: 56 },
   thumbImage: { width: '100%', height: '100%' },
   button: {
     flex: 1,

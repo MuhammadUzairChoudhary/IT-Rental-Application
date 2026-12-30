@@ -108,3 +108,11 @@ export function ownerMoney(rental: Rental, now = new Date()) {
   const damage = notes.damageFee ?? 0;
   return { rent, deposit, late, damage, refund: Math.max(0, deposit - late - damage) };
 }
+
+/** Why a listing cannot be edited now: it is out (or promised) to someone, or people are waiting for an answer. */
+export function editLock(rentals: Rental[], listingId: string): { kind: 'rented' } | { kind: 'requested'; count: number } | null {
+  const mine = rentals.filter((r) => r.listingId === listingId);
+  if (mine.some((r) => ['confirmed', 'picked_up', 'active', 'overdue', 'returned', 'checked'].includes(r.status))) return { kind: 'rented' };
+  const count = mine.filter((r) => r.status === 'request_sent').length;
+  return count ? { kind: 'requested', count } : null;
+}

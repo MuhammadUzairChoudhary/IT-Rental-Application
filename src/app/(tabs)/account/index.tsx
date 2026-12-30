@@ -167,6 +167,15 @@ export default function AccountScreen() {
 
             <View style={s.group}>
               <Row
+                icon="calendar"
+                label="Rental Requests"
+                value={requests ? `${requests} waiting` : undefined}
+                onPress={() => router.push(ROUTES.OWNER.REQUESTS)}
+              />
+            </View>
+
+            <View style={s.group}>
+              <Row
                 icon="heart"
                 label="Saved items"
                 value={`${savedCount} item${savedCount === 1 ? '' : 's'}`}

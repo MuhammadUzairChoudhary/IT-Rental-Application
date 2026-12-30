@@ -10,7 +10,6 @@ import { font, ob } from '../onboarding/ui';
 import { Checks, Info, Labelled, ModalSheet, Switch } from '../rentals/ModalSheet';
 import { clockOf, daysBetween, daysLate, notesOf, pickupCode, shortDate, toDate } from '../rentals/view';
 import { ownerMoney } from './stages';
-import { isMockDataEnabled } from '../../constants/env';
 import { useToast } from '../../providers/ToastProvider';
 import { createStyles, z } from '../../theme/scale';
 import type { Rental } from '../../types/rental';
@@ -40,7 +39,6 @@ export function PickupCodeSheet({ visible, rental, onClose, onConfirm }: Props &
       visible={visible}
       onClose={onClose}
       title="Enter pickup code"
-      sub={isMockDataEnabled() ? `Sample data: the code is ${pickupCode(rental)}.` : undefined}
       actions={[
         { label: 'Cancel', kind: 'outline', onPress: onClose },
         {

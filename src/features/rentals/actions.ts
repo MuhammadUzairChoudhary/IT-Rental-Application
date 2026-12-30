@@ -2,15 +2,15 @@
 import { useState } from 'react';
 import { Linking } from 'react-native';
 import { router } from 'expo-router';
-import { useUpdateRental } from '../../hooks/useRentals';
 import { useToast } from '../../providers/ToastProvider';
 import { ROUTES } from '../../constants/routes';
 import type { Rental } from '../../types/rental';
+import type { RenterSheet } from './RenterSheets';
+import { notesOf } from './view';
 
 export function useRentalActions() {
-  const update = useUpdateRental();
   const { showToast } = useToast();
-  const [cancelling, setCancelling] = useState<Rental | null>(null);
+  const [sheet, setSheet] = useState<RenterSheet | null>(null);
 
   return {
     open: (rental: Rental) => router.push(ROUTES.RENTAL(rental.id)),
@@ -25,27 +25,13 @@ export function useRentalActions() {
         showToast('Could not open maps', 'error'),
       );
     },
-    askCancel: (rental: Rental) => setCancelling(rental),
-    dialog: {
-      visible: cancelling !== null,
-      title: 'Cancel this rental?',
-      message: 'The shop will see it as cancelled. You would need to send a new request.',
-      confirmLabel: 'Cancel rental',
-      cancelLabel: 'Keep it',
-      destructive: true,
-      onCancel: () => setCancelling(null),
-      onConfirm: () => {
-        const rental = cancelling;
-        setCancelling(null);
-        if (!rental) return;
-        update.mutate(
-          { id: rental.id, input: { status: 'cancelled' } },
-          {
-            onSuccess: () => showToast('Rental cancelled', 'success'),
-            onError: (error) => showToast(error instanceof Error ? error.message : 'Could not cancel', 'error'),
-          },
-        );
-      },
-    },
+    askCancel: (rental: Rental) => setSheet({ kind: 'cancel', rental }),
+    agreement: (rental: Rental) => setSheet({ kind: 'agreement', rental }),
+    extend: (rental: Rental) =>
+      notesOf(rental).extendDays
+        ? showToast('You already asked for more days. Waiting for the shop.', 'info')
+        : setSheet({ kind: 'extend', rental }),
+    /** For <RenterSheets />. */
+    sheets: { open: sheet, onClose: () => setSheet(null) },
   };
 }

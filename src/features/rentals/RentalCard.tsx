@@ -68,7 +68,7 @@ function content(rental: Rental, act: ReturnType<typeof useRentalActions>, rate:
           { label: 'Paid · Deposit held', value: `${rs(total)} · ${brief(rental.depositHold)}` },
         ],
         actions: [
-          { label: 'Extend', kind: 'neutral', onPress: () => act.soon('Extending a rental') },
+          { label: 'Extend', kind: 'neutral', onPress: () => act.extend(rental) },
           rental.listing?.salePrice
             ? { label: 'Buy instead', kind: 'outline', onPress: () => act.soon('Buying instead') }
             : message,

@@ -3,7 +3,6 @@ import { ScrollView, Text, View } from 'react-native';
 import { Tap as Pressable } from '../../components/motion';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { useEdges } from '../../theme/edges';
-import { AlpineDialog } from '../../components/ui/AlpineDialog';
 import { ErrorState } from '../../components/feedback/ErrorState';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { LoadingState } from '../../components/feedback/LoadingState';
@@ -12,6 +11,7 @@ import { goBack, page, rs } from '../../features/market/ui';
 import { font } from '../../features/onboarding/ui';
 import { ActionButton, Chip, Thumb, ink, line, muted, tint, type Action } from '../../features/rentals/ui';
 import { useRentalActions } from '../../features/rentals/actions';
+import { RenterSheets } from '../../features/rentals/RenterSheets';
 import { RateSheet } from '../../features/rentals/RateSheet';
 import { STEP_BLUE, STEP_GREEN, STEP_GREY, STEP_ORANGE, STEP_RED, Timeline, type Step } from '../../features/rentals/Timeline';
 import { OwnerRental } from '../../features/owner/OwnerRental';
@@ -131,6 +131,7 @@ function describe(rental: Rental, phase: Phase) {
     case 'out':
       aside = `Ends ${shortDate(rental.endDate)}`;
       headline = `Return due ${shortDate(due)}${rental.returnWindow ? ` · ${rental.returnWindow}` : ''}`;
+      note = notes.extendDays ? `You asked for ${notes.extendDays} more day${notes.extendDays === 1 ? '' : 's'}. Waiting for the shop.` : '';
       rows = [
         { label: 'Rental period', value: span },
         { label: 'Rent paid', value: rs(paid) },
@@ -273,19 +274,21 @@ export default function RentalDetailScreen() {
     onPress: () => act.soon(what),
   });
 
+  const agreement: Action = { label: 'View agreement', kind: 'primary', onPress: () => act.agreement(rental) };
+
   const actions: Record<Phase, Action[]> = {
     pending: [{ label: 'Cancel', kind: 'neutral', onPress: () => act.askCancel(rental) }, { ...message, kind: 'primary' }],
     counter: [
       { label: 'Decline', kind: 'neutral', onPress: () => act.askCancel(rental) },
       { label: 'Accept offer', kind: 'primary', onPress: () => act.chat(rental) },
     ],
-    confirmed: [directions('neutral'), later('View agreement', 'primary', 'The agreement')],
+    confirmed: [directions('neutral'), agreement],
     out: [
-      later('Extend', 'neutral', 'Extending a rental'),
+      { label: 'Extend', kind: 'neutral', onPress: () => act.extend(rental) },
       rental.listing?.salePrice ? later('Buy instead', 'primary', 'Buying instead') : { ...message, kind: 'primary' },
     ],
     overdue: [message, directions('primary')],
-    returned: [message, later('View agreement', 'primary', 'The agreement')],
+    returned: [message, agreement],
     checked: [later('View photos', 'neutral', 'Viewing photos'), later('Confirm release', 'primary', 'Releasing the deposit')],
     completed: [{ label: 'Rent again', kind: 'neutral', onPress: () => act.listing(rental) }, rate],
     declined: [{ label: 'Browse similar', kind: 'primary', onPress: act.browse }],
@@ -368,7 +371,7 @@ export default function RentalDetailScreen() {
         </View>
       </View>
 
-      <AlpineDialog {...act.dialog} />
+      <RenterSheets {...act.sheets} />
       <RateSheet rental={rating} userId={user?.id ?? ''} onClose={() => setRating(null)} />
     </View>
   );

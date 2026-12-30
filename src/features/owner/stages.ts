@@ -1,6 +1,6 @@
 /** Where a rental stands from the owner's side, and the money that goes with it. */
 import type { Rental } from '../../types/rental';
-import { daysBetween, daysLate, notesOf, phaseOf, rentalDays, toDate, type Tone } from '../rentals/view';
+import { daysBetween, daysLate, notesOf, phaseOf, toDate, type Tone } from '../rentals/view';
 
 export type OwnerStage =
   | 'review'
@@ -107,17 +107,4 @@ export function ownerMoney(rental: Rental, now = new Date()) {
   const late = notes.lateFee ?? running;
   const damage = notes.damageFee ?? 0;
   return { rent, deposit, late, damage, refund: Math.max(0, deposit - late - damage) };
-}
-
-/** What the extra days of an extension cost, at the rate already agreed. */
-export const extensionCost = (rental: Rental, extraDays: number) =>
-  Math.round(rental.rentalCharge / rentalDays(rental)) * extraDays;
-
-/** "17:00 - 20:00" -> the start "5:00 PM" or the end "8:00 PM"; null without a time. */
-export function clockOf(window: string | null | undefined, which: 'start' | 'end'): string | null {
-  const times = window?.match(/\d{1,2}:\d{2}/g);
-  const time = times?.[which === 'start' ? 0 : times.length - 1];
-  if (!time) return null;
-  const [hour, minute] = time.split(':').map(Number) as [number, number];
-  return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
 }

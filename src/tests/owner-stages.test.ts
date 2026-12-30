@@ -1,4 +1,5 @@
-import { clockOf, ownerMoney, ownerStage } from '../features/owner/stages';
+import { ownerMoney, ownerStage } from '../features/owner/stages';
+import { clockOf } from '../features/rentals/view';
 import { mockRentals } from '../mocks/data';
 import type { Rental } from '../types/rental';
 

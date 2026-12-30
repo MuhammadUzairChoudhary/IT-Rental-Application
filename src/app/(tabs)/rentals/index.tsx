@@ -4,7 +4,6 @@ import { Tap as Pressable } from '../../../components/motion';
 import { router } from 'expo-router';
 import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { Screen } from '../../../components/ui/Screen';
-import { AlpineDialog } from '../../../components/ui/AlpineDialog';
 import { Rise, SlidingPill } from '../../../components/motion';
 import { useTabBarSpace } from '../../../components/ui/tabBarSpace';
 import { SignedOut } from '../../../components/feedback/SignedOut';
@@ -14,6 +13,7 @@ import { ErrorState } from '../../../components/feedback/ErrorState';
 import { RentalCard } from '../../../features/rentals/RentalCard';
 import { RateSheet } from '../../../features/rentals/RateSheet';
 import { useRentalActions } from '../../../features/rentals/actions';
+import { RenterSheets } from '../../../features/rentals/RenterSheets';
 import { rentalTab, toDate, type RentalTab } from '../../../features/rentals/view';
 import { ink, muted } from '../../../features/rentals/ui';
 import { page } from '../../../features/market/ui';
@@ -124,7 +124,7 @@ export default function RentalsScreen() {
           </Rise>
         )}
       </ScrollView>
-      <AlpineDialog {...act.dialog} />
+      <RenterSheets {...act.sheets} />
       <RateSheet rental={rating} userId={userId} onClose={() => setRating(null)} />
     </Screen>
   );

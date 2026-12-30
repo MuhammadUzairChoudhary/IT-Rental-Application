@@ -1,19 +1,19 @@
 /** One rental as the shop sees it, from the request to the deposit going back (Figma "08 Final"). */
 import React, { useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Sheet, Tap as Pressable } from '../../components/motion';
+import { Tap as Pressable } from '../../components/motion';
 import { AlpineDialog } from '../../components/ui/AlpineDialog';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { Money } from '../addItem/ui';
 import { Icon } from '../market/Icon';
 import { page, rs } from '../market/ui';
-import { font, ob } from '../onboarding/ui';
+import { font } from '../onboarding/ui';
 import { RateSheet } from '../rentals/RateSheet';
 import { STEP_BLUE, STEP_GREEN, STEP_GREY, STEP_ORANGE, STEP_RED, Timeline, type Step } from '../rentals/Timeline';
 import { ActionButton, Thumb, type Action } from '../rentals/ui';
-import { dateRange, daysLate, notesOf, offerPerDay, pickupCode, rentalDays, shortDate, toDate, type RentalNotes, type Tone } from '../rentals/view';
-import { clockOf, daysEarly, extensionCost, ownerMoney, ownerStage, STAGE_CHIPS, type OwnerStage } from './stages';
+import { addDays, clockOf, dateRange, daysLate, extensionCost, notesOf, offerPerDay, rentalDays, shortDate, type RentalNotes, type Tone } from '../rentals/view';
+import { daysEarly, ownerMoney, ownerStage, STAGE_CHIPS, type OwnerStage } from './stages';
+import { DamageSheet, DeclineSheet, PickupCodeSheet, ReleaseSheet, ReturnSheet } from './OwnerSheets';
 import { useAuthContext } from '../auth/AuthProvider';
 import { useUpdateRental } from '../../hooks/useRentals';
 import { useToast } from '../../providers/ToastProvider';
@@ -35,16 +35,7 @@ const CHIP: Record<Tone, { bg: string; fg: string }> = {
   grey: { bg: '#F3F4F6', fg: STEP_GREY },
 };
 
-const DECLINE_REASONS = ['Already booked for those dates', 'Item needs repair', 'Dates do not work for us', 'Could not verify the renter'];
-
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-/** A plain date this many days later, as the database keeps it. */
-function addDays(value: string, days: number): string {
-  const date = toDate(value);
-  date.setDate(date.getDate() + days);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
 
 function headline(rental: Rental, stage: OwnerStage): string {
   const due = rental.dueDate ?? rental.endDate;
@@ -315,7 +306,7 @@ function summary(rental: Rental, stage: OwnerStage): Summary {
         title: 'Request details',
         rows: [
           { label: 'Dates', value: `${dateRange(rental)} (${plural(days, 'day')})` },
-          ...(notes.declineReason ? [{ label: 'Reason', value: notes.declineReason }] : []),
+          ...(notes.declineReason || notes.cancelReason ? [{ label: 'Reason', value: notes.declineReason ?? notes.cancelReason! }] : []),
         ],
         total: { label: 'Amount collected', value: rs(0) },
         rule: true,
@@ -329,12 +320,10 @@ export function OwnerRental({ rental }: { rental: Rental }) {
   const update = useUpdateRental();
   const { showToast } = useToast();
   const stage = ownerStage(rental);
-  const [sheet, setSheet] = useState<'code' | 'damage' | 'decline' | null>(null);
-  const [asking, setAsking] = useState<'return' | 'release' | 'sell' | null>(null);
+  const [sheet, setSheet] = useState<'code' | 'decline' | 'return' | 'damage' | 'release' | null>(null);
+  const [selling, setSelling] = useState(false);
   const [rating, setRating] = useState<Rental | null>(null);
-  const [code, setCode] = useState('');
-  const [fee, setFee] = useState(String((rental.listing?.damageFeeFixed ?? 0) / 100 || ''));
-  const [damageNote, setDamageNote] = useState('');
+  const close = () => setSheet(null);
 
   const gear = rental.listing?.gearItem;
   const notes = notesOf(rental);
@@ -366,21 +355,42 @@ export function OwnerRental({ rental }: { rental: Rental }) {
     const agreed = isMockDataEnabled() && offer !== null && offer !== rental.listing?.dailyPrice;
     change([{ status: 'confirmed', ...(agreed ? { rentalCharge: offer * days * units } : {}) }], 'Request accepted');
   };
+  /** The return is recorded first when the item is still out. */
+  const stillOut = stage === 'out' || stage === 'dueToday' || stage === 'overdue';
+  const returned = (): RentalNotes => ({ lateFee: money.late, returnedAt: new Date().toISOString(), buyRequested: false, extendDays: undefined });
+  const logDamage = ({ fee, note, photos }: { fee: number; note: string; photos: string[] }) => {
+    const found: RentalNotes = { damageFee: fee, damageNote: note, damagePhotos: photos };
+    close();
+    change(
+      stillOut
+        ? [
+            { status: 'returned', acceptedTermsSnapshot: noted(returned()) },
+            { status: 'checked', acceptedTermsSnapshot: noted({ ...returned(), ...found }) },
+          ]
+        : [{ status: 'checked', acceptedTermsSnapshot: noted(found) }],
+      'Damage recorded',
+    );
+  };
   /** A returned item is checked first, then the deposit goes back. */
-  const release = () =>
+  const release = (refundMethod: string) => {
+    close();
     change(
       stage === 'release'
-        ? [{ status: 'completed' }]
-        : [{ status: 'checked', acceptedTermsSnapshot: noted({ damageFee: 0 }) }, { status: 'completed' }],
+        ? [{ status: 'completed', acceptedTermsSnapshot: noted({ refundMethod }) }]
+        : [
+            { status: 'checked', acceptedTermsSnapshot: noted({ damageFee: 0 }) },
+            { status: 'completed', acceptedTermsSnapshot: noted({ damageFee: 0, refundMethod }) },
+          ],
       'Rental completed',
     );
+  };
 
   const message: Action = { label: 'Message', kind: 'outline', onPress: () => router.push(ROUTES.CHAT(rental.id)) };
   const decline: Action = { label: 'Decline', kind: 'outline', onPress: () => setSheet('decline') };
   const report: Action = { label: 'Report damage', kind: 'outline', onPress: () => setSheet('damage') };
   const listing: Action = { label: 'View listing', kind: 'primary', onPress: () => router.push(ROUTES.LISTING(rental.listingId)) };
-  const returned = (label: string): Action => ({ label, kind: 'primary', onPress: () => setAsking('return') });
-  const releasing = (label: string): Action => ({ label, kind: 'primary', onPress: () => setAsking('release') });
+  const takeBack = (label: string): Action => ({ label, kind: 'primary', onPress: () => setSheet('return') });
+  const releasing = (label: string): Action => ({ label, kind: 'primary', onPress: () => setSheet('release') });
 
   const bar: Record<OwnerStage, Action[]> = {
     review: [decline, { label: 'Accept request', kind: 'primary', onPress: accept }],
@@ -389,9 +399,9 @@ export function OwnerRental({ rental }: { rental: Rental }) {
       { label: 'Withdraw offer', kind: 'primary', onPress: () => change([{ acceptedTermsSnapshot: noted({ counterOfferPerDay: undefined }) }], 'Offer withdrawn') },
     ],
     handover: [message, { label: 'Enter code', kind: 'primary', onPress: () => setSheet('code') }],
-    out: [message, returned('Mark returned')],
-    dueToday: [message, returned('Mark returned')],
-    overdue: [message, returned('Log return')],
+    out: [message, takeBack('Mark returned')],
+    dueToday: [message, takeBack('Mark returned')],
+    overdue: [message, takeBack('Log return')],
     extension: [
       { label: 'Decline', kind: 'outline', onPress: () => change([{ acceptedTermsSnapshot: noted({ extendDays: undefined }) }], 'Extension declined') },
       {
@@ -409,7 +419,7 @@ export function OwnerRental({ rental }: { rental: Rental }) {
     ],
     buy: [
       { label: 'Decline', kind: 'outline', onPress: () => change([{ acceptedTermsSnapshot: noted({ buyRequested: false }) }], 'Buy request declined') },
-      { label: 'Accept & mark sold', kind: 'primary', onPress: () => setAsking('sell') },
+      { label: 'Accept & mark sold', kind: 'primary', onPress: () => setSelling(true) },
     ],
     inspect: [report, releasing('Release deposit')],
     early: [report, releasing('Release deposit')],
@@ -505,98 +515,49 @@ export function OwnerRental({ rental }: { rental: Rental }) {
         </View>
       </View>
 
-      <Sheet visible={sheet !== null} onClose={() => setSheet(null)}>
-        <View style={[s.sheet, { paddingBottom: Math.max(edges.bottom, z(24)) }]}>
-          <View style={s.grabber} />
-          {sheet === 'code' ? (
-            <>
-              <Text style={s.headline}>Enter the renter’s code</Text>
-              <Text style={s.sub}>Check their CNIC, collect the rent and deposit, then type the code on their phone.</Text>
-              <TextInput value={code} onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="0000" placeholderTextColor={ob.placeholder} accessibilityLabel="Pickup code" style={[s.input, s.code]} />
-              {isMockDataEnabled() ? <Text style={s.sub}>{`Sample data: the code is ${pickupCode(rental)}.`}</Text> : null}
-              <View style={s.barRow}>
-                <ActionButton
-                  height={48}
-                  kind="primary"
-                  label="Hand over item"
-                  onPress={() => {
-                    if (code !== pickupCode(rental)) return showToast('That code does not match', 'error');
-                    setSheet(null);
-                    change([{ status: 'active' }], 'Handed over');
-                  }}
-                />
-              </View>
-            </>
-          ) : sheet === 'damage' ? (
-            <>
-              <Text style={s.headline}>Report damage</Text>
-              <TextInput value={damageNote} onChangeText={setDamageNote} multiline placeholder="What is damaged?" placeholderTextColor={ob.placeholder} accessibilityLabel="What is damaged?" style={[s.input, s.area]} />
-              <Money label="Damage fee" value={fee} onChange={setFee} tall />
-              <View style={s.barRow}>
-                <ActionButton
-                  height={48}
-                  kind="primary"
-                  label="Record damage"
-                  onPress={() => {
-                    if (!damageNote.trim()) return showToast('Say what is damaged', 'info');
-                    setSheet(null);
-                    change([{ status: 'checked', acceptedTermsSnapshot: noted({ damageFee: Number(fee || 0) * 100, damageNote: damageNote.trim() }) }], 'Damage recorded');
-                  }}
-                />
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={s.headline}>Why are you declining?</Text>
-              {DECLINE_REASONS.map((reason) => (
-                <Pressable
-                  key={reason}
-                  feel="row"
-                  style={s.reason}
-                  onPress={() => {
-                    setSheet(null);
-                    change([{ status: 'cancelled', acceptedTermsSnapshot: noted({ declineReason: reason, declinedByShop: true }) }], 'Request declined');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={reason}
-                >
-                  <Text style={s.reasonText}>{reason}</Text>
-                  <Icon name="chevronRight" box={14} color={slate} />
-                </Pressable>
-              ))}
-            </>
-          )}
-        </View>
-      </Sheet>
+      {/* Each sheet starts fresh, and stays put while it slides away. */}
+      <PickupCodeSheet
+        visible={sheet === 'code'}
+        rental={rental}
+        onClose={close}
+        onConfirm={() => {
+          close();
+          change([{ status: 'active' }], 'Handed over');
+        }}
+      />
+      <DeclineSheet
+        visible={sheet === 'decline'}
+        onClose={close}
+        onDecline={(reason) => {
+          close();
+          change([{ status: 'cancelled', acceptedTermsSnapshot: noted({ declineReason: reason, declinedByShop: true }) }], 'Request declined');
+        }}
+      />
+      <ReturnSheet
+        visible={sheet === 'return'}
+        rental={rental}
+        onClose={close}
+        onReport={() => setSheet('damage')}
+        onConfirm={() => {
+          close();
+          change([{ status: 'returned', acceptedTermsSnapshot: noted(returned()) }], 'Marked as returned');
+        }}
+      />
+      <DamageSheet visible={sheet === 'damage'} rental={rental} onClose={close} onLog={logDamage} />
+      <ReleaseSheet visible={sheet === 'release'} rental={rental} onClose={close} onRelease={release} />
 
       <AlpineDialog
-        visible={asking !== null}
-        title={asking === 'release' ? 'Release the deposit?' : asking === 'sell' ? 'Mark as sold?' : 'Is the item back?'}
-        message={
-          asking === 'release'
-            ? `Confirm once you have given ${rs(money.refund)} back to ${name}. This completes the rental.`
-            : asking === 'sell'
-              ? `Confirm once ${name} has paid the balance.`
-              : money.late
-                ? `A late fee of ${rs(money.late)} will be recorded. Next you check its condition.`
-                : 'Next you check its condition with the renter.'
-        }
-        confirmLabel={asking === 'release' ? 'Released' : asking === 'sell' ? 'Mark sold' : 'Yes, it is back'}
-        onCancel={() => setAsking(null)}
+        visible={selling}
+        title="Mark as sold?"
+        message={`Confirm once ${name} has paid the balance.`}
+        confirmLabel="Mark sold"
+        onCancel={() => setSelling(false)}
         onConfirm={() => {
-          const was = asking;
-          setAsking(null);
-          if (was === 'release') return release();
-          if (was === 'sell') {
-            const price = (rental.listing?.salePrice ?? 0) * units;
-            return change(
-              [{ status: 'converted_to_purchase', rentToOwnCreditApplied: Math.min(price, money.rent), convertedToPurchaseAt: new Date().toISOString(), acceptedTermsSnapshot: noted({ buyRequested: false }) }],
-              'Marked as sold',
-            );
-          }
+          setSelling(false);
+          const price = (rental.listing?.salePrice ?? 0) * units;
           change(
-            [{ status: 'returned', acceptedTermsSnapshot: noted({ lateFee: money.late, returnedAt: new Date().toISOString(), buyRequested: false, extendDays: undefined }) }],
-            'Marked as returned',
+            [{ status: 'converted_to_purchase', rentToOwnCreditApplied: Math.min(price, money.rent), convertedToPurchaseAt: new Date().toISOString(), acceptedTermsSnapshot: noted({ buyRequested: false }) }],
+            'Marked as sold',
           );
         }}
       />
@@ -634,11 +595,4 @@ const s = createStyles({
   total: { flexShrink: 1, fontFamily: font.bold, fontSize: 15, color: ink, textAlign: 'right' },
   bar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: '#FFFFFF' },
   barRow: { flexDirection: 'row', gap: 10, width: '100%', maxWidth: 520, alignSelf: 'center' },
-  sheet: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingTop: 10, paddingHorizontal: 20, gap: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: '#FFFFFF' },
-  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 999, backgroundColor: '#D1D1D6' },
-  input: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, borderWidth: 1, borderColor: line, fontFamily: font.regular, fontSize: 14, color: ink },
-  area: { minHeight: 84, textAlignVertical: 'top' },
-  code: { textAlign: 'center', fontFamily: font.bold, fontSize: 22, letterSpacing: 8 },
-  reason: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, borderBottomWidth: 1, borderBottomColor: '#F0F0F3' },
-  reasonText: { flex: 1, fontFamily: font.medium, fontSize: 14, color: ink },
 });

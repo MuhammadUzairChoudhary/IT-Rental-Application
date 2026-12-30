@@ -78,6 +78,7 @@ export function Select({
   icon,
   onChange,
   empty,
+  trailing,
 }: {
   label: string;
   value: string;
@@ -85,6 +86,8 @@ export function Select({
   display?: string;
   options: readonly string[];
   icon?: IconName;
+  /** Shown in place of the arrow. */
+  trailing?: IconName;
   onChange: (value: string) => void;
   /** Said instead of opening when there is nothing to pick yet. */
   empty?: string;
@@ -104,7 +107,7 @@ export function Select({
         <Text style={[s.value, !value && { color: ob.placeholder }]} numberOfLines={1}>
           {(display ?? value) || 'Select'}
         </Text>
-        <Icon name="chevronDown" box={14} color={ob.secondary} />
+        <Icon name={trailing ?? 'chevronDown'} box={14} color={trailing ? ink : ob.secondary} />
       </Tap>
       <Sheet visible={open} onClose={() => setOpen(false)}>
         <View style={[s.sheet, { paddingBottom: edges.bottom }]}>

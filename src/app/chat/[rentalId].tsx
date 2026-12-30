@@ -15,7 +15,6 @@ import { useEdges } from '../../theme/edges';
 import { Screen } from '../../components/ui/Screen';
 import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
-import { AlpineDialog } from '../../components/ui/AlpineDialog';
 import { LoadingState } from '../../components/feedback/LoadingState';
 import { ErrorState } from '../../components/feedback/ErrorState';
 import { Tap as Pressable } from '../../components/motion';
@@ -25,6 +24,7 @@ import { RoundButton, goBack, page, rs } from '../../features/market/ui';
 import { font } from '../../features/onboarding/ui';
 import { ink, line, muted, tint } from '../../features/rentals/ui';
 import { useRentalActions } from '../../features/rentals/actions';
+import { RenterSheets } from '../../features/rentals/RenterSheets';
 import { chipOf, dateRange, notesOf, phaseOf, rentalDays, shortDate } from '../../features/rentals/view';
 import { Bubble, CounterOffer, LocationCard, PinnedItem, QuickReplies } from '../../features/chat/ui';
 import { useRental } from '../../hooks/useRentals';
@@ -339,7 +339,7 @@ export default function ChatScreen() {
         </View>
       </View>
 
-      <AlpineDialog {...act.dialog} />
+      <RenterSheets {...act.sheets} />
     </KeyboardAvoidingView>
   );
 }

@@ -39,7 +39,7 @@ export function Thumb({ uri, size = 'card' }: { uri?: string; size?: 'card' | 'd
   );
 }
 
-export type ActionKind = 'neutral' | 'outline' | 'primary' | 'soft' | 'tinted';
+export type ActionKind = 'neutral' | 'outline' | 'primary' | 'soft' | 'tinted' | 'danger';
 
 export interface Action {
   label: string;
@@ -49,7 +49,7 @@ export interface Action {
 }
 
 export function ActionButton({ label, kind, onPress, icon, height = 42 }: Action & { height?: 42 | 44 | 48 }) {
-  const color = kind === 'primary' ? '#FFFFFF' : kind === 'outline' || kind === 'tinted' ? '#1D4ED8' : ink;
+  const color = kind === 'primary' || kind === 'danger' ? '#FFFFFF' : kind === 'outline' || kind === 'tinted' ? '#1D4ED8' : ink;
   return (
     <Pressable
       onPress={onPress}
@@ -114,6 +114,7 @@ const s = createStyles({
   buttonLarge: { fontSize: 15 },
   neutral: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: line, ...shadows.secondary },
   outline: { ...fill.secondary, ...shadows.secondary, ...glass(10) },
+  danger: { backgroundColor: '#DC2626', ...shadows.primary },
   primary: { ...fill.primary, ...shadows.primary, ...glass(10) },
   soft: { backgroundColor: tint },
   tinted: { ...fill.tertiary },

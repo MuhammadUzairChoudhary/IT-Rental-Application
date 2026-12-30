@@ -30,6 +30,9 @@ export interface RentalNotes {
   /** Asked by the renter while they hold the item. */
   buyRequested?: boolean;
   extendDays?: number;
+  cancelReason?: string;
+  damagePhotos?: string[];
+  refundMethod?: string;
 }
 
 export const notesOf = (rental: Rental): RentalNotes => (rental.acceptedTermsSnapshot ?? {}) as RentalNotes;
@@ -143,3 +146,26 @@ export function pickupCode(rental: Rental): string {
   for (const char of rental.id) hash = (hash * 31 + char.charCodeAt(0)) % 9000;
   return String(1000 + hash);
 }
+
+/** What the extra days of an extension cost, at the rate already agreed. */
+export const extensionCost = (rental: Rental, extraDays: number) =>
+  Math.round(rental.rentalCharge / rentalDays(rental)) * extraDays;
+
+/** "17:00 - 20:00" -> the start "5:00 PM" or the end "8:00 PM"; null without a time. */
+export function clockOf(window: string | null | undefined, which: 'start' | 'end'): string | null {
+  const times = window?.match(/\d{1,2}:\d{2}/g);
+  const time = times?.[which === 'start' ? 0 : times.length - 1];
+  if (!time) return null;
+  const [hour, minute] = time.split(':').map(Number) as [number, number];
+  return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+/** A plain date this many days later, as the database keeps it. */
+export function addDays(value: string, days: number): string {
+  const date = toDate(value);
+  date.setDate(date.getDate() + days);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+/** The reference printed on a rental's agreement. */
+export const agreementNumber = (rental: Rental) => `RIT-${pickupCode(rental)}`;

@@ -15,7 +15,6 @@ import { goBack, green, page, RoundButton } from '../features/market/ui';
 import { font } from '../features/onboarding/ui';
 import { ink, muted } from '../features/rentals/ui';
 import { useProfile } from '../hooks/useProfile';
-import { useUserRentals } from '../hooks/useRentals';
 import { useSavedListings } from '../hooks/useListings';
 import { useToast } from '../providers/ToastProvider';
 import { getAnalyticsService } from '../services/analytics';
@@ -47,7 +46,6 @@ export default function AccountScreen() {
   const [leaving, setLeaving] = useState(false);
 
   const { data: profile, isLoading, isError, refetch, isFetching } = useProfile(userId);
-  const { data: rentals, refetch: refetchRentals } = useUserRentals(userId);
   const { data: saved, refetch: refetchSaved } = useSavedListings(userId);
 
   useEffect(() => {
@@ -85,7 +83,6 @@ export default function AccountScreen() {
     .filter(Boolean)
     .join(' · ');
   const savedCount = saved?.length ?? 0;
-  const requests = (rentals ?? []).filter((r) => r.ownerId === userId && r.status === 'request_sent').length;
 
   const logOut = async () => {
     setLeaving(false);
@@ -99,7 +96,6 @@ export default function AccountScreen() {
 
   const refresh = () => {
     refetch();
-    refetchRentals();
     refetchSaved();
   };
 
@@ -145,15 +141,6 @@ export default function AccountScreen() {
                 <Icon name="chevronRight" box={14} color={ink} />
               </View>
             </Pressable>
-
-            <View style={s.group}>
-              <Row
-                icon="calendar"
-                label="Rental Requests"
-                value={requests ? `${requests} waiting` : undefined}
-                onPress={() => router.push(ROUTES.OWNER.REQUESTS)}
-              />
-            </View>
 
             <View style={s.group}>
               <Row

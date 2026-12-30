@@ -1949,6 +1949,60 @@
    "deposit": 1500000,
    "lateFee": 7500,
    "age": 12
+  },
+  {
+   "n": 36,
+   "listing": 104,
+   "renter": "user-4",
+   "owner": "user-1",
+   "start": -1,
+   "end": 1,
+   "status": "active",
+   "quantity": 1,
+   "use": null,
+   "snapshot": {
+    "extendDays": 2
+   },
+   "charge": 540000,
+   "deposit": 3000000,
+   "lateFee": 9000,
+   "age": 3
+  },
+  {
+   "n": 37,
+   "listing": 105,
+   "renter": "user-8",
+   "owner": "user-1",
+   "start": -2,
+   "end": 2,
+   "status": "active",
+   "quantity": 1,
+   "use": null,
+   "snapshot": {
+    "buyRequested": true
+   },
+   "charge": 540000,
+   "deposit": 1500000,
+   "lateFee": 9000,
+   "age": 4
+  },
+  {
+   "n": 38,
+   "listing": 106,
+   "renter": "user-2",
+   "owner": "user-1",
+   "start": -1,
+   "end": 1,
+   "status": "returned",
+   "quantity": 1,
+   "use": null,
+   "snapshot": {
+    "earlyReturn": true
+   },
+   "charge": 540000,
+   "deposit": 3000000,
+   "lateFee": 9000,
+   "age": 0
   }
  ],
  "messages": [

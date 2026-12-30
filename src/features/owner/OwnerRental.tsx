@@ -1,4 +1,4 @@
-/** One rental as the shop sees it, from the request to the deposit going back. */
+/** One rental as the shop sees it, from the request to the deposit going back (Figma "08 Final"). */
 import React, { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { router, Stack } from 'expo-router';
@@ -9,66 +9,142 @@ import { Money } from '../addItem/ui';
 import { Icon } from '../market/Icon';
 import { page, rs } from '../market/ui';
 import { font, ob } from '../onboarding/ui';
-import { Timeline } from '../rentals/Timeline';
-import { ActionButton, Chip, Thumb, ink, line, muted, tint, type Action } from '../rentals/ui';
-import { dateRange, daysLate, notesOf, offerPerDay, pickupCode, rentalDays, shortDate, unitsNote, type RentalNotes } from '../rentals/view';
-import { ownerMoney, ownerStage, STAGE_CHIPS, type OwnerStage } from './stages';
+import { RateSheet } from '../rentals/RateSheet';
+import { STEP_BLUE, STEP_GREEN, STEP_GREY, STEP_ORANGE, STEP_RED, Timeline, type Step } from '../rentals/Timeline';
+import { ActionButton, Thumb, type Action } from '../rentals/ui';
+import { dateRange, daysLate, notesOf, offerPerDay, pickupCode, rentalDays, shortDate, toDate, type RentalNotes, type Tone } from '../rentals/view';
+import { clockOf, daysEarly, extensionCost, ownerMoney, ownerStage, STAGE_CHIPS, type OwnerStage } from './stages';
+import { useAuthContext } from '../auth/AuthProvider';
 import { useUpdateRental } from '../../hooks/useRentals';
 import { useToast } from '../../providers/ToastProvider';
 import { ROUTES } from '../../constants/routes';
 import { isMockDataEnabled } from '../../constants/env';
 import { useEdges } from '../../theme/edges';
 import { createStyles, z } from '../../theme/scale';
-import { shadows } from '../../theme/figma';
 import type { Rental, UpdateRentalInput } from '../../types/rental';
 
-const STEPS = ['Request', 'Accepted', 'Pickup', 'Returned', 'Complete'];
-/** The step in progress at each stage; finished rentals that stopped early show none. */
-const STEP_AT: Partial<Record<OwnerStage, number>> = {
-  review: 0,
-  countered: 0,
-  handover: 2,
-  out: 3,
-  dueToday: 3,
-  overdue: 3,
-  inspect: 4,
-  release: 4,
-  completed: 5,
+const ink = '#0B0F17';
+const slate = '#64748B';
+const line = '#E5E7EB';
+
+const CHIP: Record<Tone, { bg: string; fg: string }> = {
+  green: { bg: '#F0FDF4', fg: STEP_GREEN },
+  blue: { bg: '#EFF6FF', fg: STEP_BLUE },
+  orange: { bg: '#FFFBEB', fg: STEP_ORANGE },
+  red: { bg: '#FEF2F2', fg: STEP_RED },
+  grey: { bg: '#F3F4F6', fg: STEP_GREY },
 };
 
 const DECLINE_REASONS = ['Already booked for those dates', 'Item needs repair', 'Dates do not work for us', 'Could not verify the renter'];
-const CANCEL_REASONS = ['Renter did not show up', 'Item is no longer available', 'Renter asked to cancel', 'Could not verify the renter'];
 
-function headline(rental: Rental, stage: OwnerStage): { title: string; note: string } {
-  const name = rental.renter?.fullName.split(' ')[0] ?? 'The renter';
-  const due = shortDate(rental.dueDate ?? rental.endDate);
-  const late = daysLate(rental);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** A plain date this many days later, as the database keeps it. */
+function addDays(value: string, days: number): string {
+  const date = toDate(value);
+  date.setDate(date.getDate() + days);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function headline(rental: Rental, stage: OwnerStage): string {
+  const due = rental.dueDate ?? rental.endDate;
   const notes = notesOf(rental);
+  const money = ownerMoney(rental);
   switch (stage) {
     case 'review':
-      return { title: `${name} wants to rent this`, note: 'Nothing is charged until you hand the item over.' };
+      return '';
     case 'countered':
-      return { title: `Waiting for ${name} to answer`, note: `You offered ${rs(notes.counterOfferPerDay ?? 0)}/day.` };
-    case 'handover':
-      return { title: `Pickup on ${shortDate(rental.startDate)}${rental.pickupWindow ? ` · ${rental.pickupWindow.replace(/^\d{4}-\d{2}-\d{2} /, '')}` : ''}`, note: 'Finish the checks below before you hand it over.' };
+      return `Waiting for an answer to ${rs(notes.counterOfferPerDay ?? 0)}/day`;
+    case 'handover': {
+      const time = clockOf(rental.pickupWindow, 'start');
+      return `Pickup scheduled ${shortDate(rental.startDate)}${time ? ` · ${time}` : ''}`;
+    }
     case 'out':
-      return { title: `Due back ${due}`, note: rental.returnWindow ? `Return window ${rental.returnWindow}.` : '' };
-    case 'dueToday':
-      return { title: 'Due back today', note: rental.returnWindow ? `Expected ${rental.returnWindow}.` : '' };
-    case 'overdue':
-      return { title: late ? `${late} day${late === 1 ? '' : 's'} overdue` : 'Overdue', note: `The late fee is ${rs(rental.lateFeePerDay ?? 0)} per day.` };
+    case 'dueToday': {
+      const time = clockOf(rental.returnWindow, 'end');
+      return `Return due ${stage === 'dueToday' ? 'today' : shortDate(due)}${time ? ` by ${time}` : ''}`;
+    }
+    case 'overdue': {
+      const late = daysLate(rental);
+      return late ? `Overdue by ${plural(late, 'day')} · Due ${shortDate(due)}` : `Overdue · Due ${shortDate(due)}`;
+    }
+    case 'extension': {
+      const days = notes.extendDays ?? 0;
+      return `Renter requested +${plural(days, 'day')} (to ${shortDate(addDays(due, days))})`;
+    }
+    case 'buy':
+      return 'Renter wants to buy this item';
     case 'inspect':
-      return { title: 'Returned · Check its condition', note: 'Look it over with the renter before they leave.' };
+      return 'Item returned · Complete inspection';
+    case 'early':
+      return `Returned ${plural(daysEarly(rental), 'day')} early · Inspect`;
     case 'release':
-      return { title: 'Checked · Give the deposit back', note: notes.damageNote ?? '' };
+      return money.damage + money.late ? `Inspection done · ${rs(money.damage + money.late)} deduction` : 'Inspection done · No deductions';
     case 'completed':
-      return { title: 'Rental completed', note: '' };
+      return money.damage + money.late ? 'Rental completed · Deposit settled' : 'Rental completed · Deposit refunded';
     case 'declined':
-      return { title: 'You declined this request', note: notes.declineReason ? `Reason: ${notes.declineReason}` : '' };
+      return 'You declined this request';
     case 'cancelled':
-      return { title: 'Rental cancelled', note: notes.declineReason ? `Reason: ${notes.declineReason}` : 'Nothing was collected.' };
+      return 'Rental cancelled';
     case 'sold':
-      return { title: 'The renter bought this item', note: 'Rent already paid came off the price.' };
+      return 'The renter bought this item';
+  }
+}
+
+/** The five steps as they stand at this stage. */
+function steps(rental: Rental, stage: OwnerStage): Step[] {
+  const notes = notesOf(rental);
+  const money = ownerMoney(rental);
+  const due = rental.dueDate ?? rental.endDate;
+  const names = ['Request accepted', 'Handed over', 'Item received back', 'Inspect & settle deposit', 'Complete'];
+  const pending = ['Accept request', 'Hand over', 'Receive item back', 'Inspect & settle deposit', 'Complete'];
+  const dates = [shortDate(rental.createdAt), shortDate(rental.startDate), shortDate(notes.returnedAt ?? due), '', ''];
+
+  const at = (current: number, note: string, color: string): Step[] =>
+    names.map((name, i) => {
+      if (i < current) return { label: name, state: 'done', note: dates[i] };
+      if (i === current) return { label: pending[i]!, state: 'current', note, color };
+      return { label: pending[i]!, state: 'todo', note: i === 2 ? shortDate(due) : undefined };
+    });
+
+  switch (stage) {
+    case 'review':
+    case 'countered':
+      return at(0, 'Waiting', STEP_BLUE);
+    case 'handover':
+      return at(1, 'Awaiting pickup', STEP_BLUE);
+    case 'out':
+    case 'dueToday':
+      return at(2, `Due ${shortDate(due)}`, STEP_GREEN);
+    case 'overdue':
+      return at(2, `Overdue +${plural(daysLate(rental), 'day')}`, STEP_RED);
+    case 'extension':
+      return at(2, `Extend ${shortDate(due)} → ${shortDate(addDays(due, notes.extendDays ?? 0))}`, STEP_BLUE);
+    case 'buy':
+      return at(2, 'Buy-out requested', STEP_BLUE);
+    case 'early':
+      dates[2] = `${dates[2]} (${plural(daysEarly(rental), 'day')} early)`;
+      return at(3, 'Action needed', STEP_ORANGE);
+    case 'inspect':
+      return at(3, 'Action needed', STEP_ORANGE);
+    case 'release':
+      return at(3, `Release ${rs(money.refund)}`, STEP_ORANGE);
+    case 'completed':
+      return ['Request accepted', 'Handed over', 'Item received back', 'Inspected & deposit settled', 'Completed'].map((label, i) => ({
+        label,
+        state: 'done',
+        note: i === 3 ? (money.refund ? 'Refunded' : 'Kept') : i === 4 ? 'Closed' : dates[i],
+      }));
+    case 'declined':
+      return at(0, 'Declined by you', STEP_RED);
+    case 'cancelled':
+      return at(0, 'Cancelled', STEP_GREY);
+    case 'sold':
+      return ['Request accepted', 'Handed over', 'Bought out', 'Deposit settled', 'Completed'].map((label, i) => ({
+        label,
+        state: 'done',
+        note: i < 2 ? dates[i] : i === 4 ? 'Sold' : undefined,
+      }));
   }
 }
 
@@ -78,346 +154,414 @@ interface Row {
   color?: string;
 }
 
-function summary(rental: Rental, stage: OwnerStage): { title: string; rows: Row[]; total: Row } {
+interface Summary {
+  title: string;
+  rows: Row[];
+  total?: Row;
+  /** A line above the total. */
+  rule?: boolean;
+}
+
+function summary(rental: Rental, stage: OwnerStage): Summary {
   const m = ownerMoney(rental);
+  const notes = notesOf(rental);
   const days = rentalDays(rental);
-  const period: Row = { label: 'Dates', value: `${dateRange(rental)} (${days} day${days === 1 ? '' : 's'})${unitsNote(rental)}` };
-  const orange = '#C2410C';
+  const units = rental.quantity ?? 1;
+  const due = rental.dueDate ?? rental.endDate;
+  const time = clockOf(rental.returnWindow, 'end');
+  const dueAt = `${shortDate(due)}${time ? ` · ${time}` : ''}`;
+  const held: Row = { label: 'Deposit held', value: rs(m.deposit) };
+
   switch (stage) {
     case 'review':
     case 'countered': {
-      const counter = notesOf(rental).counterOfferPerDay;
+      const listed = rental.listing?.dailyPrice ?? 0;
+      const offer = offerPerDay(rental) ?? listed;
+      const total = offer === listed || !isMockDataEnabled() ? m.rent : offer * days * units;
       return {
-        title: 'Request',
+        title: 'Request details',
         rows: [
-          period,
-          { label: 'Listed price', value: `${rs(rental.listing?.dailyPrice ?? 0)}/day` },
-          { label: "Renter's offer", value: `${rs(offerPerDay(rental) ?? 0)}/day` },
-          ...(counter ? [{ label: 'Your counter-offer', value: `${rs(counter)}/day`, color: orange }] : []),
-          { label: 'Deposit', value: rs(m.deposit) },
+          { label: 'Dates', value: `${dateRange(rental)} (${plural(days, 'day')})` },
+          { label: 'Quantity', value: plural(units, 'unit') },
+          {
+            label: "Renter's offer",
+            value: offer === listed ? `${rs(offer)}/day` : `${rs(offer)}/day (Originally ${rs(listed)})`,
+            color: offer === listed ? undefined : STEP_BLUE,
+          },
+          { label: 'Deposit at pickup', value: rs(m.deposit) },
         ],
-        total: { label: 'Rent at listed price', value: rs(m.rent) },
+        total: { label: `Total rent (${plural(days, 'day')} × ${units})`, value: rs(total) },
+        rule: true,
       };
     }
     case 'handover':
       return {
-        title: 'To collect at pickup',
-        rows: [period, { label: 'Rent', value: rs(m.rent) }, { label: 'Refundable deposit', value: rs(m.deposit) }],
-        total: { label: 'Total to collect', value: rs(m.rent + m.deposit) },
+        title: 'Pickup checklist',
+        rows: [
+          { label: 'Verification', value: "Enter renter's code" },
+          { label: 'Rent settlement', value: rs(m.rent) },
+          { label: 'Deposit to collect', value: rs(m.deposit) },
+        ],
       };
     case 'out':
     case 'dueToday':
       return {
-        title: 'Money',
-        rows: [period, { label: 'Rent collected', value: rs(m.rent) }],
-        total: { label: 'Deposit you hold', value: rs(m.deposit) },
+        title: 'Summary',
+        rows: [{ label: 'Rent settled', value: rs(m.rent), color: STEP_GREEN }, held],
+        total: { label: 'Return due', value: dueAt },
       };
     case 'overdue':
+      return {
+        title: 'Late charges',
+        rows: [
+          { label: 'Original rent', value: `${rs(m.rent)} (Settled)` },
+          { label: `Late fee (${plural(daysLate(rental), 'day')} × ${units})`, value: `+${rs(m.late)}`, color: STEP_RED },
+          held,
+        ],
+        total: { label: 'Balance to settle', value: rs(m.late), color: STEP_RED },
+        rule: true,
+      };
+    case 'extension': {
+      const extra = notes.extendDays ?? 0;
+      const next = shortDate(addDays(due, extra));
+      return {
+        title: 'Extension details',
+        rows: [
+          { label: 'Current return', value: dueAt },
+          { label: 'Requested return', value: `${next}${time ? ` · ${time}` : ''} (+${plural(extra, 'day')})` },
+          { label: `Additional rent (${plural(extra, 'day')} × ${units})`, value: `+${rs(extensionCost(rental, extra))}`, color: STEP_BLUE },
+        ],
+        total: { label: 'Deposit held', value: `${rs(m.deposit)} (Unchanged)` },
+        rule: true,
+      };
+    }
+    case 'buy': {
+      const price = (rental.listing?.salePrice ?? 0) * units;
+      return {
+        title: 'Buy-out calculation',
+        rows: [
+          { label: 'Listed buy price', value: rs(price) },
+          { label: 'Rent credit applied', value: `-${rs(Math.min(price, m.rent))}`, color: STEP_GREEN },
+          { label: 'Deposit held', value: `${rs(m.deposit)} (Refundable)` },
+        ],
+        total: { label: 'Balance due from renter', value: rs(Math.max(0, price - m.rent)), color: STEP_BLUE },
+        rule: true,
+      };
+    }
     case 'inspect':
+      return {
+        title: 'Deposit status',
+        rows: [
+          { label: 'Rent settled', value: rs(m.rent) },
+          held,
+          ...(m.late ? [{ label: 'Late fee', value: `-${rs(m.late)}`, color: STEP_RED }] : []),
+        ],
+        total: { label: 'Deposit to release', value: rs(m.refund) },
+        rule: true,
+      };
+    case 'early': {
+      const unused = Math.min(days - 1, daysEarly(rental));
+      const perDay = Math.round(m.rent / days);
+      return {
+        title: 'Early return settlement',
+        rows: [
+          { label: 'Days used', value: `${days - unused} of ${plural(days, 'day')}` },
+          { label: `Rent for ${plural(days - unused, 'day')}`, value: rs(m.rent - perDay * unused) },
+          { label: `Unused day refund`, value: rs(perDay * unused), color: STEP_GREEN },
+        ],
+        total: { label: 'Deposit to release', value: rs(m.refund) },
+        rule: true,
+      };
+    }
     case 'release':
       return {
-        title: 'Deposit',
+        title: 'Deposit breakdown',
         rows: [
-          period,
           { label: 'Deposit held', value: rs(m.deposit) },
-          { label: 'Late fee', value: m.late ? `-${rs(m.late)}` : rs(0), color: m.late ? orange : undefined },
-          { label: 'Damage fee', value: m.damage ? `-${rs(m.damage)}` : rs(0), color: m.damage ? orange : undefined },
+          ...(m.late ? [{ label: 'Late fee', value: `-${rs(m.late)}`, color: STEP_ORANGE }] : []),
+          ...(m.damage ? [{ label: 'Agreed damage fee', value: `-${rs(m.damage)}`, color: STEP_ORANGE }] : []),
         ],
-        total: { label: 'To give back', value: rs(m.refund), color: '#059669' },
+        total: { label: 'Deposit to return', value: rs(m.refund) },
+        rule: true,
       };
     case 'completed':
       return {
-        title: 'Earnings',
+        title: 'Final summary',
         rows: [
-          period,
-          { label: 'Rent', value: rs(m.rent) },
+          { label: 'Total rent earned', value: `${rs(m.rent)} (Settled)`, color: STEP_GREEN },
           ...(m.late ? [{ label: 'Late fee', value: rs(m.late) }] : []),
           ...(m.damage ? [{ label: 'Damage fee', value: rs(m.damage) }] : []),
-          { label: 'Deposit returned', value: rs(m.refund) },
+          { label: 'Deposit refunded', value: rs(m.refund) },
         ],
-        total: { label: 'You earned', value: rs(m.rent + m.late + m.damage), color: '#059669' },
+        total: { label: 'Status', value: 'Closed', color: STEP_GREEN },
+        rule: true,
       };
     case 'sold': {
-      const price = rental.listing?.salePrice ?? 0;
+      const price = (rental.listing?.salePrice ?? 0) * units;
       const credit = rental.rentToOwnCreditApplied;
       return {
         title: 'Sale',
-        rows: [{ label: 'Sale price', value: rs(price) }, { label: 'Rent already paid', value: `-${rs(credit)}` }],
-        total: { label: 'Balance received', value: rs(Math.max(0, price - credit)), color: '#059669' },
+        rows: [
+          { label: 'Sale price', value: rs(price) },
+          { label: 'Rent credit applied', value: `-${rs(credit)}`, color: STEP_GREEN },
+        ],
+        total: { label: 'Balance received', value: rs(Math.max(0, price - credit)) },
+        rule: true,
       };
     }
     case 'declined':
     case 'cancelled':
-      return { title: 'Request', rows: [period], total: { label: 'Amount collected', value: rs(0) } };
+      return {
+        title: 'Request details',
+        rows: [
+          { label: 'Dates', value: `${dateRange(rental)} (${plural(days, 'day')})` },
+          ...(notes.declineReason ? [{ label: 'Reason', value: notes.declineReason }] : []),
+        ],
+        total: { label: 'Amount collected', value: rs(0) },
+        rule: true,
+      };
   }
-}
-
-/** A list of things to tick off before moving a rental on. */
-function Checklist({ title, items, done, onToggle }: { title: string; items: string[]; done: string[]; onToggle: (item: string) => void }) {
-  return (
-    <View style={[s.card, { gap: z(4) }]}>
-      <Text style={s.heading}>{title}</Text>
-      {items.map((item) => {
-        const on = done.includes(item);
-        return (
-          <Pressable key={item} feel="row" style={s.check} onPress={() => onToggle(item)} accessibilityRole="checkbox" accessibilityLabel={item} accessibilityState={{ checked: on }}>
-            <View style={[s.box, on && s.boxOn]}>{on ? <Icon name="check" box={13} color="#FFFFFF" /> : null}</View>
-            <Text style={s.checkText}>{item}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
 }
 
 export function OwnerRental({ rental }: { rental: Rental }) {
   const edges = useEdges();
+  const { user } = useAuthContext();
   const update = useUpdateRental();
   const { showToast } = useToast();
   const stage = ownerStage(rental);
-  const [done, setDone] = useState<string[]>([]);
-  const [damaged, setDamaged] = useState(false);
+  const [sheet, setSheet] = useState<'code' | 'damage' | 'decline' | null>(null);
+  const [asking, setAsking] = useState<'return' | 'release' | 'sell' | null>(null);
+  const [rating, setRating] = useState<Rental | null>(null);
+  const [code, setCode] = useState('');
   const [fee, setFee] = useState(String((rental.listing?.damageFeeFixed ?? 0) / 100 || ''));
   const [damageNote, setDamageNote] = useState('');
-  const [sheet, setSheet] = useState<'counter' | 'decline' | 'cancel' | null>(null);
-  const [counter, setCounter] = useState('');
-  const [asking, setAsking] = useState<'return' | 'release' | null>(null);
 
   const gear = rental.listing?.gearItem;
   const notes = notesOf(rental);
   const money = ownerMoney(rental);
+  const units = rental.quantity ?? 1;
+  const days = rentalDays(rental);
   const name = rental.renter?.fullName ?? 'Renter';
   const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
+  const verified = rental.renter?.verificationStatus === 'verified';
   const chip = STAGE_CHIPS[stage];
-  const head = headline(rental, stage);
   const card = summary(rental, stage);
+  const review = stage === 'review' || stage === 'countered';
+  const area = rental.listing?.pickupArea?.split(',')[0];
 
-  const change = (input: UpdateRentalInput, said: string) =>
-    update.mutate(
-      { id: rental.id, input },
-      {
-        onSuccess: () => {
-          setDone([]);
-          showToast(said, 'success');
-        },
-        onError: (error) => showToast(error instanceof Error ? error.message : 'Could not update the rental', 'error'),
-      },
-    );
   const noted = (more: RentalNotes): Record<string, unknown> => ({ ...notes, ...more });
-  const toggle = (item: string) => setDone((list) => (list.includes(item) ? list.filter((i) => i !== item) : [...list, item]));
+  const change = (inputs: UpdateRentalInput[], said: string) => {
+    void (async () => {
+      try {
+        for (const input of inputs) await update.mutateAsync({ id: rental.id, input });
+        showToast(said, 'success');
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : 'Could not update the rental', 'error');
+      }
+    })();
+  };
 
-  const handover = [
-    'Saw the renter’s CNIC',
-    `Pickup code matches ${pickupCode(rental)}`,
-    `Collected rent ${rs(money.rent)}`,
-    `Collected deposit ${rs(money.deposit)}`,
-  ];
-  const inspection = [
-    'Turns on and works',
-    ...(gear?.includedComponents?.length ? gear.includedComponents.map((part) => `${part} returned`) : ['All accessories returned']),
-    'Condition checked with the renter',
-  ];
+  const accept = () => {
+    const offer = offerPerDay(rental);
+    const agreed = isMockDataEnabled() && offer !== null && offer !== rental.listing?.dailyPrice;
+    change([{ status: 'confirmed', ...(agreed ? { rentalCharge: offer * days * units } : {}) }], 'Request accepted');
+  };
+  /** A returned item is checked first, then the deposit goes back. */
+  const release = () =>
+    change(
+      stage === 'release'
+        ? [{ status: 'completed' }]
+        : [{ status: 'checked', acceptedTermsSnapshot: noted({ damageFee: 0 }) }, { status: 'completed' }],
+      'Rental completed',
+    );
 
-  const offer = offerPerDay(rental);
-  const hasOffer = isMockDataEnabled() && offer !== null && offer !== rental.listing?.dailyPrice;
-  const accept = () => change({ status: 'confirmed' }, 'Request accepted');
-  const acceptOffer = () =>
-    change({ status: 'confirmed', rentalCharge: offer! * rentalDays(rental) * (rental.quantity ?? 1) }, 'Offer accepted');
-
-  const message: Action = { label: 'Message', kind: 'neutral', icon: 'message', onPress: () => router.push(ROUTES.CHAT(rental.id)) };
+  const message: Action = { label: 'Message', kind: 'outline', onPress: () => router.push(ROUTES.CHAT(rental.id)) };
+  const decline: Action = { label: 'Decline', kind: 'outline', onPress: () => setSheet('decline') };
+  const report: Action = { label: 'Report damage', kind: 'outline', onPress: () => setSheet('damage') };
   const listing: Action = { label: 'View listing', kind: 'primary', onPress: () => router.push(ROUTES.LISTING(rental.listingId)) };
-  const returned: Action = { label: 'Mark returned', kind: 'primary', onPress: () => setAsking('return') };
+  const returned = (label: string): Action => ({ label, kind: 'primary', onPress: () => setAsking('return') });
+  const releasing = (label: string): Action => ({ label, kind: 'primary', onPress: () => setAsking('release') });
+
   const bar: Record<OwnerStage, Action[]> = {
-    review: [
-      { label: 'Decline', kind: 'neutral', onPress: () => setSheet('decline') },
-      { label: 'Accept request', kind: 'primary', onPress: accept },
-    ],
+    review: [decline, { label: 'Accept request', kind: 'primary', onPress: accept }],
     countered: [
-      { label: 'Decline', kind: 'neutral', onPress: () => setSheet('decline') },
-      { label: 'Withdraw offer', kind: 'outline', onPress: () => change({ acceptedTermsSnapshot: noted({ counterOfferPerDay: undefined }) }, 'Offer withdrawn') },
+      decline,
+      { label: 'Withdraw offer', kind: 'primary', onPress: () => change([{ acceptedTermsSnapshot: noted({ counterOfferPerDay: undefined }) }], 'Offer withdrawn') },
     ],
-    handover: [
-      { label: 'Cancel rental', kind: 'neutral', onPress: () => setSheet('cancel') },
+    handover: [message, { label: 'Enter code', kind: 'primary', onPress: () => setSheet('code') }],
+    out: [message, returned('Mark returned')],
+    dueToday: [message, returned('Mark returned')],
+    overdue: [message, returned('Log return')],
+    extension: [
+      { label: 'Decline', kind: 'outline', onPress: () => change([{ acceptedTermsSnapshot: noted({ extendDays: undefined }) }], 'Extension declined') },
       {
-        label: 'Hand over',
-        kind: 'primary',
-        onPress: () => (done.length < handover.length ? showToast('Tick all the pickup checks first', 'info') : change({ status: 'active' }, 'Handed over')),
-      },
-    ],
-    out: [message, returned],
-    dueToday: [message, returned],
-    overdue: [message, returned],
-    inspect: [
-      message,
-      {
-        label: damaged ? 'Record damage' : 'Pass check',
+        label: 'Approve extension',
         kind: 'primary',
         onPress: () => {
-          if (done.length < inspection.length && !damaged) return showToast('Tick every check, or record the damage', 'info');
-          if (damaged && !damageNote.trim()) return showToast('Say what is damaged', 'info');
+          const extra = notes.extendDays ?? 0;
+          const due = addDays(rental.dueDate ?? rental.endDate, extra);
           change(
-            {
-              status: 'checked',
-              acceptedTermsSnapshot: noted(damaged ? { damageFee: Number(fee || 0) * 100, damageNote: damageNote.trim() } : { damageFee: 0 }),
-            },
-            damaged ? 'Damage recorded' : 'Condition passed',
+            [{ endDate: due, dueDate: due, rentalCharge: rental.rentalCharge + extensionCost(rental, extra), acceptedTermsSnapshot: noted({ extendDays: undefined }) }],
+            'Extension approved',
           );
         },
       },
     ],
-    release: [message, { label: 'Release deposit', kind: 'primary', onPress: () => setAsking('release') }],
-    completed: [message, listing],
+    buy: [
+      { label: 'Decline', kind: 'outline', onPress: () => change([{ acceptedTermsSnapshot: noted({ buyRequested: false }) }], 'Buy request declined') },
+      { label: 'Accept & mark sold', kind: 'primary', onPress: () => setAsking('sell') },
+    ],
+    inspect: [report, releasing('Release deposit')],
+    early: [report, releasing('Release deposit')],
+    release: [message, releasing('Confirm release')],
+    completed: [
+      { label: 'Rate renter', kind: 'outline', onPress: () => setRating(rental) },
+      { label: 'View receipt', kind: 'primary', onPress: () => showToast("The receipt isn't available in the app yet.", 'info') },
+    ],
     declined: [listing],
     cancelled: [listing],
     sold: [message, listing],
   };
 
-  const step = STEP_AT[stage];
-
   return (
     <View style={[s.screen, { paddingTop: edges.top }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <PageHeader title={stage === 'review' || stage === 'countered' ? 'Rental request' : 'Manage rental'} fallback="/rentals" />
+      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+        <PageHeader title={review ? 'Rental request' : 'Rental details'} fallback="/rentals" />
 
-        <View style={s.item}>
+        <Pressable feel="card" style={s.item} onPress={() => router.push(ROUTES.OWNER.EDIT_LISTING(rental.listingId))} accessibilityRole="button" accessibilityLabel="Edit item">
           <Thumb size="detail" uri={rental.listing?.images?.[0]?.storagePath} />
-          <View style={{ flex: 1, gap: z(4) }}>
-            <Text style={s.name} numberOfLines={1}>{gear?.name ?? 'Equipment'}</Text>
+          <View style={{ flex: 1, gap: z(3) }}>
+            <Text style={s.itemName} numberOfLines={1}>{gear?.name ?? 'Equipment'}</Text>
             <Text style={s.sub} numberOfLines={1}>
-              {[`${rental.quantity ?? 1} unit${(rental.quantity ?? 1) > 1 ? 's' : ''}`, gear ? `Grade ${gear.condition.toUpperCase()}` : ''].filter(Boolean).join(' · ')}
+              {(review
+                ? [gear ? `Grade ${gear.condition.toUpperCase()}` : '', `${plural(units, 'unit')} requested`, area]
+                : [plural(units, 'unit'), dateRange(rental), area]
+              )
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           </View>
-          <Pressable style={s.round} onPress={() => router.push(ROUTES.OWNER.EDIT_LISTING(rental.listingId))} accessibilityRole="button" accessibilityLabel="Edit item">
-            <Text style={s.edit}>Edit</Text>
+          <Icon name="chevronRight" box={14} color={ink} />
+        </Pressable>
+
+        <View style={s.renter}>
+          <Pressable feel="card" style={s.who} onPress={() => router.push(ROUTES.PROFILE(rental.renterId))} accessibilityRole="button" accessibilityLabel={`View ${name}`}>
+            <View style={s.avatar}>
+              <Text style={s.initials}>{initials}</Text>
+            </View>
+            <View style={{ flex: 1, gap: z(2) }}>
+              <View style={s.nameRow}>
+                <Text style={s.name} numberOfLines={1}>{name}</Text>
+                {verified ? <Icon name="verified" box={14} color={STEP_BLUE} /> : null}
+              </View>
+              <Text style={s.sub} numberOfLines={1}>
+                {[
+                  rental.renter?.ratingCount ? `${(rental.renter.ratingAverage ?? 0).toFixed(1)} ★ (${plural(rental.renter.ratingCount, 'review')})` : 'No reviews yet',
+                  verified ? 'Verified ID' : 'Not verified',
+                ].join(' · ')}
+              </Text>
+            </View>
+          </Pressable>
+          <Pressable feel="icon" style={s.chat} onPress={() => router.push(ROUTES.CHAT(rental.id))} accessibilityRole="button" accessibilityLabel={`Chat with ${name}`}>
+            <Icon name="message" box={18} color={ink} />
           </Pressable>
         </View>
 
-        <Pressable feel="card" style={s.item} onPress={() => router.push(ROUTES.PROFILE(rental.renterId))} accessibilityRole="button" accessibilityLabel={`View ${name}`}>
-          <View style={s.avatar}>
-            <Text style={s.initials}>{initials}</Text>
+        {review ? null : (
+          <View style={[s.card, { padding: z(16), gap: z(14) }]}>
+            <Text style={[s.chip, { color: CHIP[chip.tone].fg, backgroundColor: CHIP[chip.tone].bg }]}>{chip.label}</Text>
+            <Text style={s.headline}>{headline(rental, stage)}</Text>
+            {stage === 'release' && notes.damageNote ? <Text style={s.sub}>{notes.damageNote}</Text> : null}
+            <Timeline steps={steps(rental, stage)} />
           </View>
-          <View style={{ flex: 1, gap: z(3) }}>
-            <Text style={s.name} numberOfLines={1}>{name}</Text>
-            <Text style={s.sub} numberOfLines={1}>
-              {[
-                rental.renter?.verificationStatus === 'verified' ? 'Verified' : 'Not verified',
-                rental.renter?.ratingCount ? `${(rental.renter.ratingAverage ?? 0).toFixed(1)} ★ (${rental.renter.ratingCount})` : 'No reviews yet',
-              ].join(' · ')}
-            </Text>
-          </View>
-          <Icon name="chevronRight" box={15} color={ink} />
-        </Pressable>
+        )}
 
-        <View style={[s.card, { gap: z(14) }]}>
-          <View style={s.spread}>
-            <Chip {...chip} />
-            <Text style={s.sub}>{`Requested ${shortDate(rental.createdAt)}`}</Text>
-          </View>
-          <Text style={s.headline}>{head.title}</Text>
-          {head.note ? (
-            <View style={s.well}>
-              <Text style={s.sub}>{head.note}</Text>
-            </View>
-          ) : null}
-          {(stage === 'review' || stage === 'countered') && rental.intendedUse ? (
-            <Text style={s.sub}>{`Needed for: ${rental.intendedUse.replace(/\.? ?Price offer:.*$/, '')}`}</Text>
-          ) : null}
-          {step !== undefined ? <Timeline steps={STEPS} current={step} /> : null}
-        </View>
-
-        {stage === 'handover' ? <Checklist title="Pickup checks" items={handover} done={done} onToggle={toggle} /> : null}
-
-        {stage === 'inspect' ? (
-          <>
-            <Checklist title="Return checks" items={inspection} done={done} onToggle={toggle} />
-            <View style={[s.card, { gap: z(10) }]}>
-              <Pressable feel="row" style={s.check} onPress={() => setDamaged((v) => !v)} accessibilityRole="checkbox" accessibilityLabel="There is new damage" accessibilityState={{ checked: damaged }}>
-                <View style={[s.box, damaged && s.boxOn]}>{damaged ? <Icon name="check" box={13} color="#FFFFFF" /> : null}</View>
-                <Text style={s.checkText}>There is new damage</Text>
-              </Pressable>
-              {damaged ? (
-                <>
-                  <TextInput value={damageNote} onChangeText={setDamageNote} multiline placeholder="What is damaged?" placeholderTextColor={ob.placeholder} accessibilityLabel="What is damaged?" style={s.input} />
-                  <Money label="Damage fee" value={fee} onChange={setFee} />
-                </>
-              ) : null}
-            </View>
-          </>
-        ) : null}
-
-        <View style={[s.card, { gap: z(12) }]}>
-          <Text style={s.heading}>{card.title}</Text>
+        <View style={[s.card, { paddingVertical: z(16), gap: z(12) }]}>
+          <Text style={[s.heading, s.inset]}>{card.title}</Text>
           {card.rows.map((row) => (
-            <View key={row.label} style={s.spread}>
+            <View key={row.label} style={[s.spread, s.inset]}>
               <Text style={s.rowLabel}>{row.label}</Text>
               <Text style={[s.rowValue, row.color ? { color: row.color } : null]}>{row.value}</Text>
             </View>
           ))}
-          <View style={s.rule} />
-          <View style={s.spread}>
-            <Text style={s.heading}>{card.total.label}</Text>
-            <Text style={[s.total, card.total.color ? { color: card.total.color } : null]}>{card.total.value}</Text>
-          </View>
+          {card.total ? (
+            <>
+              {card.rule ? <View style={s.rule} /> : null}
+              <View style={[s.spread, s.inset]}>
+                <Text style={s.totalLabel}>{card.total.label}</Text>
+                <Text style={[s.total, card.total.color ? { color: card.total.color } : null]}>{card.total.value}</Text>
+              </View>
+            </>
+          ) : null}
         </View>
       </ScrollView>
 
       <View style={[s.bar, { paddingBottom: Math.max(edges.bottom, z(32)) }]}>
-        {stage === 'review' ? (
-          <View style={s.barRow}>
-            {hasOffer ? <ActionButton height={44} kind="tinted" label={`Accept ${rs(offer!)}/day`} onPress={acceptOffer} /> : null}
-            <ActionButton height={44} kind="outline" label="Counter-offer" onPress={() => setSheet('counter')} />
-          </View>
-        ) : null}
         <View style={s.barRow}>
           {bar[stage].map((action) => (
-            <ActionButton key={action.label} height={44} {...action} />
+            <ActionButton key={action.label} height={48} {...action} />
           ))}
         </View>
       </View>
 
       <Sheet visible={sheet !== null} onClose={() => setSheet(null)}>
-        <View style={[s.sheet, { paddingBottom: edges.bottom }]}>
+        <View style={[s.sheet, { paddingBottom: Math.max(edges.bottom, z(24)) }]}>
           <View style={s.grabber} />
-          {sheet === 'counter' ? (
+          {sheet === 'code' ? (
             <>
-              <Text style={s.headline}>Offer a different price</Text>
-              <Text style={s.sub}>{`Listed at ${rs(rental.listing?.dailyPrice ?? 0)}/day`}</Text>
-              <Money label="Your price per day" value={counter} onChange={setCounter} suffix="/day" tall />
+              <Text style={s.headline}>Enter the renter’s code</Text>
+              <Text style={s.sub}>Check their CNIC, collect the rent and deposit, then type the code on their phone.</Text>
+              <TextInput value={code} onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="0000" placeholderTextColor={ob.placeholder} accessibilityLabel="Pickup code" style={[s.input, s.code]} />
+              {isMockDataEnabled() ? <Text style={s.sub}>{`Sample data: the code is ${pickupCode(rental)}.`}</Text> : null}
               <View style={s.barRow}>
                 <ActionButton
                   height={48}
                   kind="primary"
-                  label="Send counter-offer"
+                  label="Hand over item"
                   onPress={() => {
-                    if (!Number(counter)) return showToast('Enter a price', 'info');
+                    if (code !== pickupCode(rental)) return showToast('That code does not match', 'error');
                     setSheet(null);
-                    change({ acceptedTermsSnapshot: noted({ counterOfferPerDay: Number(counter) * 100 }) }, 'Counter-offer sent');
+                    change([{ status: 'active' }], 'Handed over');
+                  }}
+                />
+              </View>
+            </>
+          ) : sheet === 'damage' ? (
+            <>
+              <Text style={s.headline}>Report damage</Text>
+              <TextInput value={damageNote} onChangeText={setDamageNote} multiline placeholder="What is damaged?" placeholderTextColor={ob.placeholder} accessibilityLabel="What is damaged?" style={[s.input, s.area]} />
+              <Money label="Damage fee" value={fee} onChange={setFee} tall />
+              <View style={s.barRow}>
+                <ActionButton
+                  height={48}
+                  kind="primary"
+                  label="Record damage"
+                  onPress={() => {
+                    if (!damageNote.trim()) return showToast('Say what is damaged', 'info');
+                    setSheet(null);
+                    change([{ status: 'checked', acceptedTermsSnapshot: noted({ damageFee: Number(fee || 0) * 100, damageNote: damageNote.trim() }) }], 'Damage recorded');
                   }}
                 />
               </View>
             </>
           ) : (
             <>
-              <Text style={s.headline}>{sheet === 'cancel' ? 'Why are you cancelling?' : 'Why are you declining?'}</Text>
-              {(sheet === 'cancel' ? CANCEL_REASONS : DECLINE_REASONS).map((reason) => (
+              <Text style={s.headline}>Why are you declining?</Text>
+              {DECLINE_REASONS.map((reason) => (
                 <Pressable
                   key={reason}
                   feel="row"
                   style={s.reason}
                   onPress={() => {
-                    const declining = sheet === 'decline';
                     setSheet(null);
-                    change(
-                      { status: 'cancelled', acceptedTermsSnapshot: noted({ declineReason: reason, declinedByShop: declining }) },
-                      declining ? 'Request declined' : 'Rental cancelled',
-                    );
+                    change([{ status: 'cancelled', acceptedTermsSnapshot: noted({ declineReason: reason, declinedByShop: true }) }], 'Request declined');
                   }}
                   accessibilityRole="button"
                   accessibilityLabel={reason}
                 >
-                  <Text style={s.checkText}>{reason}</Text>
-                  <Icon name="chevronRight" box={14} color={muted} />
+                  <Text style={s.reasonText}>{reason}</Text>
+                  <Icon name="chevronRight" box={14} color={slate} />
                 </Pressable>
               ))}
             </>
@@ -427,54 +571,74 @@ export function OwnerRental({ rental }: { rental: Rental }) {
 
       <AlpineDialog
         visible={asking !== null}
-        title={asking === 'release' ? 'Release the deposit?' : 'Is the item back?'}
+        title={asking === 'release' ? 'Release the deposit?' : asking === 'sell' ? 'Mark as sold?' : 'Is the item back?'}
         message={
           asking === 'release'
             ? `Confirm once you have given ${rs(money.refund)} back to ${name}. This completes the rental.`
-            : money.late
-              ? `A late fee of ${rs(money.late)} will be recorded. Next you check its condition.`
-              : 'Next you check its condition with the renter.'
+            : asking === 'sell'
+              ? `Confirm once ${name} has paid the balance.`
+              : money.late
+                ? `A late fee of ${rs(money.late)} will be recorded. Next you check its condition.`
+                : 'Next you check its condition with the renter.'
         }
-        confirmLabel={asking === 'release' ? 'Released' : 'Yes, it is back'}
+        confirmLabel={asking === 'release' ? 'Released' : asking === 'sell' ? 'Mark sold' : 'Yes, it is back'}
         onCancel={() => setAsking(null)}
         onConfirm={() => {
           const was = asking;
           setAsking(null);
-          if (was === 'release') change({ status: 'completed' }, 'Rental completed');
-          else change({ status: 'returned', acceptedTermsSnapshot: noted({ lateFee: money.late }) }, 'Marked as returned');
+          if (was === 'release') return release();
+          if (was === 'sell') {
+            const price = (rental.listing?.salePrice ?? 0) * units;
+            return change(
+              [{ status: 'converted_to_purchase', rentToOwnCreditApplied: Math.min(price, money.rent), convertedToPurchaseAt: new Date().toISOString(), acceptedTermsSnapshot: noted({ buyRequested: false }) }],
+              'Marked as sold',
+            );
+          }
+          change(
+            [{ status: 'returned', acceptedTermsSnapshot: noted({ lateFee: money.late, returnedAt: new Date().toISOString(), buyRequested: false, extendDays: undefined }) }],
+            'Marked as returned',
+          );
         }}
       />
+
+      <RateSheet rental={rating} userId={user?.id ?? ''} onClose={() => setRating(null)} />
     </View>
   );
 }
 
+const card = { borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF', boxShadow: '0px 1px 3px rgba(11,15,23,0.04)' } as const;
+
 const s = createStyles({
   screen: { flex: 1, backgroundColor: page },
-  content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 16, gap: 14 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF', ...shadows.soft },
-  name: { fontFamily: font.bold, fontSize: 16, color: ink },
-  sub: { fontFamily: font.regular, fontSize: 12.5, color: muted },
-  round: { paddingHorizontal: 14, height: 30, borderRadius: 15, justifyContent: 'center', backgroundColor: tint },
-  edit: { fontFamily: font.semiBold, fontSize: 12.5, color: ink },
-  avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF' },
-  initials: { fontFamily: font.bold, fontSize: 16, color: '#1D4ED8' },
-  card: { padding: 16, borderRadius: 16, backgroundColor: '#FFFFFF', ...shadows.panel },
+  content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 16 },
+  card,
+  item: { ...card, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
+  itemName: { fontFamily: font.bold, fontSize: 15, color: ink },
+  sub: { fontFamily: font.regular, fontSize: 12, color: slate },
+  renter: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF' },
+  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: line },
+  initials: { fontFamily: font.bold, fontSize: 14, color: ink },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 14, color: ink },
+  chat: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', boxShadow: '0px 2px 8px rgba(17,17,19,0.05)' },
+  chip: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden', fontFamily: font.semiBold, fontSize: 12 },
+  headline: { fontFamily: font.bold, fontSize: 16, color: ink },
+  inset: { paddingHorizontal: 16 },
+  heading: { fontFamily: font.semiBold, fontSize: 14, color: ink },
   spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  headline: { fontFamily: font.bold, fontSize: 16.5, color: ink },
-  well: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: tint },
-  heading: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 14, color: ink },
-  rowLabel: { fontFamily: font.regular, fontSize: 13, color: muted },
-  rowValue: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 13, color: ink, textAlign: 'right' },
-  rule: { height: 1, backgroundColor: line },
-  total: { fontFamily: font.bold, fontSize: 15, color: ink },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  box: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: '#CBD5E1', alignItems: 'center', justifyContent: 'center' },
-  boxOn: { borderColor: '#1D4ED8', backgroundColor: '#1D4ED8' },
-  checkText: { flex: 1, fontFamily: font.medium, fontSize: 14, color: ink },
-  input: { minHeight: 80, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, borderWidth: 1, borderColor: line, textAlignVertical: 'top', fontFamily: font.regular, fontSize: 14, color: ink },
-  bar: { gap: 10, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: '#FFFFFF' },
+  rowLabel: { fontFamily: font.regular, fontSize: 13, color: slate },
+  rowValue: { flexShrink: 1, fontFamily: font.medium, fontSize: 13, color: ink, textAlign: 'right' },
+  rule: { height: 1, backgroundColor: '#F1F5F9' },
+  totalLabel: { flexShrink: 1, fontFamily: font.bold, fontSize: 14, color: ink },
+  total: { flexShrink: 1, fontFamily: font.bold, fontSize: 15, color: ink, textAlign: 'right' },
+  bar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: '#FFFFFF' },
   barRow: { flexDirection: 'row', gap: 10, width: '100%', maxWidth: 520, alignSelf: 'center' },
   sheet: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingTop: 10, paddingHorizontal: 20, gap: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: '#FFFFFF' },
   grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 999, backgroundColor: '#D1D1D6' },
+  input: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, borderWidth: 1, borderColor: line, fontFamily: font.regular, fontSize: 14, color: ink },
+  area: { minHeight: 84, textAlignVertical: 'top' },
+  code: { textAlign: 'center', fontFamily: font.bold, fontSize: 22, letterSpacing: 8 },
   reason: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, borderBottomWidth: 1, borderBottomColor: '#F0F0F3' },
+  reasonText: { flex: 1, fontFamily: font.medium, fontSize: 14, color: ink },
 });

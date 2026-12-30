@@ -26,6 +26,10 @@ export interface RentalNotes {
   lateFee?: number;
   damageFee?: number;
   damageNote?: string;
+  returnedAt?: string;
+  /** Asked by the renter while they hold the item. */
+  buyRequested?: boolean;
+  extendDays?: number;
 }
 
 export const notesOf = (rental: Rental): RentalNotes => (rental.acceptedTermsSnapshot ?? {}) as RentalNotes;

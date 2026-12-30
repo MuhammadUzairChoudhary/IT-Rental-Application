@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '../../../components/ui/Screen';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { page } from '../../../features/market/ui';
+import { font } from '../../../features/onboarding/ui';
 import { EmptyState } from '../../../components/feedback/EmptyState';
 import { ErrorState } from '../../../components/feedback/ErrorState';
 import { LoadingState } from '../../../components/feedback/LoadingState';
@@ -11,10 +12,9 @@ import { EditItemForm, type PhotoChanges } from '../../../features/owner/EditIte
 import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { useListing, useListingPhotos, useUpdateListing } from '../../../hooks/useListings';
 import { useToast } from '../../../providers/ToastProvider';
-import { listingToForm } from '../../../utils/listingForm';
 import { ROUTES } from '../../../constants/routes';
 import type { ListingSaveInput } from '../../../types/listing';
-import { z } from '../../../theme/scale';
+import { createStyles } from '../../../theme/scale';
 
 export default function EditListingScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
@@ -56,7 +56,7 @@ export default function EditListingScreen() {
     body = <LoadingState />;
   } else if (isError) {
     body = <ErrorState onRetry={() => refetch()} />;
-  } else if (!listing || listing.ownerId !== user?.id) {
+  } else if (!listing || !listing.gearItem || listing.ownerId !== user?.id) {
     body = (
       <EmptyState
         icon="alert-circle-outline"
@@ -67,12 +67,12 @@ export default function EditListingScreen() {
   } else {
     body = (
       <EditItemForm
-        initial={listingToForm(listing)}
-        existingImages={listing.images ?? []}
-        isPublished={listing.publishedStatus === 'published'}
+        key={listing.id}
+        listing={listing}
         saving={update.isPending || photoUpload.isPending}
         saveError={saveError}
         onSubmit={save}
+        onDiscard={() => (router.canGoBack() ? router.back() : router.replace(ROUTES.OWNER.LISTINGS))}
       />
     );
   }
@@ -80,10 +80,16 @@ export default function EditListingScreen() {
   return (
     <Screen padded={false} style={{ backgroundColor: page, paddingBottom: 0 }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={{ paddingHorizontal: z(20) }}>
+      <View style={s.top}>
         <PageHeader title="Edit item" />
+        {listing?.gearItem ? <Text style={s.sub}>{listing.gearItem.name}</Text> : null}
       </View>
       {body}
     </Screen>
   );
 }
+
+const s = createStyles({
+  top: { paddingHorizontal: 20, paddingBottom: 12, gap: 2 },
+  sub: { marginTop: -10, fontFamily: font.regular, fontSize: 13, color: '#64748B' },
+});

@@ -1,64 +1,60 @@
+/** The steps of a rental, one below the other (Figma "08 Final"). */
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Icon } from '../market/Icon';
 import { font } from '../onboarding/ui';
 import { createStyles } from '../../theme/scale';
-import { ink, line } from './ui';
-
-const green = '#059669';
-const blue = '#1D4ED8';
 
 export interface Step {
-  steps: string[];
-  /** The step in progress; past the end once all are done. */
-  current: number;
+  label: string;
+  state: 'done' | 'current' | 'todo';
+  /** Said on the right: a date, or what is being waited for. */
+  note?: string;
+  /** Colour of the current step's dot and note. */
+  color?: string;
 }
 
-/** Done steps are ticked green, the one in progress is ringed blue. */
-export function Timeline({ steps, current }: Step) {
+export const STEP_GREEN = '#15803D';
+export const STEP_BLUE = '#1D4ED8';
+export const STEP_ORANGE = '#B45309';
+export const STEP_RED = '#DC2626';
+export const STEP_GREY = '#64748B';
+
+export function Timeline({ steps }: { steps: Step[] }) {
   return (
-    <View style={{ flexDirection: 'row' }}>
-      {steps.map((label, i) => {
-        const done = i < current;
-        const now = i === current;
-        return (
-          <View key={label} style={s.step}>
-            <View style={s.track}>
-              <View style={[s.join, i === 0 && s.hidden, i <= current && { backgroundColor: green }]} />
-              <View style={s.marker}>
-                {done ? (
-                  <View style={s.done}>
-                    <Icon name="check" box={10} size={10} color="#FFFFFF" />
-                  </View>
-                ) : now ? (
-                  <View style={s.now}>
-                    <View style={s.nowDot} />
-                  </View>
-                ) : (
-                  <View style={s.todo} />
-                )}
-              </View>
-              <View style={[s.join, i === steps.length - 1 && s.hidden, done && { backgroundColor: green }]} />
+    <View style={s.track}>
+      {steps.map((step) => (
+        <View key={step.label} style={s.step} accessibilityLabel={`${step.label}: ${step.state}`}>
+          {step.state === 'done' ? (
+            <View style={s.done}>
+              <Icon name="check" box={9} color="#0B0F17" />
             </View>
-            <Text style={[s.stepText, done && s.stepDone, now && s.stepNow]}>{label}</Text>
-          </View>
-        );
-      })}
+          ) : step.state === 'current' ? (
+            <View style={s.current}>
+              <View style={[s.dot, { backgroundColor: step.color ?? STEP_BLUE }]} />
+            </View>
+          ) : (
+            <View style={s.todo} />
+          )}
+          <Text style={[s.label, step.state === 'current' && s.labelCurrent, step.state === 'todo' && s.labelTodo]}>{step.label}</Text>
+          {step.note ? (
+            <Text style={[s.note, step.state === 'current' && { fontFamily: font.medium, color: step.color ?? STEP_BLUE }]}>{step.note}</Text>
+          ) : null}
+        </View>
+      ))}
     </View>
   );
 }
 
 const s = createStyles({
-  step: { flex: 1, alignItems: 'center', gap: 6 },
-  track: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', height: 20 },
-  join: { flex: 1, height: 2, backgroundColor: line },
-  hidden: { opacity: 0 },
-  marker: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
-  done: { width: 18, height: 18, borderRadius: 9, backgroundColor: green, alignItems: 'center', justifyContent: 'center' },
-  now: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: blue, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  nowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: blue },
-  todo: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: line, backgroundColor: '#FFFFFF' },
-  stepText: { fontFamily: font.regular, fontSize: 11, color: '#94A3B8', textAlign: 'center' },
-  stepDone: { fontFamily: font.semiBold, color: ink },
-  stepNow: { fontFamily: font.semiBold, color: blue },
+  track: { gap: 6 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  done: { width: 9, height: 16, alignItems: 'center', justifyContent: 'center' },
+  current: { width: 6, height: 16, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  todo: { width: 16, height: 16, borderRadius: 8, backgroundColor: '#F3F4F6' },
+  label: { flex: 1, fontFamily: font.regular, fontSize: 12.5, color: '#0B0F17' },
+  labelCurrent: { fontFamily: font.semiBold },
+  labelTodo: { color: '#64748B' },
+  note: { fontFamily: font.regular, fontSize: 11.5, color: '#64748B' },
 });

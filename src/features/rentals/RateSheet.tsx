@@ -15,6 +15,8 @@ import type { Rental } from '../../types/rental';
 import { ink } from './ui';
 
 const TAGS = ['Clean device', 'Fast handover', 'Fair deposit'];
+/** What a shop can say about a renter. */
+const RENTER_TAGS = ['On time', 'Careful with the item', 'Easy to deal with'];
 
 export function RateSheet({ rental, userId, onClose }: { rental: Rental | null; userId: string; onClose: () => void }) {
   return (
@@ -41,7 +43,9 @@ function Body({
   const [tags, setTags] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [sent, setSent] = useState(false);
-  const shop = rental.owner?.fullName ?? 'the shop';
+  // The shop rates the renter; the renter rates the shop.
+  const byShop = userId === rental.ownerId;
+  const shop = byShop ? (rental.renter?.fullName ?? 'the renter') : (rental.owner?.fullName ?? 'the shop');
   const item = rental.listing?.gearItem?.name ?? 'this item';
   const feedback = [text.trim(), tags.join(', ')].filter(Boolean).join(' — ');
 
@@ -50,7 +54,7 @@ function Body({
       {
         reviewerId: userId,
         rentalId: rental.id,
-        reviewedUserId: rental.ownerId,
+        reviewedUserId: byShop ? rental.renterId : rental.ownerId,
         listingId: rental.listingId,
         rating: { overall: stars, communication: stars, reliability: stars, equipmentCondition: stars },
         feedback: feedback || null,
@@ -82,8 +86,9 @@ function Body({
                 <SentHero />
                 <Text style={s.thanks}>Thanks for your review!</Text>
                 <Text style={s.note}>
-                  Your {stars}-star rating for {item} helps renters
-                  {rental.listing?.pickupArea ? ` in ${rental.listing.pickupArea}` : ''}.
+                  {byShop
+                    ? `Your ${stars}-star rating for ${shop} helps other shops.`
+                    : `Your ${stars}-star rating for ${item} helps renters${rental.listing?.pickupArea ? ` in ${rental.listing.pickupArea}` : ''}.`}
                 </Text>
               </View>
               <View style={s.summary}>
@@ -116,7 +121,7 @@ function Body({
                 ))}
               </View>
               <View style={[s.row, { flexWrap: 'wrap' }]}>
-                {TAGS.map((tag) => {
+                {(byShop ? RENTER_TAGS : TAGS).map((tag) => {
                   const on = tags.includes(tag);
                   return (
                     <Pressable feel="chip"
@@ -137,7 +142,7 @@ function Body({
                 onChangeText={setText}
                 multiline
                 maxLength={500}
-                placeholder="How was the device and the shop?"
+                placeholder={byShop ? 'How was this renter?' : 'How was the device and the shop?'}
                 placeholderTextColor="#8E8E93"
                 style={s.input}
                 accessibilityLabel="Your review"

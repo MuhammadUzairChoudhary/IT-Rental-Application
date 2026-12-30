@@ -13,7 +13,7 @@ import { font } from '../../features/onboarding/ui';
 import { ActionButton, Chip, Thumb, ink, line, muted, tint, type Action } from '../../features/rentals/ui';
 import { useRentalActions } from '../../features/rentals/actions';
 import { RateSheet } from '../../features/rentals/RateSheet';
-import { Timeline, type Step } from '../../features/rentals/Timeline';
+import { STEP_BLUE, STEP_GREEN, STEP_GREY, STEP_ORANGE, STEP_RED, Timeline, type Step } from '../../features/rentals/Timeline';
 import { OwnerRental } from '../../features/owner/OwnerRental';
 import {
   chipOf,
@@ -43,14 +43,49 @@ interface Row {
   color?: string;
 }
 
-function timeline(phase: Phase): Step | null {
-  const before = ['Requested', 'Confirmed', 'Picked up', 'Return'];
-  const after = ['Picked up', 'Returned', 'Checked', 'Complete'];
-  if (phase === 'out') return { steps: before, current: 2 };
-  if (phase === 'returned') return { steps: after, current: 1 };
-  if (phase === 'checked') return { steps: after, current: 2 };
-  if (phase === 'completed') return { steps: after, current: 4 };
-  return null;
+/** The five steps of a rental as the renter reads them. */
+function timeline(rental: Rental, phase: Phase): Step[] {
+  const notes = notesOf(rental);
+  const due = shortDate(rental.dueDate ?? rental.endDate);
+  const picked = shortDate(rental.startDate);
+  const back = shortDate(notes.returnedAt ?? rental.dueDate ?? rental.endDate);
+  const done = ['Request sent', 'Picked up', 'Returned', 'Deposit settled', 'Completed'];
+  const next = ['Request sent', 'Pick up', 'Return', 'Settle deposit', 'Complete'];
+  const notesDone = ['Accepted', picked, back, 'Refunded', 'Closed'];
+
+  const at = (current: number, note: string, color: string): Step[] =>
+    next.map((label, i) => {
+      if (i < current) return { label: done[i]!, state: 'done', note: notesDone[i] };
+      if (i === current) return { label, state: 'current', note, color };
+      return { label, state: 'todo', note: i === 2 ? `Due ${due}` : undefined };
+    });
+
+  switch (phase) {
+    case 'pending':
+      return at(0, 'Awaiting shop', STEP_BLUE);
+    case 'counter':
+      return at(0, 'Counter-offer', STEP_ORANGE);
+    case 'confirmed':
+      return at(1, `Show code ${pickupCode(rental)}`, STEP_BLUE);
+    case 'out':
+      return at(2, `Due ${due}`, STEP_GREEN);
+    case 'overdue':
+      return at(2, `Overdue +${daysLate(rental)} day${daysLate(rental) === 1 ? '' : 's'}`, STEP_RED);
+    case 'returned':
+      return at(3, 'Awaiting check', STEP_ORANGE);
+    case 'checked': {
+      const kept = (notes.damageFee ?? 0) + (notes.lateFee ?? 0);
+      return at(3, `Releasing ${rs(Math.max(0, rental.depositHold - kept))}`, STEP_ORANGE);
+    }
+    case 'completed':
+      return done.map((label, i) => ({ label, state: 'done', note: notesDone[i] }));
+    case 'declined':
+      return at(0, 'Declined by shop', STEP_RED);
+    case 'cancelled':
+      return at(0, 'Cancelled', STEP_GREY);
+    case 'bought':
+      return done.map((label, i) => ({ label, state: 'done', note: i === 2 ? 'Bought out' : i === 4 ? 'Owned' : notesDone[i] }));
+  }
 }
 
 function describe(rental: Rental, phase: Phase) {
@@ -217,7 +252,7 @@ export default function RentalDetailScreen() {
 
   const phase = phaseOf(rental);
   const { aside, headline, note, rows, total } = describe(rental, phase);
-  const track = timeline(phase);
+  const track = timeline(rental, phase);
   const gear = rental.listing?.gearItem;
   const specs = specEntries(gear?.specifications)
     .slice(0, 2)
@@ -306,7 +341,7 @@ export default function RentalDetailScreen() {
               <Text style={s.note}>{note}</Text>
             </View>
           ) : null}
-          {track ? <Timeline {...track} /> : null}
+          <Timeline steps={track} />
         </View>
 
         <View style={[s.card, { gap: z(12) }]}>

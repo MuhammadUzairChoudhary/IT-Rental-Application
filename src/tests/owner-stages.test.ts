@@ -1,4 +1,4 @@
-import { ownerMoney, ownerStage } from '../features/owner/stages';
+import { clockOf, ownerMoney, ownerStage } from '../features/owner/stages';
 import { mockRentals } from '../mocks/data';
 import type { Rental } from '../types/rental';
 
@@ -36,5 +36,18 @@ describe('owner stages', () => {
     expect(
       ownerMoney(rental({ status: 'checked', acceptedTermsSnapshot: { lateFee: 400, damageFee: 9000 } }), now).refund,
     ).toBe(0);
+  });
+
+  it('puts what the renter asked for first, and notices an early return', () => {
+    expect(ownerStage(rental({ status: 'active', acceptedTermsSnapshot: { buyRequested: true } }), now)).toBe('buy');
+    expect(ownerStage(rental({ status: 'active', acceptedTermsSnapshot: { extendDays: 2 } }), now)).toBe('extension');
+    expect(ownerStage(rental({ status: 'returned', acceptedTermsSnapshot: { returnedAt: '2026-06-10' } }), now)).toBe('early');
+    expect(ownerStage(rental({ status: 'returned', acceptedTermsSnapshot: { returnedAt: '2026-06-12' } }), now)).toBe('inspect');
+  });
+
+  it('reads pickup and return times', () => {
+    expect(clockOf('10:00 - 13:00', 'start')).toBe('10:00 AM');
+    expect(clockOf('2026-06-05 17:00 - 19:00', 'end')).toBe('7:00 PM');
+    expect(clockOf(null, 'end')).toBeNull();
   });
 });

@@ -115,7 +115,10 @@ export function loadDummyData() {
     status: d.status as Rental['status'],
     rentToOwnCreditApplied: d.status === 'converted_to_purchase' ? d.charge : 0,
     convertedToPurchaseAt: d.status === 'converted_to_purchase' ? ago(0) : null,
-    acceptedTermsSnapshot: d.snapshot as Rental['acceptedTermsSnapshot'],
+    // A sample that came back early needs the day it did.
+    acceptedTermsSnapshot: (d.snapshot?.earlyReturn
+      ? { returnedAt: ago(d.age * 1440) }
+      : d.snapshot) as Rental['acceptedTermsSnapshot'],
     createdAt: ago(d.age * 1440),
     updatedAt: ago(d.age * 1440),
     listing: listings.get(d.listing)!,

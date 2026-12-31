@@ -7,7 +7,7 @@ import { Screen } from '../../components/ui/Screen';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { ErrorState } from '../../components/feedback/ErrorState';
-import { LoadingState } from '../../components/feedback/LoadingState';
+import { OwnerRequestsSkeleton } from '../../components/feedback/ScreenSkeletons';
 import { useAuthContext } from '../../features/auth/AuthProvider';
 import { ownerStage, STAGE_ACTIONS, STAGE_CHIPS } from '../../features/owner/stages';
 import { page, rs } from '../../features/market/ui';
@@ -16,12 +16,14 @@ import { Segmented } from '../../features/profile/Segmented';
 import { ActionButton, Chip, Thumb, ink, muted } from '../../features/rentals/ui';
 import { dateRange, rentalTab, type RentalTab } from '../../features/rentals/view';
 import { useUserRentals } from '../../hooks/useRentals';
+import { useDeferredReady } from '../../hooks/useDeferredReady';
 import { rentalSortRank } from '../../utils/rentalActions';
 import { shortAmount } from '../../utils/myListings';
 import { ROUTES } from '../../constants/routes';
 import { createStyles, z } from '../../theme/scale';
 import { shadows } from '../../theme/figma';
 import type { Rental } from '../../types/rental';
+import { colors } from '../../theme/colors';
 
 const EMPTY: Record<RentalTab, string> = {
   requests: 'When someone asks to rent your equipment, it shows up here.',
@@ -66,6 +68,7 @@ function ShopCard({ rental }: { rental: Rental }) {
 
 export default function ShopRentalsScreen() {
   const { isAuthenticated, user } = useAuthContext();
+  const ready = useDeferredReady();
   const { data: rentals, isLoading, isError, refetch } = useUserRentals(user?.id ?? '');
   const [tab, setTab] = useState<RentalTab>('requests');
 
@@ -82,43 +85,48 @@ export default function ShopRentalsScreen() {
     body = (
       <EmptyState icon="briefcase-outline" title="Your items' rentals" description="Sign in to see requests for your equipment." actionLabel="Sign in" onAction={() => router.push(ROUTES.AUTH.SIGN_IN)} />
     );
-  } else if (isLoading) {
-    body = <LoadingState />;
+  } else if (!ready || isLoading) {
+    body = <OwnerRequestsSkeleton />;
   } else if (isError) {
     body = <ErrorState onRetry={() => refetch()} />;
   } else {
     body = (
-      <>
-        <Segmented options={tabs} value={tab} onChange={setTab} />
-        <ScrollView contentContainerStyle={{ gap: z(14), paddingVertical: z(14) }} showsVerticalScrollIndicator={false}>
+      <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false}>
+        <PageHeader title="Rental requests" />
+        <View style={{ backgroundColor: page, paddingVertical: z(6) }}>
+          <Segmented options={tabs} value={tab} onChange={setTab} />
+        </View>
+        <View style={{ gap: z(14), paddingVertical: z(14) }}>
           {shown.map((rental) => (
             <ShopCard key={rental.id} rental={rental} />
           ))}
-          {shown.length === 0 ? <Text style={s.empty}>{EMPTY[tab]}</Text> : null}
-        </ScrollView>
-      </>
+          {shown.length === 0 ? (
+            <EmptyState icon="briefcase-outline" title="Nothing here" description={EMPTY[tab]} />
+          ) : null}
+        </View>
+      </ScrollView>
     );
   }
 
   return (
     <Screen style={{ backgroundColor: page }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <PageHeader title="Rental requests" />
+      {(!isAuthenticated || !ready || isLoading || isError) ? <PageHeader title="Rental requests" /> : null}
       {body}
     </Screen>
   );
 }
 
 const s = createStyles({
-  card: { gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
+  card: { gap: 12, padding: 14, borderRadius: 18, backgroundColor: colors.surface, ...shadows.panel },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontFamily: font.bold, fontSize: 16, color: ink },
-  sub: { fontFamily: font.regular, fontSize: 12.5, color: muted },
-  facts: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: '#F4F6F9' },
+  sub: { fontFamily: font.regular, fontSize: 13, color: muted },
+  facts: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: colors.surfaceSunken },
   fact: { flex: 1, minWidth: 0, gap: 2 },
   label: { fontFamily: font.medium, fontSize: 11, color: muted },
   value: { fontFamily: font.bold, fontSize: 13, color: ink },
-  rule: { width: 1, height: 28, backgroundColor: '#E5E7EB' },
+  rule: { width: 1, height: 28, backgroundColor: colors.divider },
   actions: { flexDirection: 'row', gap: 10 },
   empty: { fontFamily: font.regular, fontSize: 13, color: muted, textAlign: 'center', paddingVertical: 40 },
 });

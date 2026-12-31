@@ -1,24 +1,27 @@
 /** Pieces of the Rentals tab and rental details (Figma "08 Final"). */
 import React from 'react';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { thumbnailUrl } from '../../utils/image';
 import { Tap as Pressable } from '../../components/motion';
 import { Icon, type IconName } from '../market/Icon';
 import { font } from '../onboarding/ui';
+import { colors } from '../../theme/colors';
 import { createStyles } from '../../theme/scale';
 import { fill, glass, shadows } from '../../theme/figma';
 import type { Tone } from './view';
 
-export const ink = '#111827';
-export const muted = '#6B7280';
-export const line = '#E5E7EB';
-export const tint = '#F4F6F9';
+export const ink = colors.textPrimary;
+export const muted = colors.textSecondary;
+export const line = colors.divider;
+export const tint = colors.surfaceSunken;
 
 export const TONES: Record<Tone, { fg: string; bg: string }> = {
-  green: { fg: '#059669', bg: '#ECFDF5' },
-  blue: { fg: '#1D4ED8', bg: '#EFF6FF' },
-  orange: { fg: '#C2410C', bg: '#FFF7ED' },
-  red: { fg: '#DC2626', bg: '#FEF2F2' },
-  grey: { fg: '#6B7280', bg: '#F1F3F7' },
+  green: { fg: colors.success, bg: colors.successSubtle },
+  blue: { fg: colors.accent, bg: colors.accentSubtle },
+  orange: { fg: colors.warning, bg: colors.warningSubtle },
+  red: { fg: colors.error, bg: colors.errorSubtle },
+  grey: { fg: colors.textSecondary, bg: colors.surfaceSunken },
 };
 
 export function Chip({ label, tone }: { label: string; tone: Tone }) {
@@ -32,9 +35,10 @@ export function Chip({ label, tone }: { label: string; tone: Tone }) {
 }
 
 export function Thumb({ uri, size = 'card' }: { uri?: string; size?: 'card' | 'detail' | 'shop' }) {
+  const thumb = thumbnailUrl(uri, 160);
   return (
     <View style={[s.thumb, size === 'detail' && s.thumbLarge, size === 'shop' && s.thumbShop]}>
-      {uri ? <Image source={{ uri }} style={s.thumbImage} resizeMode="cover" /> : null}
+      {thumb ? <Image source={{ uri: thumb }} style={s.thumbImage} contentFit="cover" cachePolicy="memory-disk" /> : null}
     </View>
   );
 }
@@ -49,7 +53,7 @@ export interface Action {
 }
 
 export function ActionButton({ label, kind, onPress, icon, height = 42 }: Action & { height?: 42 | 44 | 48 }) {
-  const color = kind === 'primary' || kind === 'danger' ? '#FFFFFF' : kind === 'outline' || kind === 'tinted' ? '#1D4ED8' : ink;
+  const color = kind === 'primary' || kind === 'danger' ? colors.surface : kind === 'outline' || kind === 'tinted' ? colors.accent : ink;
   return (
     <Pressable
       onPress={onPress}
@@ -63,7 +67,7 @@ export function ActionButton({ label, kind, onPress, icon, height = 42 }: Action
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      {icon ? <Icon name={icon} box={17} color={icon === 'starFill' ? '#F59E0B' : color} /> : null}
+      {icon ? <Icon name={icon} box={17} color={icon === 'starFill' ? colors.warning : color} /> : null}
       <Text
         numberOfLines={1}
         style={[
@@ -113,9 +117,9 @@ const s = createStyles({
   button48: { height: 48 },
   buttonText: { flexShrink: 1, fontFamily: font.bold, fontSize: 13.5, lineHeight: 20 },
   buttonLarge: { fontSize: 15 },
-  neutral: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: line, ...shadows.secondary },
+  neutral: { backgroundColor: colors.surface, borderWidth: 1, borderColor: line, ...shadows.secondary },
   outline: { ...fill.secondary, ...shadows.secondary, ...glass(10) },
-  danger: { backgroundColor: '#DC2626', ...shadows.primary },
+  danger: { backgroundColor: colors.error, ...shadows.primary },
   primary: { ...fill.primary, ...shadows.primary, ...glass(10) },
   soft: { backgroundColor: tint },
   tinted: { ...fill.tertiary },

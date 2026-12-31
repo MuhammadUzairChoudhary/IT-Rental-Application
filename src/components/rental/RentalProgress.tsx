@@ -47,17 +47,17 @@ export function RentalProgress({ status }: { status: RentalStatus }) {
                 style={{
                   height: z(6),
                   borderRadius: z(3),
-                  backgroundColor: i < step ? colors.primary : colors.border,
+                  backgroundColor: i < step ? colors.accent : colors.border,
                 }}
               />
-              <AppText variant="bodySmall" color={i < step ? 'textPrimary' : 'textTertiary'}>
+              <AppText variant="caption" color={i < step ? 'textPrimary' : 'textSecondary'}>
                 {label}
               </AppText>
             </View>
           ))}
         </View>
       ) : null}
-      <AppText variant="bodyMedium" color="textSecondary">
+      <AppText variant="secondary" color="textSecondary">
         {next}
       </AppText>
     </View>

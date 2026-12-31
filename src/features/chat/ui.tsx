@@ -8,19 +8,20 @@ import { formatTime } from '../../utils/format';
 import { createStyles, z } from '../../theme/scale';
 import { shadows } from '../../theme/figma';
 import type { Message } from '../../types/message';
+import { colors } from '../../theme/colors';
 
 const font = fontFamilies.inter;
-const ink = '#111827';
-const muted = '#6B7280';
-const line = '#E5E7EB';
-const tint = '#F4F6F9';
-const BLUE = '#1D4ED8';
+const ink = colors.textPrimary;
+const muted = colors.textSecondary;
+const line = colors.divider;
+const tint = colors.surfaceSunken;
+const BLUE = colors.accent;
 
 const AVATARS = [
-  { bg: '#EFF6FF', fg: BLUE },
-  { bg: '#FFF7ED', fg: '#C2410C' },
-  { bg: '#F4F6F9', fg: ink },
-  { bg: '#ECFDF5', fg: '#059669' },
+  { bg: colors.accentSubtle, fg: BLUE },
+  { bg: colors.warningSubtle, fg: colors.warning },
+  { bg: colors.surfaceSunken, fg: ink },
+  { bg: colors.successSubtle, fg: colors.success },
 ];
 
 /** The shop's initials in a circle. The same shop always gets the same colour. */
@@ -58,8 +59,8 @@ export function Bubble({ message, mine, from }: { message: Message; mine: boolea
       accessibilityLabel={`${mine ? 'You' : from}: ${message.body}. ${state}${time}`}
     >
       <View style={[s.bubble, mine ? s.mine : s.theirs]}>
-        <Text style={[s.body, mine && { color: '#FFFFFF' }]}>{message.body}</Text>
-        <Text style={[s.time, mine && { color: '#EFF6FF' }]}>{time}</Text>
+        <Text style={[s.body, mine && { color: colors.surface }]}>{message.body}</Text>
+        <Text style={[s.time, mine && { color: colors.accentSubtle }]}>{time}</Text>
       </View>
     </View>
   );
@@ -118,7 +119,7 @@ export function CounterOffer({
           <Text style={[s.offerButtonText, { color: ink }]}>Decline</Text>
         </Pressable>
         <Pressable onPress={onAccept} style={[s.offerButton, { backgroundColor: BLUE }]} accessibilityRole="button">
-          <Text style={[s.offerButtonText, { color: '#FFFFFF' }]}>{acceptLabel}</Text>
+          <Text style={[s.offerButtonText, { color: colors.surface }]}>{acceptLabel}</Text>
         </Pressable>
       </View>
     </View>
@@ -159,7 +160,7 @@ const s = createStyles({
   event: { fontFamily: font.medium, fontSize: 11.5, color: muted, textAlign: 'center' },
   bubble: { maxWidth: 268, gap: 4, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16 },
   mine: { backgroundColor: BLUE, borderBottomRightRadius: 4 },
-  theirs: { backgroundColor: '#FFFFFF', borderBottomLeftRadius: 4, ...shadows.panel },
+  theirs: { backgroundColor: colors.surface, borderBottomLeftRadius: 4, ...shadows.panel },
   body: { fontFamily: font.regular, fontSize: 13.5, lineHeight: 16, color: ink },
   time: { fontFamily: font.regular, fontSize: 10.5, color: muted, textAlign: 'right', minWidth: 48, alignSelf: 'stretch' },
   pinned: {
@@ -171,26 +172,26 @@ const s = createStyles({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: line,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   thumb: { width: 40, height: 40, borderRadius: 10, overflow: 'hidden', backgroundColor: tint },
   thumbImage: { width: '100%', height: '100%' },
   pinnedName: { fontFamily: font.bold, fontSize: 13.5, color: ink },
   pinnedDetail: { fontFamily: font.regular, fontSize: 11.5, color: muted },
-  offer: { gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF', ...shadows.panel },
-  badge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: '#FFF7ED' },
-  badgeText: { fontFamily: font.semiBold, fontSize: 11, color: '#C2410C' },
+  offer: { gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.surface, ...shadows.panel },
+  badge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.warningSubtle },
+  badgeText: { fontFamily: font.semiBold, fontSize: 11, color: colors.warning },
   offerPrice: { fontFamily: font.bold, fontSize: 16, color: ink },
   offerTotal: { fontFamily: font.regular, fontSize: 12, color: muted },
   offerButtons: { flexDirection: 'row', gap: 8 },
   offerButton: { flex: 1, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   offerButtonText: { fontFamily: font.semiBold, fontSize: 12.5 },
-  location: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF', ...shadows.panel },
-  pin: { width: 38, height: 38, borderRadius: 10, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
+  location: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.surface, ...shadows.panel },
+  pin: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.accentSubtle, alignItems: 'center', justifyContent: 'center' },
   shop: { fontFamily: font.semiBold, fontSize: 13.5, color: ink },
   address: { fontFamily: font.regular, fontSize: 12, color: muted },
   map: { fontFamily: font.semiBold, fontSize: 12.5, color: BLUE },
   replies: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   reply: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99, backgroundColor: tint },
-  replyText: { fontFamily: font.medium, fontSize: 11.5, color: '#374151' },
+  replyText: { fontFamily: font.medium, fontSize: 11.5, color: colors.textSecondary },
 });

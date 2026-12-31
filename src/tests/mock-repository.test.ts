@@ -2,6 +2,7 @@ import { MockListingsRepository } from '../repositories/ListingsRepository';
 import { MockRentalsRepository } from '../repositories/RentalsRepository';
 import { MockMessagesRepository } from '../repositories/MessagesRepository';
 import { MockProfilesRepository } from '../repositories/ProfilesRepository';
+import { mockRules } from '../mocks/data';
 
 describe('Mock Repositories', () => {
   describe('MockListingsRepository', () => {
@@ -54,11 +55,17 @@ describe('Mock Repositories', () => {
     });
 
     it('should hide listings of members who are actively renting', async () => {
-      // user-4 is actively renting (mock rental-6) → their listings are hidden.
-      const listings = await repo.getFeaturedListings();
-      expect(listings.some((l) => l.ownerId === 'user-4')).toBe(false);
-      // user-1 is not mid-rental → their listings stay visible.
-      expect(listings.some((l) => l.ownerId === 'user-1')).toBe(true);
+      const prev = mockRules.antiSublet;
+      mockRules.antiSublet = true;
+      try {
+        // user-4 is actively renting (mock rental-6) → their listings are hidden.
+        const listings = await repo.getFeaturedListings();
+        expect(listings.some((l) => l.ownerId === 'user-4')).toBe(false);
+        // user-1 is not mid-rental → their listings stay visible.
+        expect(listings.some((l) => l.ownerId === 'user-1')).toBe(true);
+      } finally {
+        mockRules.antiSublet = prev;
+      }
     });
   });
 
@@ -88,30 +95,42 @@ describe('Mock Repositories', () => {
     });
 
     it('should reject requests while the requester has a listing in the active phase', async () => {
-      const freshRepo = new MockRentalsRepository();
-      // user-5 owns listing-9, which mock rental-6 has currently rented out.
-      await expect(
-        freshRepo.createRentalRequest({
-          listingId: 'listing-1',
-          startDate: '2026-10-01',
-          endDate: '2026-10-05',
-          renterId: 'user-5',
-        }),
-      ).rejects.toThrow(/currently being rented out/);
+      const prev = mockRules.antiSublet;
+      mockRules.antiSublet = true;
+      try {
+        const freshRepo = new MockRentalsRepository();
+        // user-5 owns listing-9, which mock rental-6 has currently rented out.
+        await expect(
+          freshRepo.createRentalRequest({
+            listingId: 'listing-1',
+            startDate: '2026-10-01',
+            endDate: '2026-10-05',
+            renterId: 'user-5',
+          }),
+        ).rejects.toThrow(/currently being rented out/);
+      } finally {
+        mockRules.antiSublet = prev;
+      }
     });
 
     it('should reject requests to a listing whose owner is actively renting', async () => {
-      const freshRepo = new MockRentalsRepository();
-      // listing-5 is owned by user-4 (Fatima Sheikh), who is the active renter
-      // of mock rental-6 → the owner is actively renting, so listings unavailable.
-      await expect(
-        freshRepo.createRentalRequest({
-          listingId: 'listing-5',
-          startDate: '2026-10-01',
-          endDate: '2026-10-05',
-          renterId: 'user-2',
-        }),
-      ).rejects.toThrow(/temporarily unavailable/);
+      const prev = mockRules.antiSublet;
+      mockRules.antiSublet = true;
+      try {
+        const freshRepo = new MockRentalsRepository();
+        // listing-5 is owned by user-4 (Fatima Sheikh), who is the active renter
+        // of mock rental-6 → the owner is actively renting, so listings unavailable.
+        await expect(
+          freshRepo.createRentalRequest({
+            listingId: 'listing-5',
+            startDate: '2026-10-01',
+            endDate: '2026-10-05',
+            renterId: 'user-2',
+          }),
+        ).rejects.toThrow(/temporarily unavailable/);
+      } finally {
+        mockRules.antiSublet = prev;
+      }
     });
   });
 

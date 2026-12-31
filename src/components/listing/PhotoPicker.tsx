@@ -47,7 +47,7 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
 
   return (
     <View style={{ gap: z(spacing.md) }}>
-      <AppText variant="bodySmall" color="textSecondary">
+      <AppText variant="caption" color="textSecondary">
         Add up to {MAX_PHOTOS} photos. The first one is the cover. Real photos of the actual item
         help renters trust the listing.
       </AppText>
@@ -77,7 +77,7 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
         </View>
       ) : null}
       {error ? (
-        <AppText variant="bodySmall" color="error" accessibilityRole="alert">
+        <AppText variant="caption" color="error" accessibilityRole="alert">
           {error}
         </AppText>
       ) : null}

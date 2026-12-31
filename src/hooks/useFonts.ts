@@ -15,35 +15,15 @@ import * as Font from 'expo-font';
  * failures in Jest (where .ttf files can't be require()'d).
  */
 function getFontsToLoad(): Record<string, Font.FontSource> {
-  // Space Grotesk
-  const SpaceGrotesk_400Regular = require('@expo-google-fonts/space-grotesk/400Regular/SpaceGrotesk_400Regular.ttf');
-  const SpaceGrotesk_500Medium = require('@expo-google-fonts/space-grotesk/500Medium/SpaceGrotesk_500Medium.ttf');
-  const SpaceGrotesk_600SemiBold = require('@expo-google-fonts/space-grotesk/600SemiBold/SpaceGrotesk_600SemiBold.ttf');
-  const SpaceGrotesk_700Bold = require('@expo-google-fonts/space-grotesk/700Bold/SpaceGrotesk_700Bold.ttf');
-
-  // Inter
+  // Load only the 3 Inter weights used by the unified type scale (400, 600, 700).
   const Inter_400Regular = require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf');
-  const Inter_500Medium = require('@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf');
   const Inter_600SemiBold = require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf');
   const Inter_700Bold = require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf');
 
-  // IBM Plex Mono
-  const IBMPlexMono_400Regular = require('@expo-google-fonts/ibm-plex-mono/400Regular/IBMPlexMono_400Regular.ttf');
-  const IBMPlexMono_500Medium = require('@expo-google-fonts/ibm-plex-mono/500Medium/IBMPlexMono_500Medium.ttf');
-  const IBMPlexMono_600SemiBold = require('@expo-google-fonts/ibm-plex-mono/600SemiBold/IBMPlexMono_600SemiBold.ttf');
-
   const fonts: Record<string, number> = {
-    SpaceGrotesk_400Regular,
-    SpaceGrotesk_500Medium,
-    SpaceGrotesk_600SemiBold,
-    SpaceGrotesk_700Bold,
     Inter_400Regular,
-    Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    IBMPlexMono_400Regular,
-    IBMPlexMono_500Medium,
-    IBMPlexMono_600SemiBold,
   };
 
   if (Platform.OS !== 'web') return fonts;
@@ -69,7 +49,7 @@ export function useAppFonts() {
           if (mounted) setFontsLoaded(true);
         })
         .catch((error) => {
-          console.warn('[Fonts] Failed to load custom fonts:', error);
+          if (__DEV__) console.warn('[Fonts] Failed to load custom fonts:', error);
           if (mounted) {
             setFontsError(error instanceof Error ? error : new Error(String(error)));
             setFontsLoaded(true);
@@ -77,7 +57,7 @@ export function useAppFonts() {
         });
     } catch (error) {
       // In test environments, require() of .ttf files may fail
-      console.warn('[Fonts] Could not resolve font assets (test environment?):', error);
+      if (__DEV__) console.warn('[Fonts] Could not resolve font assets (test environment?):', error);
       if (mounted) {
         setFontsLoaded(true);
       }

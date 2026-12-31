@@ -4,7 +4,9 @@ import { SlidingPill, Tap as Pressable } from '../../components/motion';
 import { font } from '../onboarding/ui';
 import { ink, muted } from '../rentals/ui';
 import { createStyles, z } from '../../theme/scale';
+import { touchSizes } from '../../theme/spacing';
 import { shadows } from '../../theme/figma';
+import { colors } from '../../theme/colors';
 
 /** The pill switch under a tab's title (Figma "SegmentedControl"). */
 export function Segmented<T extends string>({
@@ -48,11 +50,11 @@ export function Segmented<T extends string>({
 }
 
 const s = createStyles({
-  track: { flexDirection: 'row', gap: 4, height: 42, padding: 4, borderRadius: 14, backgroundColor: '#ECEEF2' },
-  bordered: { borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F3F4F6', padding: 3 },
+  track: { flexDirection: 'row', gap: 4, minHeight: touchSizes.segmentedTab, padding: 4, borderRadius: 14, backgroundColor: colors.surfaceSunken },
+  bordered: { borderRadius: 12, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surfaceSunken, padding: 3 },
   pillBordered: { borderRadius: 9 },
   option: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-  pill: { borderRadius: 10, backgroundColor: '#FFFFFF', ...shadows.soft },
+  pill: { borderRadius: 10, backgroundColor: colors.surface, ...shadows.soft },
   text: { fontFamily: font.medium, fontSize: 13, color: muted },
   textOn: { fontFamily: font.semiBold, color: ink },
 });

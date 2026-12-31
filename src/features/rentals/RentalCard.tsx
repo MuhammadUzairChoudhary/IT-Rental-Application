@@ -10,6 +10,8 @@ import type { Rental } from '../../types/rental';
 import { ActionButton, Chip, Thumb, ink, line, muted, tint, type Action } from './ui';
 import { chipOf, clockOf, dateRange, notesOf, offerPerDay, phaseOf, pickupCode, shortDate } from './view';
 import type { useRentalActions } from './actions';
+import { colors } from '../../theme/colors';
+import { elevation } from '../../theme/elevation';
 
 /** "Rs. 30k" where the card has no room for the zeroes. */
 const brief = (minor: number) => {
@@ -41,7 +43,7 @@ function content(rental: Rental, act: ReturnType<typeof useRentalActions>, rate:
     case 'counter':
       return {
         facts: [
-          { label: 'Shop counter-offer', value: `${rs(counter)}/day`, color: '#C2410C' },
+          { label: 'Shop counter-offer', value: `${rs(counter)}/day`, color: colors.warning },
           { label: `Dates (listed ${rs(listed)})`, value: dateRange(rental) },
         ],
         actions: [
@@ -52,7 +54,7 @@ function content(rental: Rental, act: ReturnType<typeof useRentalActions>, rate:
     case 'confirmed':
       return {
         facts: [
-          { label: 'Pickup code', value: `${pickupCode(rental)} · Show at shop`, color: '#1D4ED8' },
+          { label: 'Pickup code', value: `${pickupCode(rental)} · Show at shop`, color: colors.accent },
           { label: `Incl. ${brief(rental.depositHold)} deposit`, value: `${rs(total + rental.depositHold)} total` },
         ],
         actions: [
@@ -188,8 +190,9 @@ const s = createStyles({
     padding: 14,
     gap: 12,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    boxShadow: '0px 4px 16px rgba(15,23,42,0.05)',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: line,
   },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   more: { flexDirection: 'row', alignItems: 'center', gap: 4 },

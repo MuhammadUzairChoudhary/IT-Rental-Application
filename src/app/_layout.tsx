@@ -16,7 +16,7 @@ function RootNavigator() {
       <StatusBar style="light" />
       <Stack
         screenLayout={pageLayout}
-        screenOptions={pageOptions(colors.background)}
+        screenOptions={pageOptions(colors.canvas)}
       >
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" />
@@ -25,7 +25,8 @@ function RootNavigator() {
         <Stack.Screen name="listing/[listingId]" />
         <Stack.Screen name="browse" />
         <Stack.Screen name="search/index" />
-        <Stack.Screen name="rental/[rentalId]" />          <Stack.Screen
+        <Stack.Screen name="rental/[rentalId]" />
+        <Stack.Screen name="rental/pickup-code/[rentalId]" />          <Stack.Screen
             name="rental/request/[listingId]"
             options={sheetOptions}
           />

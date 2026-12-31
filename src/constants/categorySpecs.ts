@@ -6,6 +6,7 @@ export interface CategorySpecField {
   label: string;
   required: boolean;
   options: readonly string[];
+  byBrand?: Record<string, readonly string[]>;
 }
 
 export const PRODUCT_CATEGORY_LABELS: Record<ProductCategory, string> = {
@@ -173,7 +174,7 @@ function widen(set: string, field: CategorySpecField): CategorySpecField {
   const options = new Map<string, string>();
   for (const option of [...known.options, ...field.options]) options.set(option.toLowerCase(), option);
   for (const option of field.options) options.set(option.toLowerCase(), option);
-  return { ...field, options: [...options.values()] };
+  return { ...field, options: [...options.values()], ...(known.byBrand ? { byBrand: known.byBrand } : {}) };
 }
 
 export const CATEGORY_SPECS = Object.fromEntries(

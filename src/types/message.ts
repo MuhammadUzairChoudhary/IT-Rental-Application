@@ -21,6 +21,8 @@ export interface Conversation {
   rentalId: string;
   /** The person you're talking to (owner if you're the renter, renter if you're the owner). */
   otherParty: Profile;
+  /** Role of the other party relative to you ('lender' when you are renting, 'renter' when you are lending). */
+  otherPartyRole?: 'lender' | 'renter';
   listingName: string;
   /** Primary listing image, shown as the thread thumbnail. */
   listingImageUrl: string | null;

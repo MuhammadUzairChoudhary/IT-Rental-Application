@@ -4,6 +4,7 @@ import { Modal, View, Text, type LayoutChangeEvent, type StyleProp, type ViewSty
 import { Tap as TouchableOpacity } from '../motion';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
+import { elevation } from '../../theme/elevation';
 import { fontFamilies } from '../../theme/typography';
 import { rf } from '../../theme/responsiveFont';
 import { AlpinePressable } from './AlpinePressable';
@@ -57,16 +58,10 @@ export function OptionsMenu({ visible, onClose, anchorTop, children, testID }: O
             top: anchorTop,
             right: z(spacing.lg),
             minWidth: z(230),
-            backgroundColor: colors.surfaceElevated,
-            borderWidth: 1,
-            borderColor: colors.border,
+            backgroundColor: colors.surfaceRaised,
             borderRadius: z(10),
             paddingVertical: z(6),
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.12,
-            shadowRadius: z(16),
-            elevation: 6,
+            ...elevation.level2,
           }}
         >
           {children}
@@ -137,7 +132,7 @@ export function OptionsMenuItem({
         <Text
           style={{
             flex: 1,
-            fontFamily: fontFamilies.spaceGrotesk.bold,
+            fontFamily: fontFamilies.inter.bold,
             fontSize: rf(z(12)),
             lineHeight: rf(z(17)),
             color: labelColor,
@@ -238,7 +233,7 @@ export const OptionsMenuTrigger = React.forwardRef<OptionsMenuTriggerHandle, Opt
             // white fill is invisible on the white header but gives a subtle
             // pressed state on top of it.
             ...(mode ? headerActionContainer(mode, colors, isDark) : {
-              backgroundColor: colors.surfaceElevated,
+              backgroundColor: colors.surfaceRaised,
             }),
             alignItems: 'center',
             justifyContent: 'center',

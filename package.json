@@ -63,6 +63,11 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "eslint src/ --ext .ts,.tsx",
+    "check:typography": "node scripts/check-typography.js",
+    "check:colors": "node scripts/check-colors.js",
+    "check:touch-targets": "node scripts/check-touch-targets.js",
+    "check:spacing": "node scripts/check-spacing.js",
+    "check:surfaces": "node scripts/check-surfaces.js",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json}\""

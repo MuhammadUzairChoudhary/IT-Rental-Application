@@ -74,7 +74,7 @@ describe('ConversationCard', () => {
     const preview = getByText('Hi! Is the tent available?');
     const timestamp = getByText('Just now');
     expect(preview.props.style).toEqual(
-      expect.objectContaining({ color: '#111827', fontFamily: fontFamilies.inter.medium }),
+      expect.objectContaining({ color: '#111827', fontFamily: fontFamilies.inter.semiBold }),
     );
     expect(timestamp.props.style).toEqual(
       expect.objectContaining({ color: '#1D4ED8', fontFamily: fontFamilies.inter.semiBold }),
@@ -86,10 +86,10 @@ describe('ConversationCard', () => {
     const preview = getByText('Hi! Is the tent available?');
     const timestamp = getByText('Just now');
     expect(preview.props.style).toEqual(
-      expect.objectContaining({ color: '#6B7280', fontFamily: fontFamilies.inter.regular }),
+      expect.objectContaining({ color: '#4B5563', fontFamily: fontFamilies.inter.regular }),
     );
     expect(timestamp.props.style).toEqual(
-      expect.objectContaining({ color: '#6B7280', fontFamily: fontFamilies.inter.regular }),
+      expect.objectContaining({ color: '#4B5563', fontFamily: fontFamilies.inter.regular }),
     );
   });
 

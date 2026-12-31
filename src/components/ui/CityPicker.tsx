@@ -7,6 +7,7 @@ import { CITIES } from '../../constants/cities';
 import { fontFamilies } from '../../theme/typography';
 import { createStyles } from '../../theme/scale';
 import { glass, shadows } from '../../theme/figma';
+import { colors } from '../../theme/colors';
 
 interface Props {
   visible: boolean;
@@ -41,7 +42,7 @@ export function CityPicker({ visible, selected, onSelect, onClose, allowAll = tr
                   style={[s.row, on && s.rowOn]}
                 >
                   <Text style={[s.label, on && s.labelOn]}>{c ?? 'All cities'}</Text>
-                  <Icon name="chevronRight" color={on ? '#1D4ED8' : '#636366'} />
+                  <Icon name="chevronRight" color={on ? colors.accent : colors.textSecondary} />
                 </Pressable>
               );
             })}
@@ -69,11 +70,11 @@ const s = createStyles({
     ...shadows.overlay,
     ...glass(12),
   },
-  handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 99, backgroundColor: '#E5E5EA' },
-  title: { fontFamily: fontFamilies.inter.bold, fontSize: 16, lineHeight: 22, color: '#111113' },
+  handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 99, backgroundColor: colors.divider },
+  title: { fontFamily: fontFamilies.inter.bold, fontSize: 16, lineHeight: 22, color: colors.textPrimary },
   list: { gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: '#E5E5EA', backgroundColor: '#F5F5F7' },
-  rowOn: { borderColor: '#1D4ED8', backgroundColor: '#EFF6FF' },
-  label: { fontFamily: fontFamilies.inter.medium, fontSize: 15, lineHeight: 20, color: '#111113' },
-  labelOn: { fontFamily: fontFamilies.inter.bold, color: '#1D4ED8' },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surfaceSunken },
+  rowOn: { borderColor: colors.accent, backgroundColor: colors.accentSubtle },
+  label: { fontFamily: fontFamilies.inter.semiBold, fontSize: 15, lineHeight: 20, color: colors.textPrimary },
+  labelOn: { fontFamily: fontFamilies.inter.bold, color: colors.accent },
 });

@@ -27,25 +27,25 @@ export default function SignInScreen() {
 
   // Figma light-mode colors (hardcoded for precise match)
   const figma = {
-    textDark: '#0B1220',
-    textLabel: '#475569',
-    textSubtitle: '#475569',
-    textPlaceholder: '#94A3B8',
-    textMuted: '#94A3B8',
-    border: '#E2E8F0',
-    darkBg: '#131C2E',
-    darkBorder: '#0B1220',
+    textDark: colors.textPrimary,
+    textLabel: colors.textSecondary,
+    textSubtitle: colors.textSecondary,
+    textPlaceholder: colors.border,
+    textMuted: colors.border,
+    border: colors.divider,
+    darkBg: colors.textPrimary,
+    darkBorder: colors.textPrimary,
   };
 
   // Derive mode-aware values
   const effectiveTextColor = isDark ? colors.textPrimary : figma.textDark;
   const effectiveLabelColor = isDark ? colors.textSecondary : figma.textLabel;
-  const effectivePlaceholderColor = isDark ? colors.textTertiary : figma.textPlaceholder;
+  const effectivePlaceholderColor = isDark ? colors.textDisabled : figma.textPlaceholder;
   const effectiveBorderColor = isDark ? colors.border : figma.border;
   const effectiveSubtitleColor = isDark ? colors.textSecondary : figma.textSubtitle;
-  const effectiveMutedColor = isDark ? colors.textTertiary : figma.textMuted;
-  const effectiveDarkBg = isDark ? colors.carbon850 : figma.darkBg;
-  const effectiveDarkBorder = isDark ? colors.graphite700 : figma.darkBorder;
+  const effectiveMutedColor = isDark ? colors.textDisabled : figma.textMuted;
+  const effectiveDarkBg = isDark ? colors.surfaceSunken : figma.darkBg;
+  const effectiveDarkBorder = isDark ? colors.textSecondary : figma.darkBorder;
 
   const handleSignIn = async () => {
     setError(null);
@@ -106,7 +106,7 @@ export default function SignInScreen() {
   const inputStyle: ViewStyle = {
     width: '100%',
     height: z(56),
-    backgroundColor: isDark ? colors.surface : colors.white,
+    backgroundColor: isDark ? colors.surface : colors.surface,
     borderWidth: 1,
     borderColor: effectiveBorderColor,
     borderRadius: z(radius.input),
@@ -115,7 +115,7 @@ export default function SignInScreen() {
   };
 
   const inputTextStyle: TextStyle = {
-    fontFamily: fontFamilies.inter.medium,
+    fontFamily: fontFamilies.inter.semiBold,
     fontSize: rf(z(16)),
     lineHeight: rf(z(19)),
     color: isDark ? colors.textPrimary : effectiveTextColor,
@@ -151,13 +151,13 @@ export default function SignInScreen() {
           <View
             style={{
               paddingHorizontal: z(spacing.xxl),
-              paddingBottom: z(spacing.xxxxl),
+              paddingBottom: z(spacing.xxxl),
               gap: z(12),
             }}
           >
             <Text
               style={{
-                fontFamily: fontFamilies.spaceGrotesk.bold,
+                fontFamily: fontFamilies.inter.bold,
                 fontSize: rf(z(36)),
                 lineHeight: rf(z(40)),
                 letterSpacing: z(-0.9),
@@ -190,17 +190,17 @@ export default function SignInScreen() {
             {error && (
               <View
                 style={{
-                  backgroundColor: isDark ? colors.errorBackground : '#FEF2F2',
+                  backgroundColor: isDark ? colors.errorSubtle : colors.errorSubtle,
                   paddingHorizontal: z(spacing.lg),
                   paddingVertical: z(spacing.md),
                   borderRadius: z(radius.input),
                   borderWidth: 1,
-                  borderColor: isDark ? colors.error : '#FECACA',
+                  borderColor: isDark ? colors.error : colors.error,
                 }}
               >
                 <Text
                   style={[
-                    zs(typography.bodyMedium),
+                    zs(typography.secondary),
                     { color: colors.error },
                   ]}
                   accessibilityRole="alert"
@@ -246,7 +246,7 @@ export default function SignInScreen() {
                 >
                   <Text
                     style={{
-                      fontFamily: fontFamilies.inter.medium,
+                      fontFamily: fontFamilies.inter.semiBold,
                       fontSize: rf(z(12)),
                       lineHeight: rf(z(16)),
                       color: isDark ? colors.textPrimary : figma.textDark,
@@ -306,29 +306,24 @@ export default function SignInScreen() {
               style={{
                 width: '100%',
                 height: z(56),
-                backgroundColor: colors.primary,
+                backgroundColor: colors.accent,
                 borderRadius: z(radius.button),
                 alignItems: 'center',
                 justifyContent: 'center',
-                shadowColor: colors.primary,
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.15,
-                shadowRadius: z(20),
-                elevation: 4,
                 opacity: isSubmitting ? 0.7 : 1,
               }}
               accessibilityRole="button"
               accessibilityLabel="Sign in"
             >
               {isSubmitting ? (
-                <Ionicons name="sync-outline" size={z(22)} color={colors.white} />
+                <Ionicons name="sync-outline" size={z(22)} color={colors.surface} />
               ) : (
                 <Text
                   style={{
-                    fontFamily: fontFamilies.spaceGrotesk.bold,
+                    fontFamily: fontFamilies.inter.bold,
                     fontSize: rf(z(16)),
                     lineHeight: rf(z(24)),
-                    color: colors.white,
+                    color: colors.surface,
                   }}
                 >
                   Sign in
@@ -339,7 +334,7 @@ export default function SignInScreen() {
             {/* ===== "or continue with" Divider ===== */}
             <View
               style={{
-                paddingVertical: z(spacing.xxxxl),
+                paddingVertical: z(spacing.xxxl),
               }}
             >
               <View
@@ -353,7 +348,7 @@ export default function SignInScreen() {
                   style={{
                     flex: 1,
                     height: 1,
-                    backgroundColor: isDark ? colors.graphite700 : figma.border,
+                    backgroundColor: isDark ? colors.textSecondary : figma.border,
                   }}
                 />
                 <Text
@@ -370,7 +365,7 @@ export default function SignInScreen() {
                   style={{
                     flex: 1,
                     height: 1,
-                    backgroundColor: isDark ? colors.graphite700 : figma.border,
+                    backgroundColor: isDark ? colors.textSecondary : figma.border,
                   }}
                 />
               </View>
@@ -404,13 +399,13 @@ export default function SignInScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Sign in with Apple"
               >
-                <Ionicons name="logo-apple" size={z(18)} color={colors.white} />
+                <Ionicons name="logo-apple" size={z(18)} color={colors.surface} />
                 <Text
                   style={{
-                    fontFamily: fontFamilies.inter.medium,
+                    fontFamily: fontFamilies.inter.semiBold,
                     fontSize: rf(z(14)),
                     lineHeight: rf(z(20)),
-                    color: colors.white,
+                    color: colors.surface,
                     letterSpacing: 0.021,
                   }}
                 >
@@ -439,13 +434,13 @@ export default function SignInScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Sign in with Google"
               >
-                <Ionicons name="logo-google" size={z(18)} color={colors.white} />
+                <Ionicons name="logo-google" size={z(18)} color={colors.surface} />
                 <Text
                   style={{
-                    fontFamily: fontFamilies.inter.medium,
+                    fontFamily: fontFamilies.inter.semiBold,
                     fontSize: rf(z(14)),
                     lineHeight: rf(z(20)),
-                    color: colors.white,
+                    color: colors.surface,
                     letterSpacing: 0.018,
                   }}
                 >
@@ -518,14 +513,14 @@ export default function SignInScreen() {
                     width: z(6),
                     height: z(6),
                     borderRadius: z(9999),
-                    backgroundColor: colors.primary,
+                    backgroundColor: colors.accent,
                   }}
                 />
                 <View
                   style={{
                     width: z(48),
                     height: 1,
-                    backgroundColor: colors.primary,
+                    backgroundColor: colors.accent,
                   }}
                 />
                 <View
@@ -533,7 +528,7 @@ export default function SignInScreen() {
                     width: z(6),
                     height: z(6),
                     borderRadius: z(9999),
-                    backgroundColor: colors.primary,
+                    backgroundColor: colors.accent,
                   }}
                 />
               </View>

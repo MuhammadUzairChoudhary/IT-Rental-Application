@@ -7,10 +7,11 @@ import { ob, font } from '../onboarding/ui';
 import { createStyles, z } from '../../theme/scale';
 import { glass, shadows } from '../../theme/figma';
 import { useEdges } from '../../theme/edges';
+import { colors } from '../../theme/colors';
 
-export const ink = '#111827';
-export const muted = '#6B7280';
-export const line = '#E5E7EB';
+export const ink = colors.textPrimary;
+export const muted = colors.textSecondary;
+export const line = colors.divider;
 
 export function Title({ text, sub }: { text: string; sub?: string }) {
   return (
@@ -188,7 +189,7 @@ const s = createStyles({
   sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 16, color: muted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 54, paddingLeft: 12, paddingRight: 14, borderRadius: 14, borderWidth: 1, borderColor: line, backgroundColor: ob.white },
   rowOn: { borderWidth: 1.5, borderColor: ob.blue, backgroundColor: ob.soft },
-  tile: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#F4F6F9', alignItems: 'center', justifyContent: 'center' },
+  tile: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.surfaceSunken, alignItems: 'center', justifyContent: 'center' },
   rowText: { fontFamily: font.medium, fontSize: 14.5, lineHeight: 18, color: ink },
   rowNote: { fontFamily: font.regular, fontSize: 11, lineHeight: 14, color: muted },
   label: { fontFamily: font.semiBold, fontSize: 12, lineHeight: 15, color: ink },
@@ -198,7 +199,7 @@ const s = createStyles({
   input: { minWidth: 0, height: 32, padding: 0, ...({ outlineStyle: 'none' } as object) },
   suffix: { fontFamily: font.regular, fontSize: 12, lineHeight: 15, color: muted },
   sheet: { width: '100%', maxWidth: 480, maxHeight: '70%', alignSelf: 'center', paddingTop: 10, paddingHorizontal: 20, gap: 10, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: ob.white },
-  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 999, backgroundColor: '#D1D1D6' },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 999, backgroundColor: colors.border },
   sheetTitle: { fontFamily: font.bold, fontSize: 17, lineHeight: 21, color: ink },
   option: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 46, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: '#F0F0F3' },
   optionText: { flexShrink: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 18, color: ink },

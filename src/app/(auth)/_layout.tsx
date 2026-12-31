@@ -5,7 +5,7 @@ import { useTheme } from '../../theme/ThemeContext';
 export default function AuthLayout() {
   const { colors } = useTheme();
   return (
-    <Stack screenOptions={pageOptions(colors.background)}>
+    <Stack screenOptions={pageOptions(colors.canvas)}>
       <Stack.Screen name="sign-in" />
       <Stack.Screen name="register" />
       <Stack.Screen name="verify" />

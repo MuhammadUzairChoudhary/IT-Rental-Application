@@ -14,6 +14,9 @@ export interface EquipmentType {
   icon: IconName;
   gear: GearCategory;
   specs: string;
+  onlyBrands?: readonly string[];
+  excludeBrands?: readonly string[];
+  specOverrides?: Record<string, readonly string[]>;
 }
 
 export interface Subcategory {
@@ -30,14 +33,32 @@ export interface CatalogCategory {
   subcategories: Subcategory[];
 }
 
+type TypeDef =
+  | string
+  | {
+      id: string;
+      onlyBrands?: readonly string[];
+      excludeBrands?: readonly string[];
+      specOverrides?: Record<string, readonly string[]>;
+    };
+
 function sub(
   label: string,
   icon: IconName,
   gear: GearCategory,
   specs: string,
-  types: string[],
+  types: TypeDef[],
 ): Subcategory {
-  return { id: label, label, icon, types: types.map((t) => ({ id: t, label: t, icon, gear, specs })) };
+  return {
+    id: label,
+    label,
+    icon,
+    types: types.map((t) =>
+      typeof t === 'string'
+        ? { id: t, label: t, icon, gear, specs }
+        : { id: t.id, label: t.id, icon, gear, specs, onlyBrands: t.onlyBrands, excludeBrands: t.excludeBrands, specOverrides: t.specOverrides },
+    ),
+  };
 }
 
 export const CATALOG: CatalogCategory[] = [
@@ -48,11 +69,17 @@ export const CATALOG: CatalogCategory[] = [
     subcategories: [
       sub('Laptops', 'laptopcomputer', 'laptops', 'laptops', ['Business laptops', 'Gaming & Creator laptops', 'Ultrabooks', 'Workstation laptops']),
       sub('Desktops & Workstations', 'display', 'desktops', 'desktops', ['Office desktops', 'Gaming desktops', 'Workstations', 'All-in-ones']),
-      sub('Tablets & 2-in-1s', 'ipad', 'other', 'tablets', ['Tablets', '2-in-1s']),
+      sub('Tablets & 2-in-1s', 'ipad', 'other', 'tablets', [
+        'Tablets',
+        { id: '2-in-1s', excludeBrands: ['Apple', 'Amazon'] },
+      ]),
       sub('Servers & Racks', 'externaldrive', 'other', 'rack_servers', ['Tower servers', 'Rack servers', 'Blade servers']),
       sub('Mini PCs & Thin clients', 'externaldrive', 'desktops', 'mini_pcs', ['Mini PCs', 'Thin clients']),
       sub('Single-board computers', 'externaldrive', 'other', 'single_board', ['Single-board computers']),
-      sub('Smartphones', 'phone', 'other', 'smartphones', ['Android phones', 'iPhones']),
+      sub('Smartphones', 'phone', 'other', 'smartphones', [
+        { id: 'Android phones', excludeBrands: ['Apple'], specOverrides: { os: ['Android'] } },
+        { id: 'iPhones', onlyBrands: ['Apple'], specOverrides: { os: ['iOS'] } },
+      ]),
       sub('Server racks & cabinets', 'externaldrive', 'other', 'racks', ['Floor cabinets', 'Wall cabinets', 'Open frames']),
       sub('Rack power strips (PDU)', 'externaldrive', 'other', 'pdus', ['PDUs']),
       sub('KVM switches', 'keyboard', 'accessories', 'kvm', ['KVM switches']),
@@ -266,6 +293,11 @@ export const SHOWN_SPECS: Partial<Record<string, string[]>> = {
   laptops: ['cpu', 'ram', 'storage', 'screenSize'],
   desktops: ['cpu', 'ram', 'storage'],
 };
+
+/** Singular/plural search keywords for each spec set (e.g. "mouse" for "Mice"). */
+export const TYPE_KEYWORDS: Record<string, string> = Object.fromEntries(
+  EQUIPMENT.flatMap((c) => c.types).map((t) => [t.id, `${t.label} ${t.one}`.toLowerCase()]),
+);
 
 export function findType(typeId: string | null) {
   for (const category of CATALOG) {

@@ -108,7 +108,7 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
   if (isCancelled) {
     return (
       <View testID={testID}>
-        <AppText variant="labelMedium" color="error">
+        <AppText variant="caption" color="error">
           This rental was cancelled
         </AppText>
       </View>
@@ -148,12 +148,12 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
                   width: z(24),
                   height: z(24),
                   borderRadius: z(12),
-                  backgroundColor: colors.graphite700,
+                  backgroundColor: colors.textSecondary,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <View style={{ width: z(8), height: z(8), borderRadius: z(4), backgroundColor: colors.graphite500 }} />
+                <View style={{ width: z(8), height: z(8), borderRadius: z(4), backgroundColor: colors.textSecondary }} />
               </View>
               {/* Active (lime) node overlay */}
               <Animated.View
@@ -164,13 +164,13 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
                   width: z(24),
                   height: z(24),
                   borderRadius: z(12),
-                  backgroundColor: colors.primary,
+                  backgroundColor: colors.accent,
                   alignItems: 'center',
                   justifyContent: 'center',
                   opacity: nodeOpacity,
                 }}
               >
-                <View style={{ width: z(8), height: z(8), borderRadius: z(4), backgroundColor: colors.white }} />
+                <View style={{ width: z(8), height: z(8), borderRadius: z(4), backgroundColor: colors.surface }} />
               </Animated.View>
             </View>
             {!isLast && (
@@ -178,7 +178,7 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
                 style={{
                   flex: 1,
                   height: z(2),
-                  backgroundColor: colors.graphite700,
+                  backgroundColor: colors.textSecondary,
                   borderRadius: z(radius.chip),
                   overflow: 'hidden',
                 }}
@@ -187,7 +187,7 @@ export function StatusRail({ currentStatus, testID }: StatusRailProps) {
                   style={{
                     width: '100%',
                     height: z(2),
-                    backgroundColor: colors.primary,
+                    backgroundColor: colors.accent,
                     transform: [{ scaleX: segmentScale }],
                     transformOrigin: 'left center',
                   }}

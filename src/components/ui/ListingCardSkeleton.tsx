@@ -18,7 +18,7 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
         alignItems: 'flex-start',
         padding: z(spacing.md),      // Figma: 12px
         gap: z(16),
-        backgroundColor: colors.surfaceElevated,
+        backgroundColor: colors.surfaceRaised,
         borderRadius: z(radius.card),
         borderWidth: 1,
         borderColor: colors.border,
@@ -32,7 +32,7 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
           width: z(112),
           height: z(112),
           borderRadius: z(radius.image),
-          backgroundColor: colors.graphite700,
+          backgroundColor: colors.textSecondary,
         }}
       />
       {/* Content skeleton */}
@@ -51,7 +51,7 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
             width: '80%',
             height: z(14),
             borderRadius: z(radius.chip),
-            backgroundColor: colors.graphite700,
+            backgroundColor: colors.textSecondary,
           }}
         />
         <View
@@ -59,7 +59,7 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
             width: '50%',
             height: z(14),
             borderRadius: z(radius.chip),
-            backgroundColor: colors.graphite700,
+            backgroundColor: colors.textSecondary,
           }}
         />
         {/* Rating */}
@@ -68,7 +68,7 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
             width: '40%',
             height: z(12),
             borderRadius: z(radius.chip),
-            backgroundColor: colors.graphite700,
+            backgroundColor: colors.textSecondary,
           }}
         />
         {/* Price */}
@@ -77,7 +77,7 @@ export function ListingCardSkeleton({ testID }: ListingCardSkeletonProps) {
             width: '35%',
             height: z(18),
             borderRadius: z(radius.chip),
-            backgroundColor: colors.graphite700,
+            backgroundColor: colors.textSecondary,
           }}
         />
       </View>

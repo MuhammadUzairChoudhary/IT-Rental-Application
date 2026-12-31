@@ -30,23 +30,23 @@ export function EmptyState({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: z(spacing.xxxxl),
+    paddingHorizontal: z(spacing.xxxl),
     gap: z(spacing.md),
   };
 
   return (
     <View style={containerStyle} testID={testID}>
-      <Ionicons name={icon} size={z(48)} color={colors.graphite500} />
-      <AppText variant="titleMedium" color="textPrimary" align="center">
+      <Ionicons name={icon} size={z(48)} color={colors.textSecondary} />
+      <AppText variant="heading" color="textPrimary" align="center">
         {title}
       </AppText>
       {description && (
-        <AppText variant="bodyMedium" color="textSecondary" align="center">
+        <AppText variant="secondary" color="textSecondary" align="center">
           {description}
         </AppText>
       )}
       {actionLabel && onAction && (
-        <AppButton title={actionLabel} onPress={onAction} variant="secondary" size="medium" />
+        <AppButton title={actionLabel} onPress={onAction} variant="secondary" size="large" />
       )}
     </View>
   );

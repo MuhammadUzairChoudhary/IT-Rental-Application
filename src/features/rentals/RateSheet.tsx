@@ -13,6 +13,7 @@ import { createStyles, z } from '../../theme/scale';
 import { shadows } from '../../theme/figma';
 import type { Rental } from '../../types/rental';
 import { ink } from './ui';
+import { colors } from '../../theme/colors';
 
 const TAGS = ['Clean device', 'Fast handover', 'Fair deposit'];
 /** What a shop can say about a renter. */
@@ -116,7 +117,7 @@ function Body({
                     accessibilityLabel={`${n} star${n === 1 ? '' : 's'}`}
                     accessibilityState={{ selected: stars === n }}
                   >
-                    <Icon name="starFill" color={n <= stars ? amber : '#D1D1D6'} />
+                    <Icon name="starFill" color={n <= stars ? amber : colors.border} />
                   </Pressable>
                 ))}
               </View>
@@ -132,7 +133,7 @@ function Body({
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
                     >
-                      <Text style={[s.tagText, on && { color: '#1D4ED8' }]}>{tag}</Text>
+                      <Text style={[s.tagText, on && { color: colors.accent }]}>{tag}</Text>
                     </Pressable>
                   );
                 })}
@@ -143,7 +144,7 @@ function Body({
                 multiline
                 maxLength={500}
                 placeholder={byShop ? 'How was this renter?' : 'How was the device and the shop?'}
-                placeholderTextColor="#8E8E93"
+                placeholderTextColor={colors.textDisabled}
                 style={s.input}
                 accessibilityLabel="Your review"
               />
@@ -181,35 +182,35 @@ const s = createStyles({
     paddingHorizontal: 20,
     paddingTop: 10,
     gap: 16,
-    backgroundColor: '#FCFCFD',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     ...shadows.sheet,
   },
-  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: '#D1D1D6' },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border },
   title: { fontFamily: font.bold, fontSize: 20, color: ink },
   row: { flexDirection: 'row', gap: 8 },
-  star: { flex: 1, height: 44, borderRadius: 12, backgroundColor: '#F5F5F7', alignItems: 'center', justifyContent: 'center' },
-  tag: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: '#F5F5F7' },
-  tagOn: { backgroundColor: '#EFF6FF', borderColor: '#1D4ED8' },
-  tagText: { fontFamily: font.medium, fontSize: 12, color: '#63636B' },
+  star: { flex: 1, height: 44, borderRadius: 12, backgroundColor: colors.surfaceSunken, alignItems: 'center', justifyContent: 'center' },
+  tag: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: colors.surfaceSunken },
+  tagOn: { backgroundColor: colors.accentSubtle, borderColor: colors.accent },
+  tagText: { fontFamily: font.medium, fontSize: 12, color: colors.textSecondary },
   input: {
     height: 96,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 14,
-    backgroundColor: '#F5F5F7',
+    backgroundColor: colors.surfaceSunken,
     fontFamily: font.regular,
     fontSize: 13.5,
     color: ink,
     textAlignVertical: 'top',
   },
-  error: { fontFamily: font.medium, fontSize: 13, color: '#DC2626', textAlign: 'center' },
-  thanks: { fontFamily: font.bold, fontSize: 22, color: '#111113', textAlign: 'center' },
-  note: { fontFamily: font.regular, fontSize: 13, color: '#63636B', textAlign: 'center' },
-  summary: { paddingHorizontal: 16, paddingVertical: 14, gap: 12, borderRadius: 14, backgroundColor: '#F5F5F7' },
+  error: { fontFamily: font.medium, fontSize: 13, color: colors.error, textAlign: 'center' },
+  thanks: { fontFamily: font.bold, fontSize: 22, color: colors.textPrimary, textAlign: 'center' },
+  note: { fontFamily: font.regular, fontSize: 13, color: colors.textSecondary, textAlign: 'center' },
+  summary: { paddingHorizontal: 16, paddingVertical: 14, gap: 12, borderRadius: 14, backgroundColor: colors.surfaceSunken },
   spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   shop: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 13.5, color: ink },
-  score: { fontFamily: font.bold, fontSize: 13, color: '#F59E0B' },
-  quote: { fontFamily: font.regular, fontSize: 13, color: '#4B5563' },
+  score: { fontFamily: font.bold, fontSize: 13, color: colors.warning },
+  quote: { fontFamily: font.regular, fontSize: 13, color: colors.textSecondary },
 });

@@ -127,11 +127,11 @@ export default function ShopSetupScreen() {
   } else {
     body = (
       <ScrollView
-        contentContainerStyle={{ gap: z(spacing.xl), paddingBottom: z(spacing.xxxxl) }}
+        contentContainerStyle={{ gap: z(spacing.lg), paddingBottom: z(spacing.xxxl) }}
         keyboardShouldPersistTaps="handled"
       >
         <View style={{ gap: z(spacing.sm), paddingTop: z(spacing.lg) }}>
-          <AppText variant="bodyMedium" color="textSecondary">
+          <AppText variant="secondary" color="textSecondary">
             Renters see these details and come to your shop to pick up and return items.
           </AppText>
         </View>
@@ -146,7 +146,7 @@ export default function ShopSetupScreen() {
         })}
         {field('openingHours', 'Opening hours', { placeholder: 'Mon-Sat 10:00-20:00' })}
         {saveError ? (
-          <AppText variant="bodyMedium" color="error" accessibilityRole="alert">
+          <AppText variant="secondary" color="error" accessibilityRole="alert">
             {saveError}
           </AppText>
         ) : null}

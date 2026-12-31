@@ -14,27 +14,30 @@ import { useMyListings, useSetListingAvailability } from '../../hooks/useListing
 import { useUserRentals } from '../../hooks/useRentals';
 import { useToast } from '../../providers/ToastProvider';
 import { ROUTES } from '../../constants/routes';
+import { COPY } from '../../constants/copy';
 import { specEntries } from '../../utils/specs';
 import { listingState, shortAmount, type ListingState } from '../../utils/myListings';
 import { createStyles } from '../../theme/scale';
 import { shadows } from '../../theme/figma';
 import type { Listing } from '../../types/listing';
 import type { Rental } from '../../types/rental';
+import { colors } from '../../theme/colors';
 
-type Filter = 'all' | 'available' | 'rented' | 'draft';
+export type ListingFilter = 'all' | 'available' | 'rented' | 'draft';
+type Filter = ListingFilter;
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'available', label: 'Not rented' },
   { key: 'rented', label: 'Rented' },
-  { key: 'draft', label: 'Drafts' },
+  { key: 'draft', label: 'Saved' },
 ];
 
 const STATES: Record<ListingState, { label: string; fg: string; bg: string }> = {
-  available: { label: 'Available', fg: '#059669', bg: '#ECFDF5' },
-  rented: { label: 'Rented', fg: '#1D4ED8', bg: '#EFF6FF' },
-  draft: { label: 'Draft', fg: '#6B7280', bg: '#F4F6F9' },
-  unlisted: { label: 'Unlisted', fg: '#C2410C', bg: '#FFF7ED' },
+  available: { label: COPY.listingStates.available, fg: colors.success, bg: colors.successSubtle },
+  rented: { label: COPY.listingStates.rented, fg: colors.accent, bg: colors.accentSubtle },
+  draft: { label: COPY.listingStates.draft, fg: colors.textSecondary, bg: colors.surfaceSunken },
+  unlisted: { label: COPY.listingStates.unlisted, fg: colors.warning, bg: colors.warningSubtle },
 };
 
 const day = (value: string) => toDate(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -103,7 +106,7 @@ function ListingCard({ listing, rentals }: { listing: Listing; rentals: Rental[]
         </View>
         <View style={s.more}>
           <Text style={s.count}>{count}</Text>
-          <Icon name="chevronRight" box={14} color="#94A3B8" />
+          <Icon name="chevronRight" box={14} color={colors.border} />
         </View>
       </Pressable>
 
@@ -127,13 +130,13 @@ function ListingCard({ listing, rentals }: { listing: Listing; rentals: Rental[]
         ) : (
           <>
             <View style={s.fact}>
-              <Text numberOfLines={1} style={[s.price, { color: '#1D4ED8' }]}>{`${rs(listing.dailyPrice)}/day`}</Text>
+              <Text numberOfLines={1} style={[s.price, { color: colors.accent }]}>{`${rs(listing.dailyPrice)}/day`}</Text>
               <Text numberOfLines={1} style={s.priceNote}>{`Deposit ${rs(listing.depositAmount)}`}</Text>
             </View>
             <View style={s.rule} />
             <View style={s.fact}>
               <Text numberOfLines={1} style={s.price}>{listing.salePrice ? `Buy ${rs(listing.salePrice)}` : 'Not for sale'}</Text>
-              <Text numberOfLines={1} style={[s.priceNote, listing.salePrice ? { color: '#059669' } : null]}>
+              <Text numberOfLines={1} style={[s.priceNote, listing.salePrice ? { color: colors.success } : null]}>
                 {listing.salePrice ? 'Rent credit applies' : 'Rent only'}
               </Text>
             </View>
@@ -160,10 +163,22 @@ function ListingCard({ listing, rentals }: { listing: Listing; rentals: Rental[]
   );
 }
 
-export function MyListings({ userId }: { userId: string }) {
+export function MyListings({
+  userId,
+  filter: controlledFilter,
+  onFilterChange,
+  hideFilters,
+}: {
+  userId: string;
+  filter?: ListingFilter;
+  onFilterChange?: (next: ListingFilter) => void;
+  hideFilters?: boolean;
+}) {
   const { data: listings, isLoading, isError, refetch } = useMyListings(userId);
   const { data: rentals } = useUserRentals(userId);
-  const [filter, setFilter] = useState<Filter>('all');
+  const [internalFilter, setInternalFilter] = useState<Filter>('all');
+  const filter = controlledFilter ?? internalFilter;
+  const setFilter = onFilterChange ?? setInternalFilter;
 
   if (isLoading) return <LoadingState />;
   if (isError) return <ErrorState onRetry={() => refetch()} />;
@@ -185,23 +200,25 @@ export function MyListings({ userId }: { userId: string }) {
 
   return (
     <View style={s.list}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-        {FILTERS.map(({ key, label }) => {
-          const on = filter === key;
-          return (
-            <Pressable
-              feel="chip"
-              key={key}
-              onPress={() => setFilter(key)}
-              style={[s.chip, on && s.chipOn]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-            >
-              <Text style={[s.chipText, on && s.chipTextOn]}>{`${label} (${inFilter(key).length})`}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      {!hideFilters ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+          {FILTERS.map(({ key, label }) => {
+            const on = filter === key;
+            return (
+              <Pressable
+                feel="chip"
+                key={key}
+                onPress={() => setFilter(key)}
+                style={[s.chip, on && s.chipOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+              >
+                <Text style={[s.chipText, on && s.chipTextOn]}>{`${label} (${inFilter(key).length})`}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
 
       {shown.map((entry) => (
         <ListingCard key={entry.listing.id} listing={entry.listing} rentals={entry.rentals} />
@@ -225,11 +242,11 @@ export function MyListings({ userId }: { userId: string }) {
 const s = createStyles({
   list: { gap: 14 },
   chips: { gap: 8 },
-  chip: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
-  chipOn: { backgroundColor: '#EFF6FF', borderColor: '#1D4ED8' },
-  chipText: { fontFamily: font.medium, fontSize: 11.5, color: '#374151' },
-  chipTextOn: { fontFamily: font.semiBold, color: '#1D4ED8' },
-  card: { gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
+  chip: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface },
+  chipOn: { backgroundColor: colors.accentSubtle, borderColor: colors.accent },
+  chipText: { fontFamily: font.medium, fontSize: 11.5, color: colors.textSecondary },
+  chipTextOn: { fontFamily: font.semiBold, color: colors.accent },
+  card: { gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 16 },
   dot: { width: 7, height: 7, borderRadius: 4 },
@@ -237,19 +254,19 @@ const s = createStyles({
   more: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   count: { fontFamily: font.medium, fontSize: 12, color: muted },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  thumb: { width: 52, height: 52, borderRadius: 12, overflow: 'hidden', backgroundColor: '#F4F6F9' },
+  thumb: { width: 52, height: 52, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.surfaceSunken },
   itemText: { flex: 1, minWidth: 0, gap: 3 },
   name: { fontFamily: font.bold, fontSize: 15.5, color: ink },
   specs: { fontFamily: font.regular, fontSize: 12.5, color: muted },
-  facts: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: '#F4F6F9' },
+  facts: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: colors.surfaceSunken },
   fact: { flex: 1, minWidth: 0, gap: 2 },
   factLabel: { fontFamily: font.medium, fontSize: 11, color: muted },
   factValue: { fontFamily: font.bold, fontSize: 13, color: ink },
-  rule: { width: 1, alignSelf: 'stretch', marginVertical: -10, backgroundColor: '#E5E7EB' },
+  rule: { width: 1, alignSelf: 'stretch', marginVertical: -10, backgroundColor: colors.divider },
   price: { fontFamily: font.bold, fontSize: 15, color: ink },
   priceNote: { fontFamily: font.medium, fontSize: 11.5, color: muted },
   actions: { flexDirection: 'row', gap: 10 },
-  action: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 40, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF', ...shadows.soft },
+  action: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 40, borderRadius: 12, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface, ...shadows.soft },
   actionText: { fontFamily: font.bold, fontSize: 13, color: ink },
   primary: { flex: 1, height: 40, borderRadius: 12 },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 40 },

@@ -8,11 +8,13 @@ import { font } from '../onboarding/ui';
 import { ActionButton, type Action } from './ui';
 import { useEdges } from '../../theme/edges';
 import { createStyles, z } from '../../theme/scale';
+import { colors } from '../../theme/colors';
+import { elevation } from '../../theme/elevation';
 
-const ink = '#0B0F17';
-const slate = '#64748B';
-const line = '#E5E7EB';
-const blue = '#1D4ED8';
+const ink = colors.textPrimary;
+const slate = colors.textSecondary;
+const line = colors.divider;
+const blue = colors.accent;
 
 export function ModalSheet({
   visible,
@@ -104,7 +106,7 @@ export function Checks({ items, done, onToggle }: { items: { key: string; title:
           <React.Fragment key={item.key}>
             {i ? <View style={s.rule} /> : null}
             <Pressable feel="row" style={s.check} onPress={() => onToggle(item.key)} accessibilityRole="checkbox" accessibilityLabel={item.title} accessibilityState={{ checked: on }}>
-              <View style={[s.tick, on && s.tickOn]}>{on ? <Icon name="check" box={12} color="#FFFFFF" /> : null}</View>
+              <View style={[s.tick, on && s.tickOn]}>{on ? <Icon name="check" box={12} color={colors.surface} /> : null}</View>
               <View style={{ flex: 1, gap: z(2) }}>
                 <Text style={s.checkTitle}>{item.title}</Text>
                 <Text style={s.checkNote}>{item.note}</Text>
@@ -130,14 +132,14 @@ export function Switch({ label, on, onToggle }: { label: string; on: boolean; on
 
 const s = createStyles({
   fill: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { width: '100%', maxWidth: 480, height: '65.5%', minHeight: 500, maxHeight: '96%', alignSelf: 'center', paddingTop: 10, gap: 4, backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -4px 20px rgba(11,15,23,0.12)' },
+  sheet: { width: '100%', maxWidth: 480, height: '65.5%', minHeight: 500, maxHeight: '96%', alignSelf: 'center', paddingTop: 10, gap: 4, backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, ...elevation.level2 },
   grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 999, backgroundColor: '#CBD5E1', marginBottom: 2 },
   top: { alignItems: 'flex-end', paddingHorizontal: 20, paddingTop: 4 },
   body: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 12, gap: 14 },
   title: { fontFamily: font.bold, fontSize: 20, color: ink },
   sub: { fontFamily: font.regular, fontSize: 13.5, color: slate },
   actions: { flexDirection: 'row', gap: 10, paddingHorizontal: 20 },
-  box: { paddingVertical: 14, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#F3F4F6' },
+  box: { paddingVertical: 14, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.surfaceSunken },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingHorizontal: 14 },
   row0: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   label: { fontFamily: font.regular, fontSize: 13, color: slate },
@@ -147,11 +149,11 @@ const s = createStyles({
   total: { flexShrink: 1, fontFamily: font.bold, fontSize: 14, color: ink, textAlign: 'right' },
   field: { fontFamily: font.bold, fontSize: 13, color: ink },
   check: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
-  tick: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: '#CBD5E1', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  tick: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: '#CBD5E1', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   tickOn: { borderColor: blue, backgroundColor: blue },
   checkTitle: { fontFamily: font.semiBold, fontSize: 14, color: ink },
   checkNote: { fontFamily: font.regular, fontSize: 12, color: slate },
   switchLabel: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 13, color: ink },
   toggle: { width: 44, height: 24, borderRadius: 12, padding: 2, justifyContent: 'center', backgroundColor: '#CBD5E1' },
-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
+  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.surface },
 });

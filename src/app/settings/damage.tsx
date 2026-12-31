@@ -6,11 +6,12 @@ import { font } from '../../features/onboarding/ui';
 import { ink } from '../../features/rentals/ui';
 import { ROUTES } from '../../constants/routes';
 import { createStyles } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 const RULES = [
-  { title: 'Normal wear & tear', tag: 'Covered', color: '#15803D', background: '#F0FDF4', text: 'Light surface scuffs, dust, or expected battery drain from normal use never incur a fee.' },
-  { title: 'Condition check at handoff', tag: 'Required', color: '#1D4ED8', background: '#EFF6FF', text: 'Inspect the gear together at pickup and return. Log any existing marks in chat before leaving.' },
-  { title: 'Accidental damage', tag: 'Agreed fee', color: '#B45309', background: '#FFFBEB', text: 'If new damage occurs, the shop logs a reason and applies the repair or fixed fee shown in your agreement.' },
+  { title: 'Normal wear & tear', tag: 'Covered', color: colors.success, background: colors.successSubtle, text: 'Light surface scuffs, dust, or expected battery drain from normal use never incur a fee.' },
+  { title: 'Condition check at handoff', tag: 'Required', color: colors.accent, background: colors.accentSubtle, text: 'Inspect the gear together at pickup and return. Log any existing marks in chat before leaving.' },
+  { title: 'Accidental damage', tag: 'Agreed fee', color: colors.warning, background: colors.warningSubtle, text: 'If new damage occurs, the shop logs a reason and applies the repair or fixed fee shown in your agreement.' },
 ];
 
 export default function DamageScreen() {

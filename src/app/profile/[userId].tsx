@@ -23,7 +23,7 @@ import { useOwnerListings } from '../../hooks/useListings';
 import { useUserRentals } from '../../hooks/useRentals';
 import { isUserActivelyRenting } from '../../utils/rentalConflict';
 import { spacing, radius } from '../../theme/spacing';
-import { fontFamilies, typeScale } from '../../theme/typography';
+import { fontFamilies } from '../../theme/typography';
 import { rf } from '../../theme/responsiveFont';
 import { formatPresence, formatRelativeTime } from '../../utils/format';
 import { formatMoney } from '../../utils/money';
@@ -65,7 +65,7 @@ function ListingRow({
           alignItems: 'center',
           gap: z(spacing.md),
           padding: z(spacing.md),
-          backgroundColor: colors.surfaceElevated,
+          backgroundColor: colors.surfaceRaised,
           borderRadius: z(radius.card),
           borderWidth: 1,
           borderColor: colors.border,
@@ -95,21 +95,21 @@ function ListingRow({
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="cube-outline" size={z(24)} color={colors.textTertiary} />
+            <Ionicons name="cube-outline" size={z(24)} color={colors.textDisabled} />
           </View>
         )}
         <View style={{ flex: 1, minWidth: 0, gap: z(2) }}>
-          <AppText variant="titleSmall" numberOfLines={1}>
+          <AppText variant="bodyStrong" numberOfLines={1}>
             {gear?.name ?? 'Unknown item'}
           </AppText>
-          <AppText variant="bodySmall" color="textSecondary" numberOfLines={1}>
+          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
             {[gear?.brand, gear?.model].filter(Boolean).join(' ')}
           </AppText>
           <MoneyText variant="dailyPrice" minorUnits={listing.dailyPrice} style={{ marginTop: z(2) }} />
         </View>
         <View style={{ alignItems: 'flex-end', gap: z(spacing.sm) }}>
           <AvailabilityBadge status={listing.availabilityStatus} />
-          <Ionicons name="chevron-forward" size={z(14)} color={colors.graphite500} />
+          <Ionicons name="chevron-forward" size={z(14)} color={colors.textSecondary} />
         </View>
       </View>
     </AlpinePressable>
@@ -132,18 +132,18 @@ function ReviewCard({ review }: { review: Review }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.md) }}>
         <Avatar uri={reviewer?.avatarUrl ?? null} name={reviewer?.fullName ?? 'Member'} size="sm" />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <AppText variant="titleSmall" numberOfLines={1}>
+          <AppText variant="bodyStrong" numberOfLines={1}>
             {reviewer?.fullName ?? 'RentIT member'}
           </AppText>
-          <AppText variant="bodySmall" color="textSecondary">
+          <AppText variant="caption" color="textSecondary">
             {formatRelativeTime(review.createdAt)}
           </AppText>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}>
           <Ionicons name="star" size={z(14)} color={colors.warning} />
-          <Text style={[typeScale.monoBody, { color: colors.textPrimary }]}>
+          <AppText variant="bodyStrong" mono color="textPrimary">
             {review.rating.overall.toFixed(1)}
-          </Text>
+          </AppText>
         </View>
       </View>
 
@@ -157,16 +157,16 @@ function ReviewCard({ review }: { review: Review }) {
       >
         {breakdown.map((b) => (
           <View key={b.label} style={{ gap: z(2) }}>
-            <Text style={[typeScale.monoMicro, { color: colors.textTertiary }]}>{b.label}</Text>
-            <Text style={[typeScale.monoBody, { color: colors.textPrimary }]}>
+            <AppText variant="caption" color="textSecondary">{b.label}</AppText>
+            <AppText variant="bodyStrong" mono color="textPrimary">
               {b.value.toFixed(1)} / 5
-            </Text>
+            </AppText>
           </View>
         ))}
       </View>
 
       {review.feedback && (
-        <AppText variant="bodyMedium" color="textSecondary" style={{ marginTop: z(spacing.md) }}>
+        <AppText variant="secondary" color="textSecondary" style={{ marginTop: z(spacing.md) }}>
           {review.feedback}
         </AppText>
       )}
@@ -254,7 +254,7 @@ export default function ProfileScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ paddingBottom: z(spacing.xxxxl), gap: z(spacing.xxl) }}
+        contentContainerStyle={{ paddingBottom: z(spacing.xxxl), gap: z(spacing.xxl) }}
         showsVerticalScrollIndicator={false}
       >
         {/* ══ 1. HERO — common centered profile header ══════════════════ */}

@@ -6,6 +6,7 @@ import { fontFamilies } from '../../theme/typography';
 import { formatDayDivider, formatPresence, formatRelativeTime } from '../../utils/format';
 import { createStyles } from '../../theme/scale';
 import type { Conversation } from '../../types/message';
+import { colors } from '../../theme/colors';
 
 const font = fontFamilies.inter;
 
@@ -77,21 +78,21 @@ export function ConversationCard({
 
 const when = { fontSize: 11.5 } as const;
 const preview = { flex: 1, fontSize: 13 } as const;
-const name = { flexShrink: 1, fontSize: 14.5, color: '#111827' } as const;
+const name = { flexShrink: 1, fontSize: 14.5, color: colors.textPrimary } as const;
 
 const s = createStyles({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16 },
-  online: { position: 'absolute', left: 34, top: 34, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: '#059669' },
+  online: { position: 'absolute', left: 34, top: 34, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.success },
   column: { flex: 1, minWidth: 0, gap: 3 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   name: { ...name, fontFamily: font.semiBold },
   nameUnread: { ...name, fontFamily: font.bold },
-  when: { ...when, fontFamily: font.regular, color: '#6B7280' },
-  whenUnread: { ...when, fontFamily: font.semiBold, color: '#1D4ED8' },
-  item: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: '#F4F6F9' },
-  itemText: { fontFamily: font.regular, fontSize: 11.5, color: '#6B7280' },
-  preview: { ...preview, fontFamily: font.regular, color: '#6B7280' },
-  previewUnread: { ...preview, fontFamily: font.medium, color: '#111827' },
-  badge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center' },
-  badgeText: { fontFamily: font.bold, fontSize: 11, color: '#FFFFFF' },
+  when: { ...when, fontFamily: font.regular, color: colors.textSecondary },
+  whenUnread: { ...when, fontFamily: font.semiBold, color: colors.accent },
+  item: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: colors.surfaceSunken },
+  itemText: { fontFamily: font.regular, fontSize: 11.5, color: colors.textSecondary },
+  preview: { ...preview, fontFamily: font.regular, color: colors.textSecondary },
+  previewUnread: { ...preview, fontFamily: font.medium, color: colors.textPrimary },
+  badge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { fontFamily: font.bold, fontSize: 11, color: colors.surface },
 });

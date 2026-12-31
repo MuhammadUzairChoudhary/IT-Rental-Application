@@ -1,7 +1,9 @@
 import { SignedOut } from '../../../components/feedback/SignedOut';
 import { useTabBarSpace } from '../../../components/ui/tabBarSpace';
-import React, { useEffect, useMemo, useState } from 'react';
-import { View, ScrollView, RefreshControl, Text, TextInput } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
+import { useEdges } from '../../../theme/edges';
 import { Segmented } from '../../../features/profile/Segmented';
 import { Icon } from '../../../features/market/Icon';
 import { page } from '../../../features/market/ui';
@@ -13,14 +15,16 @@ import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { Screen } from '../../../components/ui/Screen';
 import { ConversationCard } from '../../../components/ui/ConversationCard';
 import { EmptyState } from '../../../components/feedback/EmptyState';
-import { LoadingState } from '../../../components/feedback/LoadingState';
+import { SkeletonList } from '../../../components/feedback/SkeletonList';
 import { ErrorState } from '../../../components/feedback/ErrorState';
 import { useConversations } from '../../../hooks/useMessages';
 import { ROUTES } from '../../../constants/routes';
+import { COPY } from '../../../constants/copy';
 import { filterConversations } from '../../../utils/conversations';
 import { getAnalyticsService } from '../../../services/analytics';
 import type { Conversation } from '../../../types/message';
-import { createStyles } from '../../../theme/scale';
+import { createStyles, z } from '../../../theme/scale';
+import { colors } from '../../../theme/colors';
 
 export default function InboxScreen() {
   const tabBarSpace = useTabBarSpace();
@@ -33,24 +37,28 @@ export default function InboxScreen() {
     isFetching,
   } = useConversations(isAuthenticated ? (user?.id ?? '') : '');
   const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'all' | 'updates'>('all');
+  const [activeTab, setActiveTab] = useState<'lenders' | 'renters'>('lenders');
   useEffect(() => {
     getAnalyticsService().trackEvent({ name: 'inbox_tab_changed', params: { tab: activeTab } });
   }, [activeTab]);
 
-  const unread = useMemo(() => (conversations ?? []).filter((c) => c.unreadCount > 0), [conversations]);
+  const fromLenders = useMemo(() => (conversations ?? []).filter((c) => c.otherPartyRole !== 'renter'), [conversations]);
+  const fromRenters = useMemo(() => (conversations ?? []).filter((c) => c.otherPartyRole === 'renter'), [conversations]);
   // Tab first, then the search query narrows within the active tab.
-  const tabConversations = activeTab === 'updates' ? unread : (conversations ?? []);
+  const tabConversations = activeTab === 'renters' ? fromRenters : fromLenders;
   const filteredConversations = useMemo(
     () => filterConversations(tabConversations, query),
     [tabConversations, query],
   );
-  const unreadChats = unread.length;
+  const lenderUnread = useMemo(() => fromLenders.filter((c) => c.unreadCount > 0).length, [fromLenders]);
+  const renterUnread = useMemo(() => fromRenters.filter((c) => c.unreadCount > 0).length, [fromRenters]);
 
-  if (authLoading) {
+  if (authLoading || conversationsLoading) {
     return (
-      <Screen style={{ paddingBottom: 0 }}>
-        <LoadingState message="Loading messages..." />
+      <Screen padded={false} style={{ backgroundColor: page, paddingBottom: 0 }}>
+        <View style={[s.content, { paddingTop: z(24) }]}>
+          <SkeletonList variant="row" count={5} />
+        </View>
       </Screen>
     );
   }
@@ -62,14 +70,6 @@ export default function InboxScreen() {
         title="Chat"
         message="Sign in to message equipment owners and renters."
       />
-    );
-  }
-
-  if (conversationsLoading) {
-    return (
-      <Screen style={{ paddingBottom: 0 }}>
-        <LoadingState message="Loading messages..." />
-      </Screen>
     );
   }
 
@@ -86,92 +86,114 @@ export default function InboxScreen() {
   const empty = !hasConversations ? (
     <EmptyState
       icon="chatbubble-outline"
-      title="No conversations yet"
-      description="When you request a rental or an owner responds, your messages will appear here."
-      actionLabel="Browse Equipment"
+      title={COPY.inbox.emptyTitle}
+      description={COPY.inbox.emptyDesc}
+      actionLabel={COPY.common.browseItems}
       onAction={() => router.push(ROUTES.TABS.DISCOVER)}
     />
   ) : tabConversations.length === 0 ? (
-    activeTab === 'updates' ? (
-      <EmptyState
-        icon="checkmark-done-outline"
-        title="You're all caught up"
-        description="Conversations with new messages will appear here."
-      />
-    ) : null
+    <EmptyState
+      icon="chatbubble-outline"
+      title={activeTab === 'lenders' ? COPY.inbox.emptyLenders : COPY.inbox.emptyRenters}
+      description={
+        activeTab === 'lenders'
+          ? 'Conversations with shops you rent from appear here.'
+          : 'Conversations with renters requesting your items appear here.'
+      }
+    />
   ) : (
     <EmptyState
       icon="search-outline"
-      title="No matching conversations"
-      description="Try a different shop or equipment name."
-      actionLabel="Clear Search"
+      title={COPY.inbox.emptySearchTitle}
+      description={COPY.inbox.emptySearchDesc}
+      actionLabel={COPY.common.clearSearch}
       onAction={() => setQuery('')}
     />
   );
 
+  const renderConversation = useCallback(
+    ({ item }: { item: Conversation }) => (
+      <View style={s.rowWrap}>
+        <ConversationCard conversation={item} onPress={() => router.push(ROUTES.CHAT(item.rentalId))} />
+      </View>
+    ),
+    [],
+  );
+
+  const insets = useEdges();
+  const listRef = useRef<ScrollView>(null);
+  useScrollToTop(listRef);
+
   return (
-    <Screen padded={false} style={{ backgroundColor: page, paddingBottom: 0 }}>
+    <View style={[s.screen, { paddingTop: insets.top }]}>
       <ScrollView
+        ref={listRef}
+        stickyHeaderIndices={[1]}
         contentContainerStyle={[s.content, { paddingBottom: tabBarSpace }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} />}
       >
-        <View style={s.head}>
-          <View style={s.titleRow}>
-            <Text style={s.title}>Messages</Text>
-          </View>
+        <View style={s.titleRow}>
+          <Text style={s.title}>Messages</Text>
+        </View>
 
+        <View style={s.sticky}>
           {hasConversations ? (
             <View style={s.search}>
-              <Icon name="magnifyingglass" box={18} color="#636366" />
+              <Icon name="magnifyingglass" box={18} color={colors.textSecondary} />
               <TextInput
                 value={query}
                 onChangeText={setQuery}
                 placeholder="Search conversations..."
-                placeholderTextColor="#636366"
+                placeholderTextColor={colors.textSecondary}
                 style={s.searchInput}
                 accessibilityLabel="Search messages by shop or equipment"
               />
             </View>
           ) : null}
+        </View>
 
+        <View style={s.body}>
           {hasConversations ? (
             <Segmented
               options={[
-                { key: 'all', label: 'All' },
-                { key: 'updates', label: unreadChats ? `Unread (${unreadChats})` : 'Unread' },
+                { key: 'lenders', label: lenderUnread ? `From lenders (${lenderUnread})` : 'From lenders' },
+                { key: 'renters', label: renterUnread ? `From renters (${renterUnread})` : 'From renters' },
               ]}
               value={activeTab}
               onChange={setActiveTab}
             />
           ) : null}
-        </View>
 
-        {filteredConversations.length > 0 ? (
-          <View style={s.list}>
-            {filteredConversations.map((item: Conversation, index) => (
-              <React.Fragment key={item.rentalId}>
-                {index > 0 ? <View style={s.divider} /> : null}
-                <ConversationCard conversation={item} onPress={() => router.push(ROUTES.CHAT(item.rentalId))} />
-              </React.Fragment>
-            ))}
-          </View>
-        ) : (
-          empty
-        )}
+          {filteredConversations.length === 0 ? (
+            empty
+          ) : (
+            <View style={s.cardList}>
+              {filteredConversations.map((item, idx) => (
+                <React.Fragment key={item.rentalId}>
+                  {idx > 0 ? <View style={s.divider} /> : null}
+                  {renderConversation({ item })}
+                </React.Fragment>
+              ))}
+            </View>
+          )}
+        </View>
       </ScrollView>
-    </Screen>
+    </View>
   );
 }
 
 const s = createStyles({
-  content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12 },
-  head: { gap: 12, marginBottom: 16 },
-  titleRow: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  screen: { flex: 1, backgroundColor: page },
+  content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20 },
+  titleRow: { height: 36, marginBottom: 12, justifyContent: 'center' },
   title: { fontFamily: font.bold, fontSize: 24, color: ink },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', backgroundColor: 'rgba(255,255,255,0.82)', ...shadows.panel },
+  sticky: { backgroundColor: 'transparent', paddingVertical: 6 },
+  body: { gap: 12, paddingTop: 6 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.98)', backgroundColor: 'rgba(255,255,255,0.96)', ...shadows.overlay },
   searchInput: { flex: 1, minWidth: 0, height: '100%', padding: 0, fontFamily: font.regular, fontSize: 14, color: ink },
-  list: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
-  divider: { height: 1, backgroundColor: '#F1F3F6' },
+  cardList: { borderRadius: 18, backgroundColor: colors.surface, overflow: 'hidden', borderWidth: 1, borderColor: colors.divider },
+  rowWrap: { paddingHorizontal: 14, backgroundColor: colors.surface },
+  divider: { height: 1, marginHorizontal: 14, backgroundColor: colors.surfaceSunken },
 });

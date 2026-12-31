@@ -8,6 +8,7 @@ import { font } from '../../features/onboarding/ui';
 import { ink } from '../../features/rentals/ui';
 import { useToast } from '../../providers/ToastProvider';
 import { createStyles } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 const LANGUAGES = [
   { key: 'en', name: 'English', region: 'English (United States)' },
@@ -40,7 +41,7 @@ export default function LanguageScreen() {
               accessibilityState={{ checked: on }}
             >
               <View style={s.words}>
-                <Text style={[s.name, on && { color: '#1D4ED8' }]}>{language.name}</Text>
+                <Text style={[s.name, on && { color: colors.accent }]}>{language.name}</Text>
                 <Text style={s.region}>{language.region}</Text>
               </View>
               {on ? <Icon name="check" box={16} color={ink} /> : null}
@@ -53,7 +54,7 @@ export default function LanguageScreen() {
 }
 
 const s = createStyles({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   words: { flex: 1, gap: 2, alignItems: 'flex-start' },
   name: { fontFamily: font.semiBold, fontSize: 15, color: ink },
   region: { fontFamily: font.regular, fontSize: 12, color: slate },

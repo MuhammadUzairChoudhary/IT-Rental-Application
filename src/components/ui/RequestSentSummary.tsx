@@ -30,7 +30,7 @@ export function RequestSentSummary({ rental, testID }: RequestSentSummaryProps) 
             width: z(64),
             height: z(64),
             borderRadius: z(32),
-            backgroundColor: colors.successBackground,
+            backgroundColor: colors.successSubtle,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -38,8 +38,8 @@ export function RequestSentSummary({ rental, testID }: RequestSentSummaryProps) 
           <Ionicons name="checkmark-circle" size={z(40)} color={colors.success} />
         </View>
         <View style={{ alignItems: 'center', gap: z(spacing.xs) }}>
-          <AppText variant="titleLarge">Request sent</AppText>
-          <AppText variant="bodyMedium" color="textSecondary" align="center">
+          <AppText variant="title">Request sent</AppText>
+          <AppText variant="secondary" color="textSecondary" align="center">
             Waiting for the owner to respond
           </AppText>
         </View>
@@ -49,37 +49,37 @@ export function RequestSentSummary({ rental, testID }: RequestSentSummaryProps) 
       <Card>
         <View style={{ gap: z(spacing.md) }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <AppText variant="bodySmall" color="textTertiary">
+            <AppText variant="caption" color="textSecondary">
               Reference
             </AppText>
-            <AppText variant="bodyMedium" mono>
+            <AppText variant="secondary" mono>
               {rental.id.slice(0, 8).toUpperCase()}
             </AppText>
           </View>
           <Divider />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <AppText variant="bodySmall" color="textTertiary">
+            <AppText variant="caption" color="textSecondary">
               Equipment
             </AppText>
-            <AppText variant="bodyMedium">{listing?.gearItem?.name ?? 'Equipment'}</AppText>
+            <AppText variant="secondary">{listing?.gearItem?.name ?? 'Equipment'}</AppText>
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <AppText variant="bodySmall" color="textTertiary">
+            <AppText variant="caption" color="textSecondary">
               Dates
             </AppText>
-            <AppText variant="bodyMedium" mono>
+            <AppText variant="secondary" mono>
               {formatDateRange(rental.startDate, rental.endDate)}
             </AppText>
           </View>
           <Divider />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <AppText variant="bodySmall" color="textTertiary">
+            <AppText variant="caption" color="textSecondary">
               Rental charge
             </AppText>
             <MoneyText minorUnits={rental.rentalCharge} />
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <AppText variant="bodySmall" color="textTertiary">
+            <AppText variant="caption" color="textSecondary">
               Deposit hold
             </AppText>
             <MoneyText minorUnits={rental.depositHold} />
@@ -89,8 +89,8 @@ export function RequestSentSummary({ rental, testID }: RequestSentSummaryProps) 
 
       {/* Next steps */}
       <View style={{ gap: z(spacing.sm) }}>
-        <AppText variant="titleSmall">Next steps</AppText>
-        <AppText variant="bodyMedium" color="textSecondary">
+        <AppText variant="bodyStrong">Next steps</AppText>
+        <AppText variant="secondary" color="textSecondary">
           The owner usually responds within a few hours. You'll be notified when your request is
           confirmed.
         </AppText>

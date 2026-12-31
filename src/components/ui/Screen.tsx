@@ -1,10 +1,8 @@
 import React from 'react';
-import { View, type ViewStyle } from 'react-native';
+import { ScrollView, View, type ViewStyle } from 'react-native';
 import { useEdges } from '../../theme/edges';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
-
-import { ScrollView } from 'react-native';
 import { z } from '../../theme/scale';
 
 interface ScreenProps {
@@ -29,11 +27,11 @@ export function Screen({
 
   const screenStyle: ViewStyle = {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.canvas,
     paddingTop: safeArea ? insets.top : 0,
     paddingBottom: safeArea ? insets.bottom : 0,
-    paddingLeft: safeArea ? insets.left : 0,
-    paddingRight: safeArea ? insets.right : 0,
+    paddingStart: safeArea ? insets.left : 0,
+    paddingEnd: safeArea ? insets.right : 0,
   };
 
   const contentStyle: ViewStyle = {
@@ -46,7 +44,13 @@ export function Screen({
   return (
     <View style={[screenStyle, style]} testID={testID}>
       {scrollable ? (
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>{content}</ScrollView>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >
+          {content}
+        </ScrollView>
       ) : (
         content
       )}

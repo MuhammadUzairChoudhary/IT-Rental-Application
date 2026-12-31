@@ -91,9 +91,9 @@ export function ProfileHero({
               style={{
                 borderRadius: z(9999),
                 borderWidth: 3,
-                borderColor: colors.verified,
+                borderColor: colors.success,
                 padding: z(3),
-                backgroundColor: colors.white,
+                backgroundColor: colors.surface,
               }}
             >
               <Avatar uri={avatarUrl ?? null} name={name} size={z(96)} />
@@ -124,7 +124,7 @@ export function ProfileHero({
         <Text
           numberOfLines={1}
           style={{
-            fontFamily: fontFamilies.spaceGrotesk.bold,
+            fontFamily: fontFamilies.inter.bold,
             fontSize: rf(z(22)),
             lineHeight: rf(z(28)),
             color: colors.textPrimary,
@@ -137,7 +137,7 @@ export function ProfileHero({
           <Ionicons
             name="checkmark-circle"
             size={z(20)}
-            color={colors.verified}
+            color={colors.success}
             accessibilityLabel="Verified member"
           />
         )}
@@ -149,15 +149,15 @@ export function ProfileHero({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
           {location && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}>
-              <Ionicons name="location-outline" size={z(12)} color={colors.textTertiary} />
-              <AppText variant="bodySmall" color="textSecondary" numberOfLines={1}>
+              <Ionicons name="location-outline" size={z(12)} color={colors.textDisabled} />
+              <AppText variant="caption" color="textSecondary" numberOfLines={1}>
                 {location}
               </AppText>
             </View>
           )}
           {location && presence && (
             <View
-              style={{ width: z(3), height: z(3), borderRadius: z(1.5), backgroundColor: colors.textTertiary }}
+              style={{ width: z(3), height: z(3), borderRadius: z(1.5), backgroundColor: colors.textDisabled }}
             />
           )}
           {presence && (
@@ -167,10 +167,10 @@ export function ProfileHero({
                   width: z(8),
                   height: z(8),
                   borderRadius: z(4),
-                  backgroundColor: presence.isOnline ? colors.success : colors.textTertiary,
+                  backgroundColor: presence.isOnline ? colors.success : colors.textDisabled,
                 }}
               />
-              <AppText variant="bodySmall" color="textSecondary">
+              <AppText variant="caption" color="textSecondary">
                 {presence.label}
               </AppText>
             </View>
@@ -194,10 +194,10 @@ export function ProfileHero({
               key={badge}
               style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}
             >
-              <Ionicons name="checkmark-circle" size={z(13)} color={colors.verified} />
+              <Ionicons name="checkmark-circle" size={z(13)} color={colors.success} />
               <Text
                 style={{
-                  fontFamily: fontFamilies.inter.medium,
+                  fontFamily: fontFamilies.inter.semiBold,
                   fontSize: rf(z(12)),
                   lineHeight: rf(z(16)),
                   color: colors.textSecondary,
@@ -213,7 +213,7 @@ export function ProfileHero({
       {/* ── Bio ─────────────────────────────────────────────────────── */}
       {bio ? (
         <AppText
-          variant="bodyMedium"
+          variant="secondary"
           color="textSecondary"
           style={{ textAlign: 'center', marginTop: z(spacing.xs), maxWidth: z(340) }}
         >
@@ -224,8 +224,8 @@ export function ProfileHero({
       {/* ── Member since ────────────────────────────────────────────── */}
       {memberSince ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.xs) }}>
-          <Ionicons name="calendar-outline" size={z(12)} color={colors.textTertiary} />
-          <AppText variant="bodySmall" color="textSecondary">
+          <Ionicons name="calendar-outline" size={z(12)} color={colors.textDisabled} />
+          <AppText variant="caption" color="textSecondary">
             Member since {memberSince}
           </AppText>
         </View>
@@ -246,7 +246,7 @@ export function ProfileHero({
             <View style={{ flex: 1, alignItems: 'center', gap: z(2), paddingVertical: z(spacing.sm) }}>
               <Text
                 style={{
-                  fontFamily: fontFamilies.spaceGrotesk.bold,
+                  fontFamily: fontFamilies.inter.bold,
                   fontSize: rf(z(18)),
                   lineHeight: rf(z(24)),
                   color: colors.textPrimary,
@@ -254,7 +254,7 @@ export function ProfileHero({
               >
                 {stat.value}
               </Text>
-              <AppText variant="bodySmall" color="textSecondary">
+              <AppText variant="caption" color="textSecondary">
                 {stat.label}
               </AppText>
             </View>

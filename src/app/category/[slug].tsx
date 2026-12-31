@@ -1,6 +1,7 @@
 /**
- * Categories > kind > brand (Figma "Laptops" and "Business laptops"). Only
- * laptops have kinds; other categories go straight to their brands.
+ * Categories > (subcategories for broad parent groups like Networking, Storage,
+ * Security, Power) > brands. Direct categories like Laptops and Mouse go
+ * straight to brands.
  */
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -9,43 +10,90 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../../features/market/Icon';
 import { useEdges } from '../../theme/edges';
 import { useSearchListings } from '../../hooks/useListings';
+import { BRANDS, CATALOG } from '../../constants/catalog';
 import { ob, font } from '../../features/onboarding/ui';
 import { RoundButton, goBack, page } from '../../features/market/ui';
-import { LAPTOP_SERIES } from '../../features/market/series';
 import type { GearCategory } from '../../types/gear';
-import { createStyles, z } from '../../theme/scale';
+import { createStyles } from '../../theme/scale';
+
+const ALIASES: Record<string, { title: string; specs: string; query: string }> = {
+  mouse: { title: 'Mouse', specs: 'mice', query: 'mouse' },
+  servers: { title: 'Servers', specs: 'rack_servers', query: 'server' },
+};
 
 export default function CategoryScreen() {
-  const { slug, series } = useLocalSearchParams<{ slug: GearCategory; series?: string }>();
+  const { slug, sub } = useLocalSearchParams<{ slug: string; sub?: string }>();
   const insets = useEdges();
-  const input = useMemo(() => ({ category: slug, limit: 200 }), [slug]);
+
+  const catalogCat = CATALOG.find((c) => c.id === slug);
+  const selectedSub = catalogCat?.subcategories.find((s) => s.id === sub);
+  const alias = ALIASES[slug];
+
+  const showSubs = Boolean(catalogCat && !selectedSub);
+  const specsKey = selectedSub?.types[0]?.specs ?? alias?.specs ?? slug;
+
+  const searchCategory: GearCategory | undefined = selectedSub
+    ? selectedSub.types[0]?.gear !== 'other' && selectedSub.types[0]?.gear !== 'accessories'
+      ? selectedSub.types[0]?.gear
+      : undefined
+    : catalogCat
+      ? slug === 'networking'
+        ? 'networking'
+        : slug === 'audio-video'
+          ? 'audio_video'
+          : undefined
+      : alias
+        ? undefined
+        : (slug as GearCategory);
+
+  const searchQuery = selectedSub
+    ? searchCategory
+      ? undefined
+      : selectedSub.label
+    : catalogCat
+      ? searchCategory
+        ? undefined
+        : catalogCat.label
+      : alias?.query;
+
+  const input = useMemo(
+    () => ({ ...(searchCategory ? { category: searchCategory } : {}), ...(searchQuery ? { query: searchQuery } : {}), limit: 200 }),
+    [searchCategory, searchQuery],
+  );
   const { data } = useSearchListings(input);
 
-  const title = slug.charAt(0).toUpperCase() + slug.slice(1).replace('_', ' ');
-  const kind = LAPTOP_SERIES.find((x) => x.key === series);
-  const showKinds = slug === 'laptops' && !series;
+  const title = catalogCat?.label ?? alias?.title ?? slug.charAt(0).toUpperCase() + slug.slice(1).replace('_', ' ');
 
   const brands = useMemo(() => {
-    const names = (data ?? [])
-      .filter((l) => !kind || kind.match.test(l.gearItem?.name ?? ''))
+    const listed = (data ?? [])
       .map((l) => l.gearItem?.brand)
       .filter((b): b is string => Boolean(b));
-    return [...new Set(names)].sort();
-  }, [data, kind]);
+    const catalogBrands = Object.keys(BRANDS[specsKey] ?? {});
+    return [...new Set([...listed, ...catalogBrands])].sort();
+  }, [data, specsKey]);
 
   const results = (brand?: string) =>
     router.push({
       pathname: '/search',
-      params: { category: slug, ...(kind ? { series: kind.key } : {}), ...(brand ? { brand } : {}) },
+      params: {
+        ...(searchCategory ? { category: searchCategory } : {}),
+        ...(searchQuery ? { query: searchQuery } : {}),
+        ...(brand ? { brand } : {}),
+      },
     });
-  const open = (key: string) => router.push({ pathname: '/category/[slug]', params: { slug, series: key } });
 
-  const rows: { label: string; onPress: () => void }[] = showKinds
+  const openSub = (subId: string) =>
+    router.push({ pathname: '/category/[slug]', params: { slug, sub: subId } });
+
+  const rows: { label: string; onPress: () => void }[] = showSubs
     ? [
-        { label: `All ${slug}`, onPress: () => results() },
-        ...LAPTOP_SERIES.map((x) => ({ label: x.label, onPress: () => open(x.key) })),
+        { label: `All ${title}`, onPress: () => results() },
+        ...(catalogCat?.subcategories ?? []).map((s) => ({ label: s.label, onPress: () => openSub(s.id) })),
       ]
-    : [{ label: 'All brands', onPress: () => results() }, ...brands.map((b) => ({ label: b, onPress: () => results(b) }))];
+    : [
+        { label: 'All brands', onPress: () => results() },
+        ...brands.map((b) => ({ label: b, onPress: () => results(b) })),
+      ];
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
@@ -57,8 +105,10 @@ export default function CategoryScreen() {
             Categories
           </Text>
           <Text style={s.crumb}>›</Text>
-          <Text style={s.crumb}>{title}</Text>
-          {kind ? <Text style={s.crumb}>› {kind.label}</Text> : null}
+          <Text style={s.crumb} onPress={selectedSub ? () => router.push({ pathname: '/category/[slug]', params: { slug } }) : undefined}>
+            {title}
+          </Text>
+          {selectedSub ? <Text style={s.crumb}>› {selectedSub.label}</Text> : null}
         </View>
         {rows.map((row) => (
           <Pressable feel="row" key={row.label} onPress={row.onPress} style={({ pressed }) => [s.row, pressed && s.pressed]} accessibilityRole="button">

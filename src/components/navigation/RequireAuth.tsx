@@ -34,11 +34,11 @@ export function RequireAuth({ children, action = 'perform this action' }: Requir
 
     return (
       <Screen padded>
-        <AppText variant="titleMedium" align="center" style={{ marginTop: z(spacing.xxxxl) }}>
+        <AppText variant="heading" align="center" style={{ marginTop: z(spacing.xxxl) }}>
           Sign in required
         </AppText>
         <AppText
-          variant="bodyMedium"
+          variant="secondary"
           color="textSecondary"
           align="center"
           style={{ marginTop: z(spacing.md), marginBottom: z(spacing.xxl) }}

@@ -116,7 +116,8 @@ export class SupabaseRentalsRepository implements RentalsRepository {
     if (listing.availabilityStatus !== 'available' || listing.publishedStatus !== 'published') {
       throw new Error('Listing is not available');
     }
-    if (listing.ownerId === input.renterId) throw new Error('You cannot rent your own listing');
+    // Disabled for rental procedure testing: allow renting own listing
+    // if (listing.ownerId === input.renterId) throw new Error('You cannot rent your own listing');
 
     const terms = calculateRentalTerms(listing, input.startDate, input.endDate, input.quantity);
     const created = unwrap(

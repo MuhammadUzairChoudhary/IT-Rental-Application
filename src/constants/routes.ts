@@ -35,6 +35,7 @@ export const ROUTES = {
   PROFILE: (id: string) => `/profile/${id}` as const,
   LISTING: (id: string) => `/listing/${id}` as const,
   RENTAL: (id: string) => `/rental/${id}` as const,
+  PICKUP_CODE: (rentalId: string) => `/rental/pickup-code/${rentalId}` as const,
   ISSUE: (id: string) => `/issue/${id}` as const,
   CHAT: (rentalId: string) => `/chat/${rentalId}` as const,
 

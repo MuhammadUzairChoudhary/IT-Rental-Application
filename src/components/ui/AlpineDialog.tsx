@@ -8,6 +8,7 @@ import { glass, shadows } from '../../theme/figma';
 import { motionDuration, motionEasing, usePrefersReducedMotion } from '../../theme/motion';
 import { haptics } from '../../services/feedback/haptics';
 import { createStyles, z } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 interface AlpineDialogProps {
   visible: boolean;
@@ -119,7 +120,7 @@ export function AlpineDialog({
       onRequestClose={onCancel ?? (() => {})}
       testID={testID}
     >
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: z(spacing.xl) }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: z(spacing.lg) }}>
         <TouchableWithoutFeedback onPress={onCancel} accessibilityRole="button" accessibilityLabel="Dismiss">
           <Animated.View
             style={{
@@ -128,7 +129,7 @@ export function AlpineDialog({
               left: 0,
               right: 0,
               bottom: 0,
-              backgroundColor: '#000',
+              backgroundColor: colors.textPrimary,
               opacity: backdropOpacity,
             }}
           />
@@ -157,13 +158,13 @@ export function AlpineDialog({
 }
 
 const s = createStyles({
-  title: { fontFamily: fontFamilies.inter.bold, fontSize: 16, lineHeight: 22, color: '#111113' },
-  message: { fontFamily: fontFamilies.inter.regular, fontSize: 14, lineHeight: 19, color: '#636366' },
+  title: { fontFamily: fontFamilies.inter.bold, fontSize: 16, lineHeight: 22, color: colors.textPrimary },
+  message: { fontFamily: fontFamilies.inter.regular, fontSize: 14, lineHeight: 19, color: colors.textSecondary },
   actions: { flexDirection: 'row', gap: 10 },
   action: { flex: 1, height: 44, padding: 10, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  cancel: { backgroundColor: '#F5F5F7' },
-  confirm: { backgroundColor: '#1D4ED8' },
-  danger: { backgroundColor: '#DC2626' },
-  cancelText: { fontFamily: fontFamilies.inter.medium, fontSize: 14, lineHeight: 19, color: '#111113' },
-  confirmText: { fontFamily: fontFamilies.inter.bold, fontSize: 14, lineHeight: 19, color: '#FFFFFF' },
+  cancel: { backgroundColor: colors.surfaceSunken },
+  confirm: { backgroundColor: colors.accent },
+  danger: { backgroundColor: colors.error },
+  cancelText: { fontFamily: fontFamilies.inter.semiBold, fontSize: 14, lineHeight: 19, color: colors.textPrimary },
+  confirmText: { fontFamily: fontFamilies.inter.bold, fontSize: 14, lineHeight: 19, color: colors.surface },
 });

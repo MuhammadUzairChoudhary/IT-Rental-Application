@@ -10,18 +10,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEdges } from '../../theme/edges';
 import { fontFamilies } from '../../theme/typography';
 import { ROUTES } from '../../constants/routes';
+import { colors } from '../../theme/colors';
 import { createStyles, z } from '../../theme/scale';
 import { fill, glass, shadows } from '../../theme/figma';
 
 export const ob = {
-  blue: '#1D4ED8',
-  soft: '#EFF6FF',
-  text: '#111113',
-  secondary: '#636366',
-  placeholder: '#8E8E93',
-  field: '#F5F5F7',
-  border: '#E5E5EA',
-  white: '#FFFFFF',
+  blue: colors.accent,
+  soft: colors.accentSubtle,
+  text: colors.textPrimary,
+  secondary: colors.textSecondary,
+  placeholder: colors.textDisabled,
+  field: colors.surfaceSunken,
+  border: colors.divider,
+  white: colors.surface,
 } as const;
 
 export const font = fontFamilies.inter;
@@ -147,5 +148,5 @@ export const styles = createStyles({
     fontSize: 14,
     color: ob.text,
   },
-  error: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#B91C1C' },
+  error: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.error },
 });

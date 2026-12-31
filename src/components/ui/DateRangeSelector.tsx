@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, TextInput, TouchableOpacity, type ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, TextInput, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { typography } from '../../theme/typography';
 import { spacing, radius } from '../../theme/spacing';
 import { AppText } from './AppText';
+import { Icon } from '../../features/market/Icon';
 import { z, zs } from '../../theme/scale';
 
 interface DateRangeSelectorProps {
@@ -33,17 +33,17 @@ export function DateRangeSelector({
     paddingHorizontal: z(spacing.md),
     height: z(44),
     color: colors.textPrimary,
-    ...zs(typography.monoSmall),
+    ...zs(typography.secondary),
   };
 
   return (
     <View style={{ gap: z(spacing.sm) }} testID={testID}>
-      <AppText variant="labelMedium" color="textSecondary">
+      <AppText variant="caption" color="textSecondary">
         Rental Dates
       </AppText>
       <View style={{ flexDirection: 'row', gap: z(spacing.md), alignItems: 'center' }}>
         <View style={{ flex: 1, gap: z(spacing.xs) }}>
-          <AppText variant="bodySmall" color="textTertiary">
+          <AppText variant="caption" color="textSecondary">
             Pickup
           </AppText>
           <TextInput
@@ -51,13 +51,13 @@ export function DateRangeSelector({
             value={startDate}
             onChangeText={onStartDateChange}
             placeholder="Aug 15"
-            placeholderTextColor={colors.textTertiary}
+            placeholderTextColor={colors.textDisabled}
             accessibilityLabel="Rental start date"
           />
         </View>
-        <Ionicons name="arrow-forward" size={z(16)} color={colors.graphite500} />
+        <Icon name="arrowRight" box={16} color={colors.textSecondary} />
         <View style={{ flex: 1, gap: z(spacing.xs) }}>
-          <AppText variant="bodySmall" color="textTertiary">
+          <AppText variant="caption" color="textSecondary">
             Return
           </AppText>
           <TextInput
@@ -65,7 +65,7 @@ export function DateRangeSelector({
             value={endDate}
             onChangeText={onEndDateChange}
             placeholder="Aug 18"
-            placeholderTextColor={colors.textTertiary}
+            placeholderTextColor={colors.textDisabled}
             accessibilityLabel="Rental end date"
           />
         </View>

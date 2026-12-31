@@ -13,6 +13,7 @@ import { useUserRentals } from '../../hooks/useRentals';
 import { useToast } from '../../providers/ToastProvider';
 import { createStyles } from '../../theme/scale';
 import { fill, glass, shadows } from '../../theme/figma';
+import { colors } from '../../theme/colors';
 
 const ISSUES = ['Deposit or condition dispute', 'Missing item or accessory', 'Item not working', 'Late return', 'App problem or bug', 'Something else'];
 
@@ -83,9 +84,9 @@ export default function ReportScreen() {
 
 const s = createStyles({
   field: { gap: 6 },
-  label: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: '#111113', paddingHorizontal: 4 },
+  label: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 20, color: colors.textPrimary, paddingHorizontal: 4 },
   input: { height: 104, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 20, textAlignVertical: 'top', fontFamily: font.regular, fontSize: 15, color: ink, ...fill.control, ...shadows.soft, ...glass(8), ...({ outlineStyle: 'none' } as object) },
-  add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 48, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
-  addText: { fontFamily: font.medium, fontSize: 14, color: '#1D4ED8' },
+  add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 48, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.divider, backgroundColor: colors.surface },
+  addText: { fontFamily: font.medium, fontSize: 14, color: colors.accent },
   thumb: { width: 32, height: 32, borderRadius: 8 },
 });

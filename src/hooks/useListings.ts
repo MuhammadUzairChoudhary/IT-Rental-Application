@@ -49,7 +49,7 @@ export function useMyListings(ownerId: string) {
   return useQuery({
     queryKey: QUERY_KEYS.listings.mine(ownerId),
     queryFn: () => getRepositories().listings.getOwnerListings(ownerId),
-    staleTime: 0,
+    staleTime: QUERY_CONFIG.defaultStaleTime,
     enabled: Boolean(ownerId),
   });
 }

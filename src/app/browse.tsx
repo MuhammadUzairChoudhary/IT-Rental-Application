@@ -11,6 +11,7 @@ import { useSearchListings } from '../hooks/useListings';
 import { getAnalyticsService } from '../services/analytics';
 import { createStyles } from '../theme/scale';
 import { fill, shadows } from '../theme/figma';
+import { colors } from '../theme/colors';
 
 export default function BrowseScreen() {
   const [query, setQuery] = useState('');
@@ -61,7 +62,7 @@ export default function BrowseScreen() {
         />
         {query ? (
           <Pressable feel="icon" onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
-            <Icon name="xmarkCircleFill" box={18} color="#8E8E93" />
+            <Icon name="xmarkCircleFill" box={18} color={colors.textDisabled} />
           </Pressable>
         ) : null}
       </View>
@@ -92,7 +93,7 @@ export default function BrowseScreen() {
                 </Text>
                 <Text style={local.category}>{categoryOf(word)}</Text>
                 <Pressable feel="icon" onPress={() => remove(word)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Remove ${word}`}>
-                  <Icon name="xmarkCircleFill" box={16} size={18} color="#8E8E93" />
+                  <Icon name="xmarkCircleFill" box={16} size={18} color={colors.textDisabled} />
                 </Pressable>
               </Pressable>
             ))}

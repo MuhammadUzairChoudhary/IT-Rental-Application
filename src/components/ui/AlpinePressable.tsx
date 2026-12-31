@@ -1,13 +1,12 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback } from 'react';
 import {
-  Animated,
+  Platform,
   Pressable,
   type StyleProp,
   type ViewStyle,
   type PressableProps,
 } from 'react-native';
 import { hitSlop } from '../../theme/spacing';
-import { motionDuration, motionEasing, pressMotion, usePrefersReducedMotion } from '../../theme/motion';
 import { haptics } from '../../services/feedback/haptics';
 
 export type HapticFeedback = 'none' | 'selection' | 'action';
@@ -75,32 +74,11 @@ export function AlpinePressable({
   onRef,
   testID,
   hitSlopSize,
-  pressedScale = 0.97,
 }: AlpinePressableProps) {
-  const reducedMotion = usePrefersReducedMotion();
-  const scale = useRef(new Animated.Value(1)).current;
-
-  const animateTo = useCallback(
-    (toValue: number, duration: number) => {
-      Animated.timing(scale, {
-        toValue,
-        duration,
-        easing: motionEasing.standard,
-        useNativeDriver: true,
-      }).start();
-    },
-    [scale],
-  );
-
   const handlePressIn = useCallback(() => {
     if (hapticFeedback === 'selection') haptics.selection();
     if (hapticFeedback === 'action') haptics.action();
-    if (!reducedMotion) animateTo(pressedScale, motionDuration.instant);
-  }, [animateTo, hapticFeedback, pressedScale, reducedMotion]);
-
-  const handlePressOut = useCallback(() => {
-    if (!reducedMotion) animateTo(1, motionDuration.fast);
-  }, [animateTo, reducedMotion]);
+  }, [hapticFeedback]);
 
   return (
     <Pressable
@@ -108,12 +86,18 @@ export function AlpinePressable({
       onPress={disabled ? undefined : onPress}
       onLongPress={disabled ? undefined : onLongPress}
       onPressIn={disabled ? undefined : handlePressIn}
-      onPressOut={disabled ? undefined : handlePressOut}
       disabled={disabled}
+      unstable_pressDelay={90}
       hitSlop={hitSlopSize ? hitSlop[hitSlopSize] : undefined}
+      android_ripple={
+        !disabled && Platform.OS === 'android'
+          ? { color: 'rgba(17,17,19,0.08)', foreground: true, borderless: false }
+          : undefined
+      }
       style={({ pressed }) => [
         style,
-        pressed && pressedStyle,
+        { overflow: 'hidden' },
+        pressed && (pressedStyle ?? { opacity: 0.88 }),
         disabled && disabledStyle,
       ]}
       accessibilityRole={accessibilityRole}
@@ -123,7 +107,7 @@ export function AlpinePressable({
       onLayout={onLayout}
       testID={testID}
     >
-      <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>
+      {children}
     </Pressable>
   );
 }

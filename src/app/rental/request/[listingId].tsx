@@ -20,11 +20,13 @@ import { ROUTES } from '../../../constants/routes';
 import { getAnalyticsService } from '../../../services/analytics';
 import { calculateRentalTerms } from '../../../utils/rentalTerms';
 import { RentalCalendar } from '../../../components/rental/RentalCalendar';
+import { MoneyBreakdown } from '../../../components/ui/MoneyBreakdown';
 import { ob, font } from '../../../features/onboarding/ui';
 import { PrimaryButton, RoundButton, goBack, green, page, rs } from '../../../features/market/ui';
 import type { PendingAuthIntent } from '../../../types/auth-intent';
 import { createStyles, z } from '../../../theme/scale';
 import { glass, shadows } from '../../../theme/figma';
+import { colors } from '../../../theme/colors';
 
 const day = (key: string, weekday?: boolean) =>
   new Date(`${key}T00:00:00`).toLocaleDateString('en-US', {
@@ -351,22 +353,21 @@ export default function RequestScreen() {
           </View>
         ) : (
           <>
-            <View style={s.card}>
-              <View style={{ gap: z(8) }}>
-                <Line quiet dark label={`${offering ? 'Offered rent' : 'Rent'} (${rs(offering ? offered : listed)} × ${dayCount}${quantity > 1 ? ` × ${quantity}` : ''})`} value={rs(rent)} />
-                {fees > 0 ? <Line quiet dark label="Service fee" value={rs(fees)} /> : null}
-                <Line quiet dark label="Refundable deposit" value={rs(listing.depositAmount * quantity)} />
-              </View>
-              <View style={[s.rule, { marginVertical: z(9.5), marginHorizontal: z(-14) }]} />
-              <Line strong large label="Total due at shop" value={rs(rent + fees + listing.depositAmount * quantity)} />
-            </View>
+            <MoneyBreakdown
+              rentLabel={`${offering ? 'Offered rent' : 'Rent'} (${rs(offering ? offered : listed)} × ${dayCount}${quantity > 1 ? ` × ${quantity}` : ''})`}
+              rentTotal={rent + fees}
+              depositAmount={listing.depositAmount * quantity}
+              damageFee={(listing.damageFeeFixed ?? 0) * quantity}
+              totalLabel="Total due at shop"
+              totalDue={rent + fees + listing.depositAmount * quantity}
+            />
             <Text style={s.foot}>
-              {`Pay cash or wallet transfer at ${shop}.${listing.damageFeeFixed ? ` Fixed damage price up to ${rs(listing.damageFeeFixed)}/unit.` : ''}${offering ? ' Your price applies once the shop accepts it.' : ''}`}
+              {`Pay cash or wallet transfer at ${shop}.${offering ? ' Your price applies once the shop accepts it.' : ''}`}
             </Text>
           </>
         )}
         {error ? (
-          <Text style={[s.foot, { color: '#DC2626' }]} accessibilityRole="alert">
+          <Text style={[s.foot, { color: colors.error }]} accessibilityRole="alert">
             {error}
           </Text>
         ) : null}
@@ -447,7 +448,7 @@ const s = createStyles({
   bar: { flex: 1, height: 4, borderRadius: 999, backgroundColor: ob.border },
   body: { paddingTop: 12, paddingHorizontal: 20, paddingBottom: 16, gap: 16, cursor: 'auto' },
   content: { paddingHorizontal: 20 },
-  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 999, backgroundColor: '#D1D1D6' },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 999, backgroundColor: colors.border },
   header: { height: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   footer: { paddingHorizontal: 20 },
   title: { fontFamily: font.bold, fontSize: 20, lineHeight: 24, color: ob.text },
@@ -491,12 +492,12 @@ const s = createStyles({
   boxTitle: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 16, color: ob.text },
   step: { flexDirection: 'row', gap: 12 },
   track: { width: 16, alignItems: 'center', paddingTop: 3 },
-  node: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#D1D1D6' },
+  node: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.border },
   nodeDone: { backgroundColor: green },
   nodeNext: { backgroundColor: ob.white, borderWidth: 2.5, borderColor: ob.blue },
   line: { flex: 1, width: 2, marginBottom: -7, backgroundColor: ob.border },
   stepText: { flex: 1, gap: 2 },
   stepLabel: { fontFamily: font.medium, fontSize: 13, lineHeight: 16, color: ob.text },
   stepDone: { fontFamily: font.semiBold },
-  detail: { fontFamily: font.medium, fontSize: 11, lineHeight: 13, color: '#8C8C99' },
+  detail: { fontFamily: font.medium, fontSize: 11, lineHeight: 13, color: colors.textDisabled },
 });

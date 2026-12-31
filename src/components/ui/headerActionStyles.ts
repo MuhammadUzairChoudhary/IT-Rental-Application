@@ -25,7 +25,7 @@ export function headerActionContainer(
     case 'overContent':
       return {
         borderWidth: 1,
-        borderColor: isDark ? colors.graphite700 : colors.border,
+        borderColor: isDark ? colors.textSecondary : colors.border,
         backgroundColor: isDark ? 'rgba(11,18,32,0.9)' : 'rgba(255,255,255,0.92)',
       };
     case 'solid':
@@ -33,7 +33,7 @@ export function headerActionContainer(
       return {
         borderWidth: 1,
         borderColor: colors.border,
-        backgroundColor: colors.surfaceElevated,
+        backgroundColor: colors.surfaceRaised,
       };
   }
 }

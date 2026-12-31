@@ -1,5 +1,6 @@
 import React from 'react';
 import { SvgXml } from 'react-native-svg';
+import { colors } from '../../theme/colors';
 
 // ── Tab Bar Icons ─────────────────────────────────────────────────────────
 
@@ -144,7 +145,7 @@ export function AppIcon({ name, size, color }: AppIconProps) {
   const xml = ICON_REGISTRY[name];
   if (!xml) return null;
 
-  const safeColor = color ?? '#333333';
+  const safeColor = color ?? colors.textPrimary;
   const coloredXml = xml.replace(/FILL_COLOR/g, safeColor);
   return <SvgXml xml={coloredXml} width={size} height={size} />;
 }

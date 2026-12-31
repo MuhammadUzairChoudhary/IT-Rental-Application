@@ -73,7 +73,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
         {/* Sheet */}
         <View
           style={{
-            backgroundColor: colors.background,
+            backgroundColor: colors.canvas,
             borderRadius: z(radius.bottomSheet),
             borderBottomLeftRadius: 0,
             borderBottomRightRadius: 0,
@@ -86,7 +86,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
             style={{
               width: z(40),
               height: z(4),
-              backgroundColor: '#E2E8F0',
+              backgroundColor: colors.divider,
               borderRadius: z(2),
               alignSelf: 'center',
               marginTop: z(spacing.sm),
@@ -110,7 +110,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                   <Image
                     key={img.id}
                     source={{ uri: img.storagePath }}
-                    style={{ width: SCREEN_WIDTH, height: z(220), backgroundColor: '#ECE6DD' }}
+                    style={{ width: SCREEN_WIDTH, height: z(220), backgroundColor: colors.surfaceSunken }}
                     resizeMode="cover"
                     accessibilityRole="image"
                     accessibilityLabel="Item photo"
@@ -122,7 +122,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 style={{
                   width: '100%',
                   height: z(220),
-                  backgroundColor: colors.graphite300,
+                  backgroundColor: colors.border,
                   opacity: 0.3,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -154,7 +154,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     style={{
                       width: z(6),
                       height: z(6),
-                      backgroundColor: j === activeImage ? '#2563EB' : 'rgba(255,255,255,0.5)',
+                      backgroundColor: j === activeImage ? colors.accent : 'rgba(255,255,255,0.5)',
                       borderRadius: z(9999),
                     }}
                   />
@@ -173,24 +173,24 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 height: z(40),
                 backgroundColor: 'rgba(255,255,255,0.9)',
                 borderWidth: 1,
-                borderColor: '#E2E8F0',
+                borderColor: colors.divider,
                 borderRadius: z(10),
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
               accessibilityLabel="Close item details"
             >
-              <Ionicons name="close" size={z(16)} color="#0B1220" />
+              <Ionicons name="close" size={z(16)} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: z(40) }}>
             {/* ── Listing info — category, title, rating + ID badges ── */}
-            <View style={{ paddingHorizontal: z(spacing.xl), paddingTop: z(24), gap: z(14) }}>
+            <View style={{ paddingHorizontal: z(spacing.lg), paddingTop: z(24), gap: z(14) }}>
               {categoryLabel ? (
                 <Text
                   style={{
-                    fontFamily: fontFamilies.ibmPlexMono.semiBold,
+                    fontFamily: fontFamilies.inter.semiBold,
                     fontSize: rf(z(10)),
                     lineHeight: rf(z(15)),
                     letterSpacing: 1,
@@ -204,11 +204,11 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
 
               <Text
                 style={{
-                  fontFamily: fontFamilies.spaceGrotesk.bold,
+                  fontFamily: fontFamilies.inter.bold,
                   fontSize: rf(z(24)),
                   lineHeight: rf(z(32)),
                   letterSpacing: z(-0.6),
-                  color: '#0B1220',
+                  color: colors.textPrimary,
                 }}
               >
                 {gear?.name ?? 'Product Details'}
@@ -224,20 +224,20 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                       gap: z(4),
                       paddingHorizontal: z(8),
                       paddingVertical: z(4),
-                      backgroundColor: colors.white,
+                      backgroundColor: colors.surface,
                       borderWidth: 1,
-                      borderColor: '#E2E8F0',
+                      borderColor: colors.divider,
                       borderRadius: z(4),
                     }}
                   >
-                    <Text style={{ fontSize: rf(z(11.25)), color: '#FACC15', lineHeight: rf(z(12)) }}>★</Text>
+                    <Text style={{ fontSize: rf(z(11.25)), color: colors.warning, lineHeight: rf(z(12)) }}>★</Text>
                     <Text
                       style={{
                         fontFamily: fontFamilies.inter.bold,
                         fontSize: rf(z(10)),
                         lineHeight: rf(z(15)),
                         letterSpacing: z(-0.009),
-                        color: '#0B1220',
+                        color: colors.textPrimary,
                       }}
                     >
                       {rating.toFixed(1)} ({ratingCount} reviews)
@@ -247,15 +247,15 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
 
                 {/* ID badge */}
                 {listing?.id ? (
-                  <View style={{ paddingHorizontal: z(8), paddingVertical: z(4), backgroundColor: '#0B1220', borderRadius: z(4) }}>
+                  <View style={{ paddingHorizontal: z(8), paddingVertical: z(4), backgroundColor: colors.textPrimary, borderRadius: z(4) }}>
                     <Text
                       style={{
-                        fontFamily: fontFamilies.ibmPlexMono.regular,
+                        fontFamily: fontFamilies.inter.regular,
                         fontSize: rf(z(9)),
                         lineHeight: rf(z(14)),
                         letterSpacing: 0.9,
                         textTransform: 'uppercase',
-                        color: colors.white,
+                        color: colors.surface,
                       }}
                     >
                       ID: {listing.id.toUpperCase().slice(0, 8)}
@@ -268,18 +268,18 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
             {/* ── Pricing card — estimated total + deposit ── */}
             <View
               style={{
-                marginHorizontal: z(spacing.xl),
+                marginHorizontal: z(spacing.lg),
                 marginTop: z(20),
-                padding: z(spacing.xl),
-                backgroundColor: '#F4F6F8',
+                padding: z(spacing.lg),
+                backgroundColor: colors.surfaceSunken,
                 borderWidth: 1,
-                borderColor: '#E2E8F0',
+                borderColor: colors.divider,
                 borderRadius: z(radius.card),
               }}
             >
               <Text
                 style={{
-                  fontFamily: fontFamilies.ibmPlexMono.semiBold,
+                  fontFamily: fontFamilies.inter.semiBold,
                   fontSize: rf(z(10)),
                   lineHeight: rf(z(15)),
                   letterSpacing: 1,
@@ -296,11 +296,11 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                   numberOfLines={1}
                   style={{
                     flexShrink: 1,
-                    fontFamily: fontFamilies.spaceGrotesk.bold,
+                    fontFamily: fontFamilies.inter.bold,
                     fontSize: rf(z(28)),
                     lineHeight: rf(z(34)),
                     letterSpacing: z(-0.5),
-                    color: '#0B1220',
+                    color: colors.textPrimary,
                   }}
                 >
                   {formatMoney(estTotal)}
@@ -334,13 +334,13 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 ({formatMoney(price)} / day)
               </Text>
 
-              <View style={{ height: 1, backgroundColor: '#ECE6DD', marginBottom: z(20) }} />
+              <View style={{ height: 1, backgroundColor: colors.surfaceSunken, marginBottom: z(20) }} />
 
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(5) }}>
                   <Text
                     style={{
-                      fontFamily: fontFamilies.ibmPlexMono.semiBold,
+                      fontFamily: fontFamilies.inter.semiBold,
                       fontSize: rf(z(10)),
                       lineHeight: rf(z(15)),
                       letterSpacing: 1,
@@ -354,11 +354,11 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 </View>
                 <Text
                   style={{
-                    fontFamily: fontFamilies.ibmPlexMono.semiBold,
+                    fontFamily: fontFamilies.inter.semiBold,
                     fontSize: rf(z(16)),
                     lineHeight: rf(z(22)),
                     letterSpacing: 0.015,
-                    color: '#0B1220',
+                    color: colors.textPrimary,
                   }}
                 >
                   {formatMoney(deposit)}
@@ -368,15 +368,15 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
 
             {/* ── Technical specifications — 2-column rows ── */}
             {specRows.length > 0 && (
-              <View style={{ paddingHorizontal: z(spacing.xl), paddingTop: z(24), gap: z(16) }}>
+              <View style={{ paddingHorizontal: z(spacing.lg), paddingTop: z(24), gap: z(16) }}>
                 <Text
                   style={{
-                    fontFamily: fontFamilies.spaceGrotesk.bold,
+                    fontFamily: fontFamilies.inter.bold,
                     fontSize: rf(z(12)),
                     lineHeight: rf(z(16)),
                     letterSpacing: z(1.2),
                     textTransform: 'uppercase',
-                    color: '#0B1220',
+                    color: colors.textPrimary,
                     paddingBottom: z(8),
                   }}
                 >
@@ -385,21 +385,21 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 <View
                   style={{
                     padding: z(spacing.lg),
-                    backgroundColor: '#F4F6F8',
+                    backgroundColor: colors.surfaceSunken,
                     borderWidth: 1,
-                    borderColor: '#E2E8F0',
+                    borderColor: colors.divider,
                     borderRadius: z(radius.card),
                   }}
                 >
                   {specRows.map((row, rowIndex) => (
                     <React.Fragment key={rowIndex}>
-                      {rowIndex > 0 && <View style={{ height: 1, backgroundColor: '#ECE6DD' }} />}
+                      {rowIndex > 0 && <View style={{ height: 1, backgroundColor: colors.surfaceSunken }} />}
                       <View style={{ flexDirection: 'row' }}>
                         {row.map(([label, value]) => (
                           <View key={label} style={{ flex: 1, paddingVertical: z(8) }}>
                             <Text
                               style={{
-                                fontFamily: fontFamilies.ibmPlexMono.semiBold,
+                                fontFamily: fontFamilies.inter.semiBold,
                                 fontSize: rf(z(10)),
                                 lineHeight: rf(z(15)),
                                 letterSpacing: 1,
@@ -412,10 +412,10 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                             <View style={{ paddingTop: z(4) }}>
                               <Text
                                 style={{
-                                  fontFamily: fontFamilies.ibmPlexMono.semiBold,
+                                  fontFamily: fontFamilies.inter.semiBold,
                                   fontSize: rf(z(12)),
                                   lineHeight: rf(z(20)),
-                                  color: '#0B1220',
+                                  color: colors.textPrimary,
                                 }}
                               >
                                 {value}
@@ -432,15 +432,15 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
 
             {/* ── Gear condition ── */}
             {gear?.condition && (
-              <View style={{ paddingHorizontal: z(spacing.xl), paddingTop: z(24), gap: z(16) }}>
+              <View style={{ paddingHorizontal: z(spacing.lg), paddingTop: z(24), gap: z(16) }}>
                 <Text
                   style={{
-                    fontFamily: fontFamilies.spaceGrotesk.bold,
+                    fontFamily: fontFamilies.inter.bold,
                     fontSize: rf(z(12)),
                     lineHeight: rf(z(16)),
                     letterSpacing: z(1.2),
                     textTransform: 'uppercase',
-                    color: '#0B1220',
+                    color: colors.textPrimary,
                     paddingBottom: z(8),
                   }}
                 >
@@ -451,9 +451,9 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     flexDirection: 'row',
                     gap: z(16),
                     padding: z(spacing.lg),
-                    backgroundColor: '#F4F6F8',
+                    backgroundColor: colors.surfaceSunken,
                     borderWidth: 1,
-                    borderColor: '#E2E8F0',
+                    borderColor: colors.divider,
                     borderRadius: z(radius.card),
                   }}
                 >
@@ -467,16 +467,16 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                       justifyContent: 'center',
                     }}
                   >
-                    <AppIcon name="flash" size={24} color="#0B1220" />
+                    <AppIcon name="flash" size={24} color={colors.textPrimary} />
                   </View>
                   <View style={{ flex: 1, gap: z(4.5) }}>
                     <Text
                       style={{
-                        fontFamily: fontFamilies.spaceGrotesk.bold,
+                        fontFamily: fontFamilies.inter.bold,
                         fontSize: rf(z(14)),
                         lineHeight: rf(z(20)),
                         textTransform: 'uppercase',
-                        color: '#0B1220',
+                        color: colors.textPrimary,
                       }}
                     >
                       {CONDITION_LABELS[gear.condition] ?? titleCase(gear.condition)}
@@ -500,15 +500,15 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
 
             {/* ── Gear owner — avatar with verified badge, like the product screen ── */}
             {owner && (
-              <View style={{ paddingHorizontal: z(spacing.xl), paddingTop: z(24), gap: z(16) }}>
+              <View style={{ paddingHorizontal: z(spacing.lg), paddingTop: z(24), gap: z(16) }}>
                 <Text
                   style={{
-                    fontFamily: fontFamilies.spaceGrotesk.bold,
+                    fontFamily: fontFamilies.inter.bold,
                     fontSize: rf(z(12)),
                     lineHeight: rf(z(16)),
                     letterSpacing: z(1.2),
                     textTransform: 'uppercase',
-                    color: '#0B1220',
+                    color: colors.textPrimary,
                     paddingBottom: z(8),
                   }}
                 >
@@ -517,9 +517,9 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                 <View
                   style={{
                     padding: z(spacing.lg),
-                    backgroundColor: '#F4F6F8',
+                    backgroundColor: colors.surfaceSunken,
                     borderWidth: 1,
-                    borderColor: '#E2E8F0',
+                    borderColor: colors.divider,
                     borderRadius: z(radius.card),
                   }}
                 >
@@ -528,12 +528,12 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                       {owner.avatarUrl ? (
                         <Image
                           source={{ uri: owner.avatarUrl }}
-                          style={{ width: z(56), height: z(56), borderRadius: z(9999), backgroundColor: colors.graphite300 }}
+                          style={{ width: z(56), height: z(56), borderRadius: z(9999), backgroundColor: colors.border }}
                           accessibilityRole="image"
                           accessibilityLabel={`${owner.fullName}'s avatar`}
                         />
                       ) : (
-                        <View style={{ width: z(56), height: z(56), backgroundColor: colors.graphite300, borderRadius: z(9999) }} />
+                        <View style={{ width: z(56), height: z(56), backgroundColor: colors.border, borderRadius: z(9999) }} />
                       )}
                       {isVerified && (
                         <View
@@ -543,15 +543,15 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                             bottom: z(-4),
                             width: z(20),
                             height: z(20),
-                            backgroundColor: colors.primary,
+                            backgroundColor: colors.accent,
                             borderWidth: 2,
-                            borderColor: '#F4F6F8',
+                            borderColor: colors.surfaceSunken,
                             borderRadius: z(9999),
                             alignItems: 'center',
                             justifyContent: 'center',
                           }}
                         >
-                          <Text style={{ fontSize: rf(z(7)), color: colors.white, fontWeight: '700' }}>✓</Text>
+                          <Text style={{ fontSize: rf(z(7)), color: colors.surface, fontWeight: '700' }}>✓</Text>
                         </View>
                       )}
                     </View>
@@ -559,10 +559,10 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                     <View style={{ flex: 1, gap: z(2) }}>
                       <Text
                         style={{
-                          fontFamily: fontFamilies.spaceGrotesk.bold,
+                          fontFamily: fontFamilies.inter.bold,
                           fontSize: rf(z(14)),
                           lineHeight: rf(z(20)),
-                          color: '#0B1220',
+                          color: colors.textPrimary,
                         }}
                       >
                         {owner.fullName}
@@ -580,7 +580,7 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                         </Text>
                         {owner.ratingCount != null && (
                           <>
-                            <View style={{ width: z(4), height: z(4), backgroundColor: '#D8D1C6', borderRadius: z(9999) }} />
+                            <View style={{ width: z(4), height: z(4), backgroundColor: colors.divider, borderRadius: z(9999) }} />
                             <Text
                               style={{
                                 fontFamily: fontFamilies.inter.bold,
@@ -602,28 +602,28 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
 
             {/* ── Description ── */}
             {gear?.description ? (
-              <View style={{ paddingHorizontal: z(spacing.xl), paddingTop: z(24), gap: z(15) }}>
+              <View style={{ paddingHorizontal: z(spacing.lg), paddingTop: z(24), gap: z(15) }}>
                 <View style={{ gap: z(4) }}>
                   <Text
                     style={{
-                      fontFamily: fontFamilies.spaceGrotesk.bold,
+                      fontFamily: fontFamilies.inter.bold,
                       fontSize: rf(z(12)),
                       lineHeight: rf(z(16)),
                       letterSpacing: z(1.2),
                       textTransform: 'uppercase',
-                      color: '#0B1220',
+                      color: colors.textPrimary,
                     }}
                   >
                     Description
                   </Text>
-                  <View style={{ height: 1, backgroundColor: '#ECE6DD' }} />
+                  <View style={{ height: 1, backgroundColor: colors.surfaceSunken }} />
                 </View>
                 <Text
                   style={{
                     fontFamily: fontFamilies.inter.regular,
                     fontSize: rf(z(14)),
                     lineHeight: rf(z(23)),
-                    color: '#0B1220',
+                    color: colors.textPrimary,
                   }}
                 >
                   {gear.description}
@@ -633,27 +633,27 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
 
             {/* ── Policies — icon rows with dividers, like the product screen ── */}
             {policies.length > 0 && (
-              <View style={{ paddingHorizontal: z(spacing.xl), paddingTop: z(24), gap: z(16), paddingBottom: z(8) }}>
+              <View style={{ paddingHorizontal: z(spacing.lg), paddingTop: z(24), gap: z(16), paddingBottom: z(8) }}>
                 <View style={{ gap: z(4) }}>
                   <Text
                     style={{
-                      fontFamily: fontFamilies.spaceGrotesk.bold,
+                      fontFamily: fontFamilies.inter.bold,
                       fontSize: rf(z(12)),
                       lineHeight: rf(z(16)),
                       letterSpacing: z(1.2),
                       textTransform: 'uppercase',
-                      color: '#0B1220',
+                      color: colors.textPrimary,
                     }}
                   >
                     Platform Policies
                   </Text>
-                  <View style={{ height: 1, backgroundColor: '#ECE6DD' }} />
+                  <View style={{ height: 1, backgroundColor: colors.surfaceSunken }} />
                 </View>
                 <View
                   style={{
-                    backgroundColor: '#F4F6F8',
+                    backgroundColor: colors.surfaceSunken,
                     borderWidth: 1,
-                    borderColor: '#E2E8F0',
+                    borderColor: colors.divider,
                     borderRadius: z(radius.card),
                     paddingHorizontal: z(spacing.lg),
                   }}
@@ -666,11 +666,11 @@ export function GearPreviewSheet({ visible, listing, onClose, testID }: GearPrev
                         gap: z(12),
                         paddingVertical: z(12),
                         borderBottomWidth: j === policies.length - 1 ? 0 : 1,
-                        borderBottomColor: '#ECE6DD',
+                        borderBottomColor: colors.surfaceSunken,
                       }}
                     >
                       <View style={{ marginTop: z(2) }}>
-                        <Ionicons name="checkmark-circle-outline" size={z(15)} color="#0B1220" />
+                        <Ionicons name="checkmark-circle-outline" size={z(15)} color={colors.textPrimary} />
                       </View>
                       <Text
                         style={{

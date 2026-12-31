@@ -1,5 +1,5 @@
 import { CATALOG } from '../constants/catalog';
-import { brandsFor, chooseType, emptyDraft, firstGap, toSaveInput, type AddItemDraft } from '../utils/addItem';
+import { brandsFor, chooseType, emptyDraft, firstGap, selectBrand, specFields, toSaveInput, type AddItemDraft } from '../utils/addItem';
 import { listingToForm, validateListingForm } from '../utils/listingForm';
 import type { Listing } from '../types/listing';
 
@@ -62,5 +62,35 @@ describe('add item steps', () => {
       expect(errors).toEqual({});
       expect(input?.gear.specifications).toEqual(gear.specifications);
     }
+  });
+
+  it('constrains brands and platform dynamically for iPhones, Android phones, and Apple laptops', () => {
+    const iphonePatch = chooseType(emptyDraft(), 'iPhones');
+    const iphoneDraft = { ...emptyDraft(), ...iphonePatch };
+    expect(Object.keys(brandsFor(iphoneDraft))).toEqual(['Apple']);
+    expect(iphoneDraft.brand).toBe('Apple');
+    expect(iphoneDraft.specs.os).toBe('iOS');
+    expect(specFields(iphoneDraft).find((f) => f.key === 'os')?.options).toEqual(['iOS']);
+
+    const androidPatch = chooseType(emptyDraft(), 'Android phones');
+    const androidDraft = { ...emptyDraft(), ...androidPatch };
+    expect(Object.keys(brandsFor(androidDraft))).not.toContain('Apple');
+    expect(Object.keys(brandsFor(androidDraft))).toContain('Google');
+    expect(androidDraft.specs.os).toBe('Android');
+    const googleDraft = { ...androidDraft, ...selectBrand(androidDraft, 'Google') };
+    expect(specFields(googleDraft).find((f) => f.key === 'os')?.options).toEqual(['Android']);
+
+    const amdDraft = { ...complete, specs: { ...complete.specs, cpu: 'AMD Ryzen 5' } };
+    const appleLaptop = { ...amdDraft, ...selectBrand(amdDraft, 'Apple') };
+    const cpuOptions = specFields(appleLaptop).find((f) => f.key === 'cpu')?.options ?? [];
+    expect(cpuOptions).toContain('Apple M2');
+    expect(cpuOptions).not.toContain('AMD Ryzen 5');
+    expect(appleLaptop.specs.cpu).toBeUndefined();
+
+    const tabletDraft = { ...emptyDraft(), ...chooseType(emptyDraft(), 'Tablets') };
+    const appleTablet = { ...tabletDraft, ...selectBrand(tabletDraft, 'Apple') };
+    expect(appleTablet.specs.os).toBe('iPadOS');
+    const samsungTablet = { ...appleTablet, ...selectBrand(appleTablet, 'Samsung') };
+    expect(samsungTablet.specs.os).toBe('Android');
   });
 });

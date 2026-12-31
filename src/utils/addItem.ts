@@ -3,6 +3,7 @@ import { BRANDS, SHOWN_SPECS, fieldsOf, findType } from '../constants/catalog';
 import type { CategorySpecField } from '../constants/categorySpecs';
 import type { GearCondition } from '../types/gear';
 import type { ListingSaveInput } from '../types/listing';
+import type { CatalogSearchResult } from './catalogSearch';
 import { rupeesToMinor } from './listingForm';
 
 export const STEP_COUNT = 8;
@@ -15,6 +16,9 @@ export interface AddItemDraft {
   typeId: string | null;
   brand: string;
   model: string;
+  series?: string | null;
+  searchQuery?: string;
+  entryMode?: 'search' | 'browse';
   specs: Record<string, string>;
   pickup: string;
   description: string;
@@ -50,29 +54,110 @@ export function emptyDraft(pickup = ''): AddItemDraft {
   };
 }
 
+/** Resolves spec fields for the current type and brand, applying type overrides and brand-specific options. */
+export function specFields(draft: AddItemDraft): CategorySpecField[] {
+  const found = findType(draft.typeId);
+  const set = found?.type.specs;
+  if (!set) return [];
+  const shown = SHOWN_SPECS[set];
+  const overrides = found.type.specOverrides;
+  return fieldsOf(set)
+    .filter((field) => !shown || shown.includes(field.key))
+    .map((field) => {
+      const options = overrides?.[field.key] ?? (draft.brand ? field.byBrand?.[draft.brand] : undefined) ?? field.options;
+      return options === field.options ? field : { ...field, options };
+    });
+}
+
+export function brandsFor(draft: AddItemDraft): Record<string, string[]> {
+  const found = findType(draft.typeId);
+  const set = found?.type.specs;
+  const all = (set && BRANDS[set]) || {};
+  const { onlyBrands, excludeBrands } = found?.type ?? {};
+  if (!onlyBrands && !excludeBrands) return all;
+  return Object.fromEntries(
+    Object.entries(all).filter(([brand]) => {
+      if (onlyBrands && !onlyBrands.includes(brand)) return false;
+      if (excludeBrands && excludeBrands.includes(brand)) return false;
+      return true;
+    }),
+  );
+}
+
+/** Auto-fills any spec field that has only one valid option, and clears stale ones. */
+function syncSpecs(draft: AddItemDraft, baseSpecs: Record<string, string>): Record<string, string> {
+  const fields = specFields(draft);
+  const next: Record<string, string> = {};
+  for (const field of fields) {
+    const current = baseSpecs[field.key];
+    if (current && field.options.includes(current)) next[field.key] = current;
+    else if (field.options.length === 1) next[field.key] = field.options[0]!;
+  }
+  return next;
+}
+
 /** Choosing a different kind of equipment forgets what only fitted the old one. */
 export function chooseType(draft: AddItemDraft, typeId: string): Partial<AddItemDraft> {
   const found = findType(typeId);
   if (!found) return {};
   const same = findType(draft.typeId)?.type.specs === found.type.specs;
-  return {
+  const nextDraft: AddItemDraft = {
+    ...draft,
     categoryId: found.category.id,
     subId: found.subcategory.id,
     typeId,
     ...(same ? {} : { brand: '', model: '', specs: {} }),
   };
+  const brands = brandsFor(nextDraft);
+  const brandKeys = Object.keys(brands);
+  const brand = brandKeys.length === 1 ? brandKeys[0]! : nextDraft.brand && brands[nextDraft.brand] ? nextDraft.brand : '';
+  const model = brand === nextDraft.brand ? nextDraft.model : '';
+  const resolvedDraft = { ...nextDraft, brand, model };
+  const specs = syncSpecs(resolvedDraft, same ? nextDraft.specs : {});
+  const specsChanged = !same || Object.keys(specs).length !== Object.keys(draft.specs).length || Object.entries(specs).some(([k, v]) => draft.specs[k] !== v);
+  return {
+    categoryId: found.category.id,
+    subId: found.subcategory.id,
+    typeId,
+    ...(brand !== draft.brand ? { brand } : {}),
+    ...(model !== draft.model ? { model } : {}),
+    ...(specsChanged ? { specs } : {}),
+  };
 }
 
-export function specFields(draft: AddItemDraft): CategorySpecField[] {
-  const set = findType(draft.typeId)?.type.specs;
-  if (!set) return [];
-  const shown = SHOWN_SPECS[set];
-  return fieldsOf(set).filter((field) => !shown || shown.includes(field.key));
+/** Selecting a brand resets incompatible models and updates brand-dependent spec options. */
+export function selectBrand(draft: AddItemDraft, brand: string): Partial<AddItemDraft> {
+  const model = brand === draft.brand ? draft.model : '';
+  const nextDraft = { ...draft, brand, model };
+  return {
+    brand,
+    model,
+    specs: syncSpecs(nextDraft, draft.specs),
+  };
 }
 
-export function brandsFor(draft: AddItemDraft): Record<string, string[]> {
-  const set = findType(draft.typeId)?.type.specs;
-  return (set && BRANDS[set]) || {};
+/** Auto-fills category, type, brand, series, and model from a search-first catalog selection. */
+export function applyCatalogSelection(
+  draft: AddItemDraft,
+  result: CatalogSearchResult,
+): Partial<AddItemDraft> {
+  const typePatch = chooseType(draft, result.typeId);
+  const afterType: AddItemDraft = { ...draft, ...typePatch };
+  if (result.kind === 'model') {
+    const brandPatch = selectBrand(afterType, result.brand);
+    return {
+      ...typePatch,
+      ...brandPatch,
+      model: result.model,
+      series: result.series,
+      entryMode: 'search',
+    };
+  }
+  return {
+    ...typePatch,
+    series: result.series,
+    entryMode: 'search',
+  };
 }
 
 export const unitsOf = (draft: AddItemDraft) => Math.max(1, Math.floor(Number(draft.units) || 1));

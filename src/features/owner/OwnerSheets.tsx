@@ -6,6 +6,8 @@ import { Tap as Pressable } from '../../components/motion';
 import { Select } from '../addItem/ui';
 import { Icon } from '../market/Icon';
 import { rs } from '../market/ui';
+import { MoneyBreakdown } from '../../components/ui/MoneyBreakdown';
+import { COPY } from '../../constants/copy';
 import { font, ob } from '../onboarding/ui';
 import { Checks, Info, Labelled, ModalSheet, Switch } from '../rentals/ModalSheet';
 import { clockOf, daysBetween, daysLate, notesOf, pickupCode, shortDate, toDate } from '../rentals/view';
@@ -13,10 +15,11 @@ import { ownerMoney } from './stages';
 import { useToast } from '../../providers/ToastProvider';
 import { createStyles, z } from '../../theme/scale';
 import type { Rental } from '../../types/rental';
+import { colors } from '../../theme/colors';
 
-const ink = '#0B0F17';
-const slate = '#64748B';
-const line = '#E5E7EB';
+const ink = colors.textPrimary;
+const slate = colors.textSecondary;
+const line = colors.divider;
 
 const DECLINE_REASONS = ['The rate is too low.', 'Already booked for those dates', 'Item needs repair', 'Dates do not work for us', 'Could not verify the renter'];
 const DAMAGE_TYPES = ['Minor screen scuff', 'Cracked screen', 'Body dent or scratch', 'Broken port or hinge', 'Missing accessory or charger', 'Does not power on', 'Other damage'];
@@ -40,13 +43,13 @@ export function PickupCodeSheet({ visible, rental, onClose, onConfirm }: Props &
       onClose={onClose}
       title="Enter pickup code"
       actions={[
-        { label: 'Cancel', kind: 'outline', onPress: onClose },
+        { label: COPY.common.cancel, kind: 'outline', onPress: onClose },
         {
-          label: 'Confirm handoff',
+          label: COPY.owner.confirmPickup,
           kind: 'primary',
           onPress: () => {
             if (code !== pickupCode(rental)) return showToast('That code does not match', 'error');
-            if (done.length < 2) return showToast('Collect the deposit and rent first', 'info');
+            if (done.length < 3) return showToast('Collect the copy of CNIC, deposit, and rent first', 'info');
             onConfirm();
           },
         },
@@ -70,10 +73,19 @@ export function PickupCodeSheet({ visible, rental, onClose, onConfirm }: Props &
           style={s.hidden}
         />
       </View>
+      <MoneyBreakdown
+        rentLabel="Rent total"
+        rentTotal={money.rent}
+        depositAmount={money.deposit}
+        damageFee={rental.listing?.damageFeeFixed ?? 0}
+        totalLabel={COPY.owner.dueAtPickup}
+        totalDue={money.rent + money.deposit}
+      />
       <Checks
         items={[
-          { key: 'deposit', title: 'Deposit collected', note: `${rs(money.deposit)} · Cash at counter` },
-          { key: 'rent', title: 'Rent collected', note: `${rs(money.rent)} · Cash or bank transfer` },
+          { key: 'cnic', title: COPY.owner.cnicTitle, note: COPY.owner.cnicNote },
+          { key: 'deposit', title: COPY.owner.depositCollected, note: `${rs(money.deposit)} · Cash at counter` },
+          { key: 'rent', title: COPY.owner.rentCollected, note: `${rs(money.rent)} · Cash or bank transfer` },
         ]}
         done={done}
         onToggle={(key) => setDone((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]))}
@@ -230,7 +242,7 @@ export function ReleaseSheet({ visible, rental, onClose, onRelease }: Props & { 
           ...(money.late ? [{ label: 'Late fee', value: rs(money.late) }] : []),
           { label: 'Damage deduction', value: rs(money.damage) },
         ]}
-        total={{ label: 'Deposit to return', value: rs(money.refund), color: '#15803D' }}
+        total={{ label: 'Deposit to return', value: rs(money.refund), color: colors.success }}
       />
       <Labelled label="Settlement method">
         <Select label="Settlement method" value={method} options={METHODS} onChange={setMethod} />
@@ -241,14 +253,14 @@ export function ReleaseSheet({ visible, rental, onClose, onRelease }: Props & { 
 
 const s = createStyles({
   digits: { flexDirection: 'row', gap: 10 },
-  digit: { flex: 1, height: 52, borderRadius: 14, borderWidth: 1, borderColor: line, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
+  digit: { flex: 1, height: 52, borderRadius: 14, borderWidth: 1, borderColor: line, backgroundColor: colors.surfaceSunken, alignItems: 'center', justifyContent: 'center' },
   digitText: { fontFamily: font.bold, fontSize: 20, color: ink },
   hidden: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.011 },
-  money: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 46, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF' },
+  money: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 46, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: line, backgroundColor: colors.surface },
   moneyText: { fontFamily: font.regular, fontSize: 14, color: ink },
   moneyInput: { flex: 1, minWidth: 0, padding: 0, ...({ outlineStyle: 'none' } as object) },
   max: { fontFamily: font.regular, fontSize: 12, color: slate },
   photo: { width: 56, height: 56, borderRadius: 12, overflow: 'hidden' },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 42, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: line },
-  addText: { fontFamily: font.medium, fontSize: 13, color: '#1D4ED8' },
+  addText: { fontFamily: font.medium, fontSize: 13, color: colors.accent },
 });

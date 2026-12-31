@@ -1,11 +1,12 @@
 import { EQUIPMENT } from '../constants/equipment';
+import { COPY } from '../constants/copy';
 
 const SPEC_LABELS: Record<string, string> = {
   ...Object.fromEntries(EQUIPMENT.flatMap((c) => c.types).flatMap((kind) => kind.fields.map((f) => [f.key, f.label]))),
-  ram: 'RAM',
-  storage: 'Storage',
-  cpu: 'Processor',
-  gpu: 'Graphics',
+  ram: COPY.specs.plainLabels.ram,
+  storage: COPY.specs.plainLabels.storage,
+  cpu: COPY.specs.plainLabels.cpu,
+  gpu: COPY.specs.plainLabels.gpu,
   screenSize: 'Screen',
   os: 'Operating system',
   batteryHealth: 'Battery health',

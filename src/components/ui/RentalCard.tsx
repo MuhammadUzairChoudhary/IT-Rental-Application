@@ -47,7 +47,7 @@ export function RentalCard({ rental, onPress, testID }: RentalCardProps) {
               label={getRentalStatusLabel(rental.status)}
               variant={getRentalStatusVariant(rental.status)}
             />
-            <AppText variant="titleSmall">{rental.listing?.gearItem?.name ?? 'Rental'}</AppText>
+            <AppText variant="bodyStrong">{rental.listing?.gearItem?.name ?? 'Rental'}</AppText>
           </View>
           <MoneyText minorUnits={rental.rentalCharge} variant="amount" />
         </View>
@@ -60,18 +60,18 @@ export function RentalCard({ rental, onPress, testID }: RentalCardProps) {
           }}
         >
           <View style={{ gap: z(spacing.xs) }}>
-            <AppText variant="bodySmall" color="textTertiary">
+            <AppText variant="caption" color="textSecondary">
               Start
             </AppText>
-            <AppText variant="bodyMedium" mono>
+            <AppText variant="secondary" mono>
               {formatDate(rental.startDate)}
             </AppText>
           </View>
           <View style={{ gap: z(spacing.xs) }}>
-            <AppText variant="bodySmall" color="textTertiary">
+            <AppText variant="caption" color="textSecondary">
               End
             </AppText>
-            <AppText variant="bodyMedium" mono>
+            <AppText variant="secondary" mono>
               {formatDate(rental.endDate)}
             </AppText>
           </View>
@@ -90,7 +90,7 @@ export function RentalCard({ rental, onPress, testID }: RentalCardProps) {
             }}
           >
             <Avatar uri={otherParty.avatarUrl} name={otherParty.fullName} size="sm" />
-            <AppText variant="bodySmall" color="textSecondary">
+            <AppText variant="caption" color="textSecondary">
               with {otherParty.fullName}
             </AppText>
           </View>

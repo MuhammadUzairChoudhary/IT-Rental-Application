@@ -24,12 +24,12 @@ export function SignedOut({ icon, title, message }: SignedOutProps) {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: z(96) }}>
         <View style={{ width: '100%', maxWidth: z(360), alignItems: 'center' }}>
           <View
-            style={{ width: z(72), height: z(72), borderRadius: z(36), backgroundColor: '#E0E7FF', alignItems: 'center', justifyContent: 'center', marginBottom: z(spacing.xl) }}
+            style={{ width: z(72), height: z(72), borderRadius: z(36), backgroundColor: colors.accentSubtle, alignItems: 'center', justifyContent: 'center', marginBottom: z(spacing.lg) }}
           >
-            <Ionicons name={icon} size={z(30)} color={colors.primary} />
+            <Ionicons name={icon} size={z(30)} color={colors.accent} />
           </View>
-          <AppText variant="displayMedium" align="center">{title}</AppText>
-          <AppText variant="bodyMedium" color="textSecondary" align="center" style={{ marginTop: z(spacing.sm), marginBottom: z(spacing.xxl) }}>
+          <AppText variant="display" align="center">{title}</AppText>
+          <AppText variant="secondary" color="textSecondary" align="center" style={{ marginTop: z(spacing.sm), marginBottom: z(spacing.xxl) }}>
             {message}
           </AppText>
           <AppButton title="Sign in" onPress={() => router.push(ROUTES.AUTH.SIGN_IN)} variant="primary" fullWidth />

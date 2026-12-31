@@ -18,6 +18,7 @@ import { createStyles, z } from '../../theme/scale';
 import { glass, shadows } from '../../theme/figma';
 import type { GearCondition } from '../../types/gear';
 import type { Listing, ListingSaveInput } from '../../types/listing';
+import { colors } from '../../theme/colors';
 
 /** Photo changes to apply once the listing itself is saved. */
 export interface PhotoChanges {
@@ -27,10 +28,10 @@ export interface PhotoChanges {
   startOrder: number;
 }
 
-const ink = '#0B0F17';
-const slate = '#64748B';
-const line = '#E5E7EB';
-const blue = '#1D4ED8';
+const ink = colors.textPrimary;
+const slate = colors.textSecondary;
+const line = colors.divider;
+const blue = colors.accent;
 
 const AREAS = ['Blue Area', 'F-7 Markaz', 'G-9 Markaz', 'I-8 Markaz'].map((a) => `${a}, ${CITIES[0]}`);
 const GRADES: Record<string, GearCondition> = { 'Grade A': 'a', 'Grade B': 'b', 'Grade C': 'c' };
@@ -343,27 +344,27 @@ export function EditItemForm({
 
 const s = createStyles({
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 16, gap: 16 },
-  section: { borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF', boxShadow: '0px 1px 3px rgba(11,15,23,0.04)' },
+  section: { borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.surface },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14 },
   title: { fontFamily: font.bold, fontSize: 15, color: ink },
   sub: { fontFamily: font.regular, fontSize: 12, color: slate },
-  divider: { height: 1, backgroundColor: '#F1F5F9' },
+  divider: { height: 1, backgroundColor: colors.surfaceSunken },
   body: { gap: 14, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 },
   pair: { flexDirection: 'row', gap: 12 },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: { fontFamily: font.semiBold, fontSize: 12, color: '#111827' },
-  typed: { height: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', backgroundColor: 'rgba(255,255,255,0.82)', fontFamily: font.medium, fontSize: 13, color: '#111827', ...shadows.soft, ...glass(8), ...({ outlineStyle: 'none' } as object) },
+  label: { fontFamily: font.semiBold, fontSize: 12, color: colors.textPrimary },
+  typed: { height: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', backgroundColor: 'rgba(255,255,255,0.82)', fontFamily: font.medium, fontSize: 13, color: colors.textPrimary, ...shadows.soft, ...glass(8), ...({ outlineStyle: 'none' } as object) },
   area: { height: 84, paddingVertical: 12, borderRadius: 16, textAlignVertical: 'top' },
-  photo: { width: 68, height: 68, borderRadius: 12, borderWidth: 1, borderColor: line, overflow: 'hidden', backgroundColor: '#F4F6F9' },
-  add: { alignItems: 'center', justifyContent: 'center', gap: 3, borderStyle: 'dashed', backgroundColor: '#FFFFFF' },
+  photo: { width: 68, height: 68, borderRadius: 12, borderWidth: 1, borderColor: line, overflow: 'hidden', backgroundColor: colors.surfaceSunken },
+  add: { alignItems: 'center', justifyContent: 'center', gap: 3, borderStyle: 'dashed', backgroundColor: colors.surface },
   addText: { fontFamily: font.medium, fontSize: 11, color: blue },
   remove: { position: 'absolute', right: 4, top: 4, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.92)' },
   toggle: { width: 44, height: 24, borderRadius: 12, padding: 2, justifyContent: 'center', backgroundColor: ob.secondary },
-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
+  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.surface },
   credit: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  info: { width: 15, height: 15, borderRadius: 8, borderWidth: 1.25, borderColor: '#6B7280', alignItems: 'center', justifyContent: 'center' },
-  infoText: { fontFamily: font.semiBold, fontSize: 9.5, color: '#6B7280' },
-  error: { fontFamily: font.medium, fontSize: 12, color: '#DC2626', textAlign: 'center' },
-  bar: { gap: 8, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: '#FFFFFF' },
+  info: { width: 15, height: 15, borderRadius: 8, borderWidth: 1.25, borderColor: colors.textSecondary, alignItems: 'center', justifyContent: 'center' },
+  infoText: { fontFamily: font.semiBold, fontSize: 9.5, color: colors.textSecondary },
+  error: { fontFamily: font.medium, fontSize: 12, color: colors.error, textAlign: 'center' },
+  bar: { gap: 8, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: colors.surface },
   barRow: { flexDirection: 'row', gap: 10, width: '100%', maxWidth: 520, alignSelf: 'center' },
 });

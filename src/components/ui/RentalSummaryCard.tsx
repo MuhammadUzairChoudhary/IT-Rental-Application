@@ -77,7 +77,7 @@ export function RentalSummaryCard({
               accessibilityLabel={gearName}
             />
           ) : (
-            <Ionicons name="image-outline" size={z(24)} color={colors.graphite300} />
+            <Ionicons name="image-outline" size={z(24)} color={colors.border} />
           )}
         </View>
 
@@ -88,14 +88,14 @@ export function RentalSummaryCard({
               numberOfLines={1}
               style={{
                 flex: 1,
-                fontFamily: fontFamilies.spaceGrotesk.semiBold,
+                fontFamily: fontFamilies.inter.semiBold,
                 fontSize: rf(z(15)),
                 lineHeight: rf(z(20)),
               }}
             >
               {gearName}
             </AppText>
-            <AppText variant="labelMedium" color="textSecondary" numberOfLines={1}>
+            <AppText variant="caption" color="textSecondary" numberOfLines={1}>
               {statusLabel}
             </AppText>
           </View>
@@ -106,7 +106,7 @@ export function RentalSummaryCard({
               <>
                 <Avatar uri={otherParty.avatarUrl} name={otherParty.fullName} size={z(20)} />
                 <AppText
-                  variant="bodySmall"
+                  variant="caption"
                   color="textSecondary"
                   numberOfLines={1}
                   style={{ flex: 1 }}
@@ -127,14 +127,14 @@ export function RentalSummaryCard({
           {/* ── Row 3: dates · deposit hold ── */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
             <AppText
-              variant="monoSmall"
-              color="textTertiary"
+              variant="caption"
+              color="textSecondary"
               numberOfLines={1}
               style={{ flex: 1 }}
             >
               {datesLabel}
             </AppText>
-            <AppText variant="monoSmall" color="textTertiary" numberOfLines={1}>
+            <AppText variant="caption" color="textSecondary" numberOfLines={1}>
               {formatMoney(rental.depositHold)} hold
             </AppText>
           </View>

@@ -65,7 +65,7 @@ export function AlpineHeader({
       testID={testID}
       style={{
         paddingTop: insets.top,
-        backgroundColor: solid ? colors.white : 'transparent',
+        backgroundColor: solid ? colors.surface : 'transparent',
         borderBottomWidth: solid && scrolled ? 1 : 0,
         borderBottomColor: colors.border,
       }}
@@ -108,11 +108,11 @@ export function AlpineHeader({
               <Text
                 numberOfLines={1}
                 style={{
-                  fontFamily: fontFamilies.spaceGrotesk.bold,
+                  fontFamily: fontFamilies.inter.bold,
                   fontSize: rf(z(14)),
                   lineHeight: rf(z(20)),
                   letterSpacing: z(-0.3),
-                  color: transparent ? colors.carbon950 : colors.textPrimary,
+                  color: transparent ? colors.textPrimary : colors.textPrimary,
                 }}
               >
                 {title}
@@ -124,7 +124,7 @@ export function AlpineHeader({
                     fontFamily: fontFamilies.inter.regular,
                     fontSize: rf(z(9)),
                     lineHeight: rf(z(13)),
-                    color: transparent ? colors.graphite500 : colors.textSecondary,
+                    color: transparent ? colors.textSecondary : colors.textSecondary,
                     marginTop: 1,
                   }}
                 >

@@ -17,6 +17,7 @@ import { ink, muted } from '../../features/rentals/ui';
 import { shadows } from '../../theme/figma';
 import { ROUTES } from '../../constants/routes';
 import { createStyles, z } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 function DashboardRow({ icon, title, text, onPress }: { icon: IconName; title: string; text: string; onPress: () => void }) {
   return (
@@ -97,8 +98,8 @@ export default function OwnerDashboardScreen() {
 }
 
 const s = createStyles({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
-  icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F6F9' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 16, backgroundColor: colors.surface, ...shadows.panel },
+  icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSunken },
   title: { fontFamily: font.bold, fontSize: 15, color: ink },
-  text: { fontFamily: font.regular, fontSize: 12.5, color: muted },
+  text: { fontFamily: font.regular, fontSize: 13, color: muted },
 });

@@ -2,45 +2,37 @@ import { colors, themeColors, spacing, radius, typography } from '../theme';
 
 describe('Theme Tokens', () => {
   describe('colors', () => {
-    it('should have core palette colors', () => {
-      expect(colors.carbon950).toBe('#333333');
-      expect(colors.carbon850).toBe('#1F1F1F');
-      expect(colors.primary).toBe('#1D4ED8');
-      expect(colors.white).toBe('#FFFFFF');
+    it('should preserve the exact accent color and semantic surface/text tokens', () => {
+      expect(colors.accent).toBe('#1D4ED8');
+      expect(colors.accentPressed).toBe('#1E40AF');
+      expect(colors.canvas).toBe('#EEF1F6');
+      expect(colors.surface).toBe('#FFFFFF');
+      expect(colors.textPrimary).toBe('#111827');
     });
 
-    it('should have semantic colors', () => {
-      expect(colors.success).toBe('#059669');
+    it('should have WCAG AA semantic color sets', () => {
+      expect(colors.success).toBe('#047857');
       expect(colors.warning).toBe('#B45309');
-      expect(colors.error).toBe('#DC2626');
-      expect(colors.information).toBe('#333333');
+      expect(colors.error).toBe('#B91C1C');
+      expect(colors.info).toBe('#1D4ED8');
     });
   });
 
   describe('themeColors', () => {
     it('should have light theme', () => {
-      expect(themeColors.light.background).toBe('#FFFFFF');
-      expect(themeColors.light.textPrimary).toBe(colors.carbon950);
+      expect(themeColors.light.canvas).toBe('#EEF1F6');
+      expect(themeColors.light.textPrimary).toBe('#111827');
     });
 
-    it('should have dark theme', () => {
-      expect(themeColors.dark.background).toBe(colors.carbon950);
-      expect(themeColors.dark.textPrimary).toBe(colors.titanium50);
+    it('should have dark theme with the same token keys', () => {
+      expect(Object.keys(themeColors.dark).sort()).toEqual(Object.keys(themeColors.light).sort());
+      expect(themeColors.dark.accent).toBe('#1D4ED8');
     });
   });
 
   describe('spacing', () => {
-    it('should have all spacing values', () => {
-      expect(spacing.xs).toBe(4);
-      expect(spacing.sm).toBe(8);
-      expect(spacing.md).toBe(12);
-      expect(spacing.lg).toBe(16);
-      expect(spacing.xl).toBe(20);
-      expect(spacing.xxl).toBe(24);
-      expect(spacing.xxxl).toBe(32);
-      expect(spacing.xxxxl).toBe(40);
-      expect(spacing.xxxxxl).toBe(48);
-      expect(spacing.xxxxxxl).toBe(64);
+    it('should have the 7-token spacing scale (4, 8, 12, 16, 24, 32, 48)', () => {
+      expect(Object.values(spacing)).toEqual([4, 8, 12, 16, 24, 32, 48]);
     });
   });
 
@@ -56,24 +48,23 @@ describe('Theme Tokens', () => {
   });
 
   describe('typography', () => {
-    it('should have display styles', () => {
-      expect(typography.displayLarge.fontSize).toBe(40);
-      expect(typography.displayMedium.fontSize).toBe(32);
-    });
-
-    it('should have title styles', () => {
-      expect(typography.titleLarge.fontSize).toBe(24);
-      expect(typography.titleSmall.fontSize).toBe(16);
-    });
-
-    it('should have body styles', () => {
-      expect(typography.bodyLarge.fontSize).toBe(16);
-      expect(typography.bodySmall.fontSize).toBe(12);
-    });
-
-    it('should have mono styles', () => {
-      expect(typography.monoMedium.fontSize).toBe(16);
-      expect(typography.monoSmall.fontSize).toBe(12);
+    it('should have the 10-role scale with 400, 600, 700 weights', () => {
+      expect(typography.display.fontSize).toBe(28);
+      expect(typography.display.lineHeight).toBe(34);
+      expect(typography.title.fontSize).toBe(22);
+      expect(typography.title.lineHeight).toBe(28);
+      expect(typography.heading.fontSize).toBe(18);
+      expect(typography.heading.lineHeight).toBe(24);
+      expect(typography.body.fontSize).toBe(16);
+      expect(typography.body.lineHeight).toBe(24);
+      expect(typography.bodyStrong.fontSize).toBe(16);
+      expect(typography.secondary.fontSize).toBe(14);
+      expect(typography.caption.fontSize).toBe(12);
+      expect(typography.button.fontSize).toBe(16);
+      expect(typography.price.fontSize).toBe(20);
+      expect(typography.price.fontVariant).toEqual(['tabular-nums']);
+      expect(typography.code.fontSize).toBe(40);
+      expect(typography.code.letterSpacing).toBe(8);
     });
   });
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../theme/ThemeContext';
-import { minTouchSize, radius, spacing } from '../../theme/spacing';
+import { radius, spacing, touchSizes, iconSizes } from '../../theme/spacing';
 import { AlpinePressable, type HapticFeedback } from './AlpinePressable';
 import { AppIcon, type IconName } from './Icons';
 import {
@@ -47,7 +47,7 @@ export function IconButton({
   icon,
   appIcon,
   onPress,
-  size = 24,
+  size = iconSizes.standard,
   color,
   disabled = false,
   haptic = 'selection',
@@ -63,8 +63,8 @@ export function IconButton({
   const containerStyle: ViewStyle = {
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: minTouchSize,
-    minHeight: minTouchSize,
+    width: z(touchSizes.iconButton),
+    height: z(touchSizes.iconButton),
     borderRadius: z(radius.button),
     padding: z(spacing.xs),
     ...(mode ? headerActionContainer(mode, colors, isDark) : null),
@@ -72,15 +72,16 @@ export function IconButton({
   };
 
   return (
-    <AlpinePressable pressedScale={0.85}
+    <AlpinePressable
       onPress={onPress}
       disabled={disabled}
       haptic={haptic}
+      hitSlopSize="sm"
       style={containerStyle}
       pressedStyle={mode ? headerActionPressed(mode, colors, isDark) : { backgroundColor: colors.surface }}
       // Explicit muted surface (never opacity alone) — the icon itself also
       // switches to textTertiary when disabled.
-      disabledStyle={{ backgroundColor: colors.titanium100 }}
+      disabledStyle={{ backgroundColor: colors.divider }}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -90,10 +91,10 @@ export function IconButton({
         <AppIcon
           name={appIcon}
           size={size}
-          color={disabled ? colors.textTertiary : (color ?? colors.textPrimary)}
+          color={disabled ? colors.textDisabled : (color ?? colors.textPrimary)}
         />
       ) : (
-        <Ionicons name={icon} size={size} color={disabled ? colors.textTertiary : (color ?? colors.textPrimary)} />
+        <Ionicons name={icon} size={size} color={disabled ? colors.textDisabled : (color ?? colors.textPrimary)} />
       )}
     </AlpinePressable>
   );

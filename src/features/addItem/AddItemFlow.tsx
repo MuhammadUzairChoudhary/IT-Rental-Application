@@ -10,7 +10,9 @@ import { useCreateListing, useListingPhotos } from '../../hooks/useListings';
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 import { useAddItemStore } from '../../stores/useAddItemStore';
 import { useToast } from '../../providers/ToastProvider';
+import { CATALOG, findType } from '../../constants/catalog';
 import { ROUTES } from '../../constants/routes';
+import { COPY } from '../../constants/copy';
 import { STEP_COUNT, emptyDraft, firstGap, missing, toSaveInput, type AddItemDraft } from '../../utils/addItem';
 import { RoundButton, goBack } from '../market/ui';
 import { SentHero } from '../market/SentHero';
@@ -18,6 +20,7 @@ import { ob, font } from '../onboarding/ui';
 import { createStyles, z } from '../../theme/scale';
 import { useEdges } from '../../theme/edges';
 import { BarButton, ink, line, muted } from './ui';
+import { colors } from '../../theme/colors';
 import {
   CategoryStep,
   ConditionStep,
@@ -68,11 +71,25 @@ export function AddItemFlow({
     scroller.current?.scrollTo({ y: 0, animated: false });
   };
 
+  const prevStep = (current: number) => {
+    if (current === 3) {
+      const found = findType(draft.typeId);
+      if (found && found.subcategory.types.length <= 1) {
+        return found.category.subcategories.length <= 1 ? 0 : 1;
+      }
+    }
+    if (current === 2) {
+      const cat = CATALOG.find((c) => c.id === draft.categoryId);
+      if (cat && cat.subcategories.length <= 1) return 0;
+    }
+    return Math.max(0, current - 1);
+  };
+
   // The phone's back button goes to the previous step before it leaves.
   useEffect(() => {
     if (Platform.OS !== 'android' || published || step === 0) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      go(step - 1);
+      go(prevStep(step));
       return true;
     });
     return () => sub.remove();
@@ -123,9 +140,9 @@ export function AddItemFlow({
           <View style={[s.done, { paddingTop: edges.top + z(40) }]}>
             <SentHero />
             <Text style={s.doneTitle} accessibilityRole="header">
-              Listing is live!
+              {COPY.addItem.publishedTitle}
             </Text>
-            <Text style={s.doneText}>{`Renters in ${published.area} can now discover and request this item.`}</Text>
+            <Text style={s.doneText}>{COPY.addItem.publishedBody(published.area)}</Text>
           </View>
           <View style={[s.bar, { paddingBottom: edges.bottom }]}>
             <BarButton title="View listing" onPress={() => router.replace(ROUTES.LISTING(published.id))} />
@@ -148,7 +165,7 @@ export function AddItemFlow({
           ))}
         </View>
         <View style={s.nav}>
-          {step > 0 ? <RoundButton small icon="chevronLeft" label="Previous step" onPress={() => go(step - 1)} /> : <View />}
+          {step > 0 ? <RoundButton small icon="chevronLeft" label="Previous step" onPress={() => go(prevStep(step))} /> : <View />}
           <RoundButton small icon="xmark" label="Close" onPress={goBack} />
         </View>
 
@@ -175,9 +192,9 @@ export function AddItemFlow({
         {/* The first three steps move on when a row is picked. */}
         {step >= 3 ? (
           <View style={[s.bar, { paddingBottom: keyboard ? z(12) : edges.bottom }]}>
-            <BarButton title="Save draft" disabled={busy} onPress={() => finish(false)} />
+            <BarButton title={COPY.owner.saveForLater} disabled={busy} onPress={() => finish(false)} />
             <BarButton
-              title={last ? (busy ? 'Publishing...' : 'Publish') : 'Next'}
+              title={last ? (busy ? 'Saving...' : COPY.owner.makeVisible) : COPY.common.next}
               primary
               disabled={busy}
               onPress={() => (last ? finish(true) : next())}
@@ -190,15 +207,15 @@ export function AddItemFlow({
 }
 
 const s = createStyles({
-  screen: { flex: 1, backgroundColor: '#F8F9FB' },
+  screen: { flex: 1, backgroundColor: colors.canvas },
   column: { width: '100%', maxWidth: 480, alignSelf: 'center' },
   progress: { flexDirection: 'row', gap: 4, paddingHorizontal: 20, paddingBottom: 4 },
   segment: { flex: 1, height: 4, borderRadius: 999, backgroundColor: line },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 46, paddingTop: 10, paddingHorizontal: 20 },
   content: { paddingTop: 14, paddingBottom: 16, paddingHorizontal: 20 },
-  error: { paddingHorizontal: 20, paddingVertical: 6, fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: '#DC2626', textAlign: 'center' },
+  error: { paddingHorizontal: 20, paddingVertical: 6, fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: colors.error, textAlign: 'center' },
   bar: { flexDirection: 'row', gap: 10, paddingTop: 12, paddingHorizontal: 20, borderTopWidth: 1, borderTopColor: line, backgroundColor: ob.white },
   done: { flex: 1, alignItems: 'center', gap: 14, paddingHorizontal: 20 },
   doneTitle: { fontFamily: font.bold, fontSize: 22, lineHeight: 27, color: ink, textAlign: 'center' },
-  doneText: { width: 254, fontFamily: font.regular, fontSize: 13.5, lineHeight: 16, color: muted, textAlign: 'center' },
+  doneText: { width: 254, fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: muted, textAlign: 'center' },
 });

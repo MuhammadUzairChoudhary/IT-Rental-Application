@@ -1,11 +1,13 @@
 import { Sheet } from '../../components/motion';
-import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, Platform, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Tap as Pressable } from '../../components/motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../../features/market/Icon';
 import { useEdges } from '../../theme/edges';
-import { useSearchListings } from '../../hooks/useListings';
+import { useSearchListings, useSavedListings, useSetSaved } from '../../hooks/useListings';
+import { useDeferredReady } from '../../hooks/useDeferredReady';
+import { useAuthContext } from '../../features/auth/AuthProvider';
 import { useLocationStore } from '../../stores/useLocationStore';
 import { useRentalDraftStore } from '../../stores/useRentalDraftStore';
 import { useRecentSearchStore } from '../../stores/useRecentSearchStore';
@@ -18,11 +20,14 @@ import { LAPTOP_SERIES } from '../../features/market/series';
 import { CityPicker } from '../../components/ui/CityPicker';
 import { RentalCalendar } from '../../components/rental/RentalCalendar';
 import { ErrorState } from '../../components/feedback/ErrorState';
+import { EmptyState } from '../../components/feedback/EmptyState';
+import { SearchResultsSkeleton } from '../../components/feedback/ScreenSkeletons';
 import type { GearCategory, GearCondition } from '../../types/gear';
 import type { Listing } from '../../types/listing';
 import type { ListingSortOption } from '../../types/search';
 import { createStyles, z } from '../../theme/scale';
 import { fill, glass, shadows } from '../../theme/figma';
+import { colors } from '../../theme/colors';
 
 const SORTS: { value: ListingSortOption; label: string }[] = [
   { value: 'recommended', label: 'Recommended' },
@@ -52,6 +57,11 @@ export default function SearchScreen() {
   }>();
   const insets = useEdges();
   const { width } = useWindowDimensions();
+  const { user, isAuthenticated } = useAuthContext();
+  const userId = isAuthenticated ? (user?.id ?? '') : '';
+  const { data: savedList } = useSavedListings(userId);
+  const setSaved = useSetSaved(userId);
+  const savedIds = useMemo(() => new Set((savedList ?? []).map((x) => x.id)), [savedList]);
   const { city } = useLocationStore();
   const addSearch = useRecentSearchStore((s) => s.add);
   const [text, setText] = useState(params.query ?? '');
@@ -70,6 +80,7 @@ export default function SearchScreen() {
     () => ({ query: query || undefined, category: params.category, sort, limit: 200 }),
     [query, params.category, sort],
   );
+  const ready = useDeferredReady();
   const { data, isLoading, isError, refetch } = useSearchListings(input);
 
   const base = useMemo(() => {
@@ -115,6 +126,31 @@ export default function SearchScreen() {
     router.push(ROUTES.LISTING(listing.id));
   };
 
+  const toggleSaved = useCallback(
+    (id: string) => {
+      if (!isAuthenticated) {
+        router.push(ROUTES.AUTH.SIGN_IN);
+        return;
+      }
+      setSaved.mutate({ listingId: id, saved: !savedIds.has(id) });
+    },
+    [isAuthenticated, savedIds, setSaved],
+  );
+
+  const renderResult = useCallback(
+    ({ item: listing }: { item: Listing }) => (
+      <View style={{ flex: 1, maxWidth: `${100 / columns}%`, padding: z(8) }}>
+        <ResultCard
+          listing={listing}
+          saved={savedIds.has(listing.id)}
+          onPress={() => open(listing)}
+          onToggleSave={() => toggleSaved(listing.id)}
+        />
+      </View>
+    ),
+    [columns, open, savedIds, toggleSaved],
+  );
+
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
       <View style={s.top}>
@@ -143,7 +179,7 @@ export default function SearchScreen() {
             accessibilityRole="button"
             accessibilityLabel="Clear search"
           >
-            <Icon name="xmarkCircleFill" box={18} color="#8E8E93" />
+            <Icon name="xmarkCircleFill" box={18} color={colors.textDisabled} />
           </Pressable>
         ) : null}
       </View>
@@ -152,7 +188,7 @@ export default function SearchScreen() {
           {results.length} result{results.length === 1 ? '' : 's'}
           {title ? ` for "${title}"` : ''}
         </Text>
-        <Pressable feel="chip" style={s.sort} onPress={() => setSorting((v) => !v)} accessibilityRole="button">
+        <Pressable feel="chip" style={s.sort} hitSlop={8} onPress={() => setSorting(true)} accessibilityRole="button">
           <Text style={s.sortText}>
             <Text style={{ color: ob.secondary }}>Sort: </Text>
             {SORTS.find((o) => o.value === sort)?.label}
@@ -160,39 +196,70 @@ export default function SearchScreen() {
           <Icon name={sorting ? 'chevronUp' : 'chevronDown'} box={13} color={ob.text} />
         </Pressable>
       </View>
-      {sorting ? (
-        <View style={s.sortMenu}>
-          {SORTS.map((o) => (
-            <Pressable feel="row"
-              key={o.value}
-              style={s.sortItem}
-              onPress={() => {
-                setSort(o.value);
-                setSorting(false);
-              }}
-              accessibilityRole="button"
-            >
-              <Text style={[s.sortItemText, o.value === sort && { color: ob.blue }]}>{o.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
 
-      <ScrollView contentContainerStyle={s.list}>
-        {isError ? (
-          <ErrorState onRetry={() => refetch()} />
-        ) : isLoading ? (
-          <Text style={s.empty}>Searching...</Text>
-        ) : results.length === 0 ? (
-          <Text style={s.empty}>No results. Try another word or clear the filters.</Text>
-        ) : (
-          results.map((listing) => (
-            <View key={listing.id} style={{ width: `${100 / columns}%`, padding: z(7) }}>
-              <ResultCard listing={listing} onPress={() => open(listing)} />
-            </View>
-          ))
-        )}
-      </ScrollView>
+      {isError ? (
+        <ErrorState onRetry={() => refetch()} />
+      ) : !ready || isLoading ? (
+        <SearchResultsSkeleton columns={columns} />
+      ) : (
+        <FlatList
+          key={columns}
+          data={results}
+          numColumns={columns}
+          keyExtractor={(item) => item.id}
+          renderItem={renderResult}
+          contentContainerStyle={s.list}
+          ListEmptyComponent={
+            <EmptyState
+              icon="search-outline"
+              title="No matching equipment"
+              description="Try another keyword or clear your filters."
+              actionLabel={activeCount > 0 || query ? 'Clear filters' : 'Browse categories'}
+              onAction={() => {
+                if (activeCount > 0 || query) {
+                  setText('');
+                  setQuery('');
+                  setFilters(NO_FILTERS);
+                } else {
+                  router.push('/browse');
+                }
+              }}
+            />
+          }
+          removeClippedSubviews={Platform.OS === 'android'}
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={5}
+        />
+      )}
+
+      <Sheet visible={sorting} onClose={() => setSorting(false)}>
+        <View style={[s.sortSheet, { paddingBottom: insets.bottom }]}>
+          <View style={s.grabber} />
+          <Text style={s.sortSheetTitle}>Sort by</Text>
+          <ScrollView style={{ flexGrow: 0 }}>
+            {SORTS.map((o) => {
+              const selected = o.value === sort;
+              return (
+                <Pressable
+                  key={o.value}
+                  feel="row"
+                  style={s.sortOption}
+                  onPress={() => {
+                    setSort(o.value);
+                    setSorting(false);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={o.label}
+                >
+                  <Text style={[s.sortOptionText, selected && { color: ob.blue, fontFamily: font.semiBold }]}>{o.label}</Text>
+                  {selected ? <Icon name="check" box={16} color={ob.blue} /> : null}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+      </Sheet>
 
       <FiltersSheet
         visible={filtering}
@@ -254,7 +321,7 @@ function FiltersSheet({
             <View style={s.spread}>
               <Text style={s.sheetTitle}>Filters</Text>
               <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
-                <Icon name="xmarkCircleFill" color="#8E8E93" />
+                <Icon name="xmarkCircleFill" color={colors.textDisabled} />
               </Pressable>
             </View>
 
@@ -372,16 +439,18 @@ const s = createStyles({
   number: { ...({ outlineStyle: 'none' } as object), width: '100%', fontFamily: font.regular, fontSize: 14, color: ob.text },
   input: { ...({ outlineStyle: 'none' } as object), flex: 1, minWidth: 0, fontFamily: font.medium, fontSize: 14, color: ob.text },
   meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingTop: 14 },
+  stickyBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: page },
   count: { flex: 1, fontFamily: font.medium, fontSize: 13, color: ob.secondary },
   sort: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 28, paddingHorizontal: 10, borderRadius: 999, ...fill.control, ...shadows.soft, ...glass(8) },
   sortText: { fontFamily: font.medium, fontSize: 12, color: ob.text },
-  sortMenu: { alignSelf: 'flex-end', marginRight: 20, marginTop: 4, borderRadius: 12, borderWidth: 1, borderColor: ob.border, backgroundColor: ob.white, minWidth: 170 },
-  sortItem: { paddingHorizontal: 14, paddingVertical: 10 },
-  sortItemText: { fontFamily: font.semiBold, fontSize: 13, color: ob.text },
-  list: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 13, paddingTop: 7, paddingBottom: 32 },
+  sortSheet: { width: '100%', maxWidth: 480, maxHeight: '70%', alignSelf: 'center', paddingTop: 10, paddingHorizontal: 20, gap: 10, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: ob.white },
+  sortSheetTitle: { fontFamily: font.bold, fontSize: 17, lineHeight: 21, color: ob.text },
+  sortOption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 46, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: '#F0F0F3' },
+  sortOptionText: { flexShrink: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 18, color: ob.text },
+  list: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 32 },
   empty: { width: '100%', textAlign: 'center', marginTop: 48, fontFamily: font.regular, fontSize: 13, color: ob.secondary },
   sheet: { width: '100%', maxWidth: 480, maxHeight: '90%', alignSelf: 'center', backgroundColor: ob.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, ...shadows.sheet },
-  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: '#D1D1D6' },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border },
   section: { gap: 8 },
   spread: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sheetTitle: { fontFamily: font.bold, fontSize: 19, color: ob.text },

@@ -119,7 +119,7 @@ for (const [id, fullName, location, bio, ratingAverage, ratingCount, ok] of extr
 export const mockProfile = mockProfiles[0]!;
 
 /** Rules only the sample data applies, and what its Saved list holds. */
-export const mockRules = { antiSublet: true };
+export const mockRules = { antiSublet: false };
 export const mockSavedIds = ['listing-4', 'listing-7'];
 
 /** Shop details for the owners above, keyed by user id. */

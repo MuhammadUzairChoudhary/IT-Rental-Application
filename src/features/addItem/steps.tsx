@@ -4,7 +4,7 @@ import { Image, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Tap } from '../../components/motion';
 import { MAX_PHOTOS } from '../../components/listing/PhotoPicker';
-import { CATALOG, findType } from '../../constants/catalog';
+import { CATALOG, TYPE_KEYWORDS, findType } from '../../constants/catalog';
 import { CITIES, cityOf } from '../../constants/cities';
 import { calculateRentalTerms } from '../../utils/rentalTerms';
 import { specEntries } from '../../utils/specs';
@@ -13,6 +13,7 @@ import {
   brandsFor,
   chooseType,
   itemName,
+  selectBrand,
   specFields,
   unitsOf,
   type AddItemDraft,
@@ -26,6 +27,7 @@ import { ob, font } from '../onboarding/ui';
 import { createStyles, z } from '../../theme/scale';
 import { shadows } from '../../theme/figma';
 import { Field, Money, Row, Select, Title, ink, line, muted } from './ui';
+import { colors } from '../../theme/colors';
 
 export interface StepProps {
   draft: AddItemDraft;
@@ -38,31 +40,44 @@ export function CategoryStep({ draft, go }: StepProps) {
   const [query, setQuery] = useState('');
   const words = query.trim().toLowerCase();
 
-  // A search looks through types and models and jumps straight to the specs.
+  // Search matching categories/subcategories/types first (including singular terms
+  // like "mouse" -> "Mice"), plus specific named models (excluding generic brand+noun fallbacks).
   const hits = words
-    ? CATALOG.flatMap((category) =>
-        category.subcategories.flatMap((subcategory) =>
-          subcategory.types.flatMap((type, index) => {
+    ? (() => {
+        const typeHits: { key: string; icon: typeof CATALOG[0]['icon']; label: string; note: string; patch: Partial<AddItemDraft> }[] = [];
+        const modelHits: { key: string; icon: typeof CATALOG[0]['icon']; label: string; note: string; patch: Partial<AddItemDraft> }[] = [];
+        for (const category of CATALOG) {
+          for (const subcategory of category.subcategories) {
             const path = `${category.label} · ${subcategory.label}`;
-            const patch = chooseType(draft, type.id);
-            const found: { key: string; icon: typeof type.icon; label: string; note: string; patch: Partial<AddItemDraft> }[] =
-              `${type.label} ${subcategory.label}`.toLowerCase().includes(words)
-                ? [{ key: type.id, icon: type.icon, label: type.label, note: path, patch }]
-                : [];
-            // Models belong to the subcategory, so list them once.
-            if (index === 0) {
-              for (const [brand, models] of Object.entries(brandsFor({ ...draft, typeId: type.id }))) {
-                for (const model of models) {
-                  if (`${brand} ${model}`.toLowerCase().includes(words)) {
-                    found.push({ key: `${type.id}-${brand}-${model}`, icon: type.icon, label: `${brand} ${model}`, note: path, patch: { ...patch, brand, model } });
+            for (let index = 0; index < subcategory.types.length; index++) {
+              const type = subcategory.types[index]!;
+              const patch = chooseType(draft, type.id);
+              const searchable = `${type.label} ${subcategory.label} ${TYPE_KEYWORDS[type.specs] ?? ''}`.toLowerCase();
+              if (searchable.includes(words)) {
+                typeHits.push({ key: type.id, icon: type.icon, label: type.label, note: path, patch });
+              }
+              if (index === 0) {
+                for (const [brand, models] of Object.entries(brandsFor({ ...draft, typeId: type.id }))) {
+                  for (const model of models) {
+                    // Skip generic fallback entries (e.g. "Corsair Mouse") when searching a category word
+                    if (models.length === 1 && model.toLowerCase() === (TYPE_KEYWORDS[type.specs]?.split(' ').pop() ?? '')) continue;
+                    if (`${brand} ${model}`.toLowerCase().includes(words)) {
+                      modelHits.push({
+                        key: `${type.id}-${brand}-${model}`,
+                        icon: type.icon,
+                        label: `${brand} ${model}`,
+                        note: path,
+                        patch: { ...patch, brand, model },
+                      });
+                    }
                   }
                 }
               }
             }
-            return found;
-          }),
-        ),
-      ).slice(0, 8)
+          }
+        }
+        return [...typeHits, ...modelHits].slice(0, 8);
+      })()
     : [];
 
   return (
@@ -88,17 +103,23 @@ export function CategoryStep({ draft, go }: StepProps) {
       ) : null}
       {words
         ? null
-        : CATALOG.map((category) => (
-            <Row
-              key={category.id}
-              icon={category.icon}
-              label={category.label}
-              selected={draft.categoryId === category.id}
-              onPress={() =>
-                go(1, draft.categoryId === category.id ? {} : { categoryId: category.id, subId: null, typeId: null })
-              }
-            />
-          ))}
+        : CATALOG.map((category) => {
+            const singleSub = category.subcategories.length === 1 ? category.subcategories[0]! : null;
+            const singleType = singleSub && singleSub.types.length === 1 ? singleSub.types[0]! : null;
+            return (
+              <Row
+                key={category.id}
+                icon={category.icon}
+                label={category.label}
+                selected={draft.categoryId === category.id}
+                onPress={() =>
+                  singleType
+                    ? go(3, chooseType(draft, singleType.id))
+                    : go(1, draft.categoryId === category.id ? {} : { categoryId: category.id, subId: null, typeId: null })
+                }
+              />
+            );
+          })}
     </>
   );
 }
@@ -114,7 +135,11 @@ export function SubcategoryStep({ draft, go }: StepProps) {
           icon={sub.icon}
           label={sub.label}
           selected={draft.subId === sub.id}
-          onPress={() => go(2, draft.subId === sub.id ? {} : { subId: sub.id, typeId: null })}
+          onPress={() =>
+            sub.types.length === 1
+              ? go(3, chooseType(draft, sub.types[0]!.id))
+              : go(2, draft.subId === sub.id ? {} : { subId: sub.id, typeId: null })
+          }
         />
       ))}
     </>
@@ -193,7 +218,7 @@ export function SpecsStep({ draft, change, shopPickup }: StepProps & { shopPicku
             {byHand ? (
               <Typed label="Brand" value={draft.brand} onChange={(brand) => change({ brand })} />
             ) : (
-              <Select label="Brand" value={draft.brand} options={Object.keys(brands)} onChange={(brand) => change({ brand, model: brand === draft.brand ? draft.model : '' })} />
+              <Select label="Brand" value={draft.brand} options={Object.keys(brands)} onChange={(brand) => change(selectBrand(draft, brand))} />
             )}
           </Field>
           <Field label="Model">
@@ -572,7 +597,7 @@ const s = createStyles({
   note: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: muted },
   noteSmall: { fontFamily: font.regular, fontSize: 12.5, lineHeight: 15, color: muted },
   noteTiny: { fontFamily: font.regular, fontSize: 12, lineHeight: 15, color: muted },
-  error: { fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: '#DC2626' },
+  error: { fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: colors.error },
   pair: { flexDirection: 'row', gap: 10 },
   description: { height: 68, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', backgroundColor: 'rgba(255,255,255,0.82)', fontFamily: font.regular, fontSize: 12.5, lineHeight: 15, color: ink, textAlignVertical: 'top', ...shadows.soft, ...({ outlineStyle: 'none' } as object) },
   typed: { height: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(29,78,216,0.6)', backgroundColor: ob.white, fontFamily: font.medium, fontSize: 13, color: ink, ...({ outlineStyle: 'none' } as object) },
@@ -581,31 +606,31 @@ const s = createStyles({
   cardTitle: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 17, color: ink },
   // The ring of the chosen grade sits just outside the chip.
   grade: { margin: -3, padding: 1.5, borderRadius: 999, borderWidth: 1.5, borderColor: 'transparent' },
-  gradeNote: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, backgroundColor: '#F4F6F9' },
+  gradeNote: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, backgroundColor: colors.surfaceSunken },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 3, borderRadius: 10, borderWidth: 1, borderColor: ob.border, backgroundColor: ob.field },
   stepButton: { width: 30, height: 30, borderRadius: 8, backgroundColor: ob.white, alignItems: 'center', justifyContent: 'center' },
   sign: { fontFamily: font.semiBold, fontSize: 16, lineHeight: 19, color: ob.text },
   count: { width: 34, height: 30, padding: 0, textAlign: 'center', fontFamily: font.semiBold, fontSize: 14, color: ob.text, ...({ outlineStyle: 'none' } as object) },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  cell: { width: '48%', flexGrow: 0, height: 148, borderRadius: 16, overflow: 'hidden', backgroundColor: '#F4F6F9' },
+  cell: { width: '48%', flexGrow: 0, height: 148, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surfaceSunken },
   addCell: { alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: line, backgroundColor: ob.white },
   addText: { fontFamily: font.medium, fontSize: 13, lineHeight: 16, color: muted },
   photo: { width: '100%', height: '100%' },
   remove: { position: 'absolute', top: 10, right: 10, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(17,24,39,0.72)', alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: font.semiBold, fontSize: 12, lineHeight: 15, color: ink },
-  toggle: { width: 44, height: 24, padding: 2, borderRadius: 12, backgroundColor: '#D1D1D6', alignItems: 'flex-start', justifyContent: 'center' },
+  toggle: { width: 44, height: 24, padding: 2, borderRadius: 12, backgroundColor: colors.border, alignItems: 'flex-start', justifyContent: 'center' },
   knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: ob.white },
   credit: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6 },
   creditText: { fontFamily: font.medium, fontSize: 12, lineHeight: 15, color: ink },
   info: { width: 15, height: 15, borderRadius: 8, borderWidth: 1.25, borderColor: muted, alignItems: 'center', justifyContent: 'center' },
   infoText: { fontFamily: font.semiBold, fontSize: 9.5, lineHeight: 11, color: muted },
-  preview: { borderRadius: 20, borderWidth: 1, borderColor: line, backgroundColor: '#F8F9FB', overflow: 'hidden' },
+  preview: { borderRadius: 20, borderWidth: 1, borderColor: line, backgroundColor: colors.canvas, overflow: 'hidden' },
   gallery: { height: 290, backgroundColor: ob.field },
   galleryRow: { position: 'absolute', left: 16, right: 16, bottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   stock: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 32, paddingHorizontal: 16, borderRadius: 16, backgroundColor: 'rgba(236,253,245,0.86)' },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#059669' },
-  stockText: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, color: '#059669' },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.success },
+  stockText: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, color: colors.success },
   counter: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(17,17,19,0.65)' },
   counterText: { fontFamily: font.semiBold, fontSize: 11, lineHeight: 13, color: ob.white },
   name: { flex: 1, fontFamily: font.bold, fontSize: 22, lineHeight: 27, color: ob.text },
@@ -616,7 +641,7 @@ const s = createStyles({
   tabText: { fontFamily: font.medium, fontSize: 14, lineHeight: 17, color: ob.secondary },
   price: { fontFamily: font.bold, fontSize: 26, lineHeight: 31, color: ob.text },
   per: { fontFamily: font.medium, fontSize: 14, lineHeight: 24, color: ob.secondary },
-  green: { fontFamily: font.medium, fontSize: 12, lineHeight: 15, color: '#059669' },
+  green: { fontFamily: font.medium, fontSize: 12, lineHeight: 15, color: colors.success },
   divider: { height: 1, marginHorizontal: -16, backgroundColor: ob.border },
   quantityTitle: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 17, color: ob.text },
   term: { fontFamily: font.regular, fontSize: 13, lineHeight: 16, color: ob.secondary },
@@ -627,7 +652,7 @@ const s = createStyles({
   body: { fontFamily: font.regular, fontSize: 13, lineHeight: 19, color: ob.secondary },
   shop: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 16, lineHeight: 19, color: ob.text },
   verified: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(5,150,105,0.1)' },
-  verifiedText: { fontFamily: font.semiBold, fontSize: 12, lineHeight: 15, color: '#059669' },
+  verifiedText: { fontFamily: font.semiBold, fontSize: 12, lineHeight: 15, color: colors.success },
   message: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(29,78,216,0.25)', backgroundColor: ob.soft },
   messageText: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 20, color: ob.blue },
 });

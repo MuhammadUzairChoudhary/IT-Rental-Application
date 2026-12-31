@@ -6,6 +6,7 @@ export type AnalyticsEvent =
   | { name: 'search_filters_applied'; params?: { filterCount: number } }
   | { name: 'search_sort_changed'; params?: { sortBy: string } }
   | { name: 'search_no_results'; params?: { query?: string; category?: string } }
+  | { name: 'catalog_search_no_results'; params?: { query: string; shopId?: string } }
   | {
       name: 'listing_viewed';
       params?: {
@@ -25,7 +26,7 @@ export type AnalyticsEvent =
   | { name: 'rental_request_failed'; params?: { listingId: string; reason: string } }
   | { name: 'request_sent_viewed'; params?: { rentalId: string } }
   | { name: 'rentals_viewed'; params?: { filter: 'active' | 'requests' | 'past' } }
-  | { name: 'inbox_tab_changed'; params?: { tab: 'all' | 'updates' | 'archived' } }
+  | { name: 'inbox_tab_changed'; params?: { tab: 'all' | 'updates' | 'archived' | 'lenders' | 'renters' } }
   | { name: 'profile_viewed' }
   | { name: 'profile_shared'; params?: { userId?: string } }
   | { name: 'profile_mode_toggled'; params?: { mode: 'hosting' | 'renting' } }

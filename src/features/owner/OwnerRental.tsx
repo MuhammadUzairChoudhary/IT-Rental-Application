@@ -6,6 +6,7 @@ import { Tap as Pressable } from '../../components/motion';
 import { AlpineDialog } from '../../components/ui/AlpineDialog';
 import { Icon } from '../market/Icon';
 import { page, rs } from '../market/ui';
+import { elevation } from '../../theme/elevation';
 import { font } from '../onboarding/ui';
 import { DetailHeader } from '../rentals/DetailHeader';
 import { RateSheet } from '../rentals/RateSheet';
@@ -22,17 +23,18 @@ import { isMockDataEnabled } from '../../constants/env';
 import { useEdges } from '../../theme/edges';
 import { createStyles, z } from '../../theme/scale';
 import type { Rental, UpdateRentalInput } from '../../types/rental';
+import { colors } from '../../theme/colors';
 
-const ink = '#0B0F17';
-const slate = '#64748B';
-const line = '#E5E7EB';
+const ink = colors.textPrimary;
+const slate = colors.textSecondary;
+const line = colors.divider;
 
 const CHIP: Record<Tone, { bg: string; fg: string }> = {
-  green: { bg: '#F0FDF4', fg: STEP_GREEN },
-  blue: { bg: '#EFF6FF', fg: STEP_BLUE },
-  orange: { bg: '#FFFBEB', fg: STEP_ORANGE },
-  red: { bg: '#FEF2F2', fg: STEP_RED },
-  grey: { bg: '#F3F4F6', fg: STEP_GREY },
+  green: { bg: colors.successSubtle, fg: STEP_GREEN },
+  blue: { bg: colors.accentSubtle, fg: STEP_BLUE },
+  orange: { bg: colors.warningSubtle, fg: STEP_ORANGE },
+  red: { bg: colors.errorSubtle, fg: STEP_RED },
+  grey: { bg: colors.surfaceSunken, fg: STEP_GREY },
 };
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -194,6 +196,7 @@ function summary(rental: Rental, stage: OwnerStage): Summary {
         title: 'Pickup checklist',
         rows: [
           { label: 'Verification', value: "Enter renter's code" },
+          { label: 'Document check', value: 'Copy of CNIC' },
           { label: 'Rent settlement', value: rs(m.rent) },
           { label: 'Deposit to collect', value: rs(m.deposit) },
         ],
@@ -568,7 +571,7 @@ export function OwnerRental({ rental }: { rental: Rental }) {
   );
 }
 
-const card = { borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF', boxShadow: '0px 1px 3px rgba(11,15,23,0.04)' } as const;
+const card = { borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.surface } as const;
 
 const s = createStyles({
   screen: { flex: 1, backgroundColor: page },
@@ -577,13 +580,13 @@ const s = createStyles({
   item: { ...card, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
   itemName: { fontFamily: font.bold, fontSize: 15, color: ink },
   sub: { fontFamily: font.regular, fontSize: 12, color: slate },
-  renter: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: '#FFFFFF' },
+  renter: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.surface },
   who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: line },
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSunken, borderWidth: 1, borderColor: line },
   initials: { fontFamily: font.bold, fontSize: 14, color: ink },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 14, color: ink },
-  chat: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', boxShadow: '0px 2px 8px rgba(17,17,19,0.05)' },
+  chat: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, ...elevation.level1 },
   chip: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden', fontFamily: font.semiBold, fontSize: 12 },
   headline: { fontFamily: font.bold, fontSize: 16, color: ink },
   inset: { paddingHorizontal: 16 },
@@ -591,9 +594,9 @@ const s = createStyles({
   spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   rowLabel: { fontFamily: font.regular, fontSize: 13, color: slate },
   rowValue: { flexShrink: 1, fontFamily: font.medium, fontSize: 13, color: ink, textAlign: 'right' },
-  rule: { height: 1, backgroundColor: '#F1F5F9' },
+  rule: { height: 1, backgroundColor: colors.surfaceSunken },
   totalLabel: { flexShrink: 1, fontFamily: font.bold, fontSize: 14, color: ink },
   total: { flexShrink: 1, fontFamily: font.bold, fontSize: 15, color: ink, textAlign: 'right' },
-  bar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: '#FFFFFF' },
+  bar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: colors.surface },
   barRow: { flexDirection: 'row', gap: 10, width: '100%', maxWidth: 520, alignSelf: 'center' },
 });

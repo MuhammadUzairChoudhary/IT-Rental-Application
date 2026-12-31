@@ -18,6 +18,7 @@ import { useToast } from '../../../providers/ToastProvider';
 import { ROUTES } from '../../../constants/routes';
 import type { ListingSaveInput } from '../../../types/listing';
 import { createStyles } from '../../../theme/scale';
+import { colors } from '../../../theme/colors';
 
 export default function EditListingScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
@@ -127,5 +128,5 @@ export default function EditListingScreen() {
 
 const s = createStyles({
   top: { paddingHorizontal: 20, paddingBottom: 12, gap: 2 },
-  sub: { marginTop: -10, fontFamily: font.regular, fontSize: 13, color: '#64748B' },
+  sub: { marginTop: -10, fontFamily: font.regular, fontSize: 13, color: colors.textSecondary },
 });

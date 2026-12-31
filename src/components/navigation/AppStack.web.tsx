@@ -10,6 +10,8 @@ import React from 'react';
 import { createNavigatorFactory } from '@react-navigation/native';
 import { withLayoutContext } from 'expo-router';
 import { DURATION, usePages } from './pages';
+import { colors } from '../../theme/colors';
+import { elevation } from '../../theme/elevation';
 
 const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 /** How far the page underneath is pushed to the left. */
@@ -52,7 +54,7 @@ function WebStack(props: any) {
                     ? 'page-fade 200ms ease backwards'
                     : `page-in ${DURATION}ms ${EASE} backwards`
                   : undefined,
-                boxShadow: sheet ? undefined : '-8px 0 24px rgba(0, 0, 0, 0.08)',
+                ...(sheet ? undefined : (elevation.level2 as React.CSSProperties)),
                 visibility: above > 1 ? 'hidden' : 'visible',
                 pointerEvents: closing ? 'none' : 'auto',
               }}
@@ -63,7 +65,7 @@ function WebStack(props: any) {
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  background: '#000',
+                  background: colors.textPrimary,
                   opacity: above ? 0.1 : 0,
                   transition: `opacity ${DURATION}ms ${EASE}`,
                   pointerEvents: 'none',

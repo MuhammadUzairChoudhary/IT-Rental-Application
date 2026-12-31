@@ -80,7 +80,7 @@ export const BottomSheet = React.forwardRef<BottomSheetRef, BottomSheetProps>(fu
   });
 
   const sheetStyle: ViewStyle = {
-    backgroundColor: colors.surfaceElevated,
+    backgroundColor: colors.surfaceRaised,
     borderTopLeftRadius: z(radius.bottomSheet),
     borderTopRightRadius: z(radius.bottomSheet),
     paddingBottom: insets.bottom + z(spacing.lg),
@@ -101,12 +101,12 @@ export const BottomSheet = React.forwardRef<BottomSheetRef, BottomSheetProps>(fu
     >
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <TouchableWithoutFeedback onPress={close}>
-          <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000', opacity: backdropOpacity }} />
+          <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.textPrimary, opacity: backdropOpacity }} />
         </TouchableWithoutFeedback>
         <Animated.View style={[sheetStyle, { transform: [{ translateY }] }]} accessibilityViewIsModal>
           {/* Drag handle */}
           <View style={{ alignItems: 'center', paddingTop: z(spacing.md), paddingBottom: z(spacing.xs) }}>
-            <View style={{ width: z(36), height: z(4), borderRadius: z(2), backgroundColor: colors.titanium100 }} />
+            <View style={{ width: z(36), height: z(4), borderRadius: z(2), backgroundColor: colors.divider }} />
           </View>
           <View style={{ paddingHorizontal: z(spacing.lg) }}>{children}</View>
         </Animated.View>

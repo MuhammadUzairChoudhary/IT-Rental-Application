@@ -34,7 +34,7 @@ export function PriceBreakdown({
 
   return (
     <View style={{ gap: z(spacing.sm) }} testID={testID}>
-      <AppText variant="titleSmall">Price Breakdown</AppText>
+      <AppText variant="bodyStrong">Price Breakdown</AppText>
 
       <View style={{ gap: z(spacing.sm) }}>
         <Row
@@ -61,7 +61,7 @@ export function PriceBreakdown({
           paddingTop: z(spacing.sm),
         }}
       >
-        <AppText variant="titleSmall">Total rent</AppText>
+        <AppText variant="bodyStrong">Total rent</AppText>
         <MoneyText minorUnits={totalCharge} variant="amount" />
       </View>
 
@@ -79,7 +79,7 @@ export function PriceBreakdown({
           label="Deposit hold"
           value={<MoneyText minorUnits={depositAmount} variant="amount" />}
         />
-        <AppText variant="bodySmall" color="textTertiary">
+        <AppText variant="caption" color="textSecondary">
           Not charged unless required
         </AppText>
       </View>
@@ -102,7 +102,7 @@ function Row({
         alignItems: 'center',
       }}
     >
-      <AppText variant="bodyMedium" color="textSecondary">
+      <AppText variant="secondary" color="textSecondary">
         {label}
       </AppText>
       {value}

@@ -34,7 +34,7 @@ export function TextInput({
   const [isFocused, setIsFocused] = useState(false);
 
   const hasError = Boolean(error);
-  const borderColor = hasError ? colors.error : isFocused ? colors.borderFocused : colors.border;
+  const borderColor = hasError ? colors.error : isFocused ? colors.focusRing : colors.border;
 
   const container: ViewStyle = {
     gap: z(spacing.xs),
@@ -44,7 +44,7 @@ export function TextInput({
   return (
     <View style={container} testID={testID}>
       <Text
-        style={[zs(typography.labelMedium), { color: hasError ? colors.error : colors.textSecondary }]}
+        style={[zs(typography.caption), { color: hasError ? colors.error : colors.textSecondary }]}
       >
         {label}
         {required && (
@@ -54,22 +54,22 @@ export function TextInput({
       <RNTextInput
         style={[
           {
-            backgroundColor: hasError ? '#FFF2F2' : colors.surface,
+            backgroundColor: hasError ? colors.errorSubtle : colors.surface,
             borderWidth: 1,
-            borderColor: hasError ? '#DC2626' : borderColor,
+            borderColor: hasError ? colors.error : borderColor,
             borderRadius: z(12),
             paddingHorizontal: z(spacing.lg),
             paddingVertical: z(spacing.md),
             color: colors.textPrimary,
-            ...zs(typography.bodyLarge),
-            minHeight: z(48),
+            ...zs(typography.body),
+            minHeight: z(52),
           },
           inputProps.multiline && {
             minHeight: z(100),
             textAlignVertical: 'top',
           },
         ]}
-        placeholderTextColor={colors.textTertiary}
+        placeholderTextColor={colors.textDisabled}
         onFocus={(e) => {
           setIsFocused(true);
           inputProps.onFocus?.(e);
@@ -83,11 +83,11 @@ export function TextInput({
         {...inputProps}
       />{' '}
       {error ? (
-        <Text style={[zs(typography.bodySmall), { color: colors.error }]} accessibilityRole="alert">
+        <Text style={[zs(typography.caption), { color: colors.error }]} accessibilityRole="alert">
           {error}
         </Text>
       ) : hint ? (
-        <Text style={[zs(typography.bodySmall), { color: colors.textTertiary }]}>{hint}</Text>
+        <Text style={[zs(typography.caption), { color: colors.textDisabled }]}>{hint}</Text>
       ) : null}
     </View>
   );

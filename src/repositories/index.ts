@@ -6,7 +6,9 @@ import { MockRentalsRepository, SupabaseRentalsRepository } from './RentalsRepos
 import { MockMessagesRepository, SupabaseMessagesRepository } from './MessagesRepository';
 import { MockProfilesRepository, SupabaseProfilesRepository } from './ProfilesRepository';
 import { MockReviewsRepository, SupabaseReviewsRepository } from './ReviewsRepository';
+import { MockCatalogRepository, SupabaseCatalogRepository } from './CatalogRepository';
 import type { ReviewsRepository } from './ReviewsRepository';
+import type { CatalogRepository } from './CatalogRepository';
 import type { ListingsRepository } from './ListingsRepository';
 import type { RentalsRepository } from './RentalsRepository';
 import type { MessagesRepository } from './MessagesRepository';
@@ -18,6 +20,7 @@ interface Repositories {
   messages: MessagesRepository;
   profiles: ProfilesRepository;
   reviews: ReviewsRepository;
+  catalog: CatalogRepository;
 }
 
 let repositories: Repositories | null = null;
@@ -37,6 +40,7 @@ export function getRepositories(): Repositories {
         ),
         profiles: new MockProfilesRepository(),
         reviews: new MockReviewsRepository(),
+        catalog: new MockCatalogRepository(),
       };
     } else {
       repositories = {
@@ -45,6 +49,7 @@ export function getRepositories(): Repositories {
         messages: new SupabaseMessagesRepository(),
         profiles: new SupabaseProfilesRepository(),
         reviews: new SupabaseReviewsRepository(),
+        catalog: new SupabaseCatalogRepository(),
       };
     }
   }
@@ -57,4 +62,5 @@ export type {
   MessagesRepository,
   ProfilesRepository,
   ReviewsRepository,
+  CatalogRepository,
 };

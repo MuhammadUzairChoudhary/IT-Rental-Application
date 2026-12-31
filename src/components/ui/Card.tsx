@@ -27,18 +27,11 @@ export function Card({
   const { colors } = useTheme();
 
   const cardStyle: ViewStyle = {
-    backgroundColor: colors.surfaceElevated,
+    backgroundColor: colors.surfaceRaised,
     borderRadius: z(radius.card),
+    // All cards use a 1px hairline border and NO shadow.
     borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-    ...(elevated && {
-      shadowColor: colors.carbon950,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: z(8),
-      elevation: 3,
-    }),
+    borderColor: colors.divider,
     ...(padded && {
       padding: z(spacing.lg),
     }),
@@ -47,7 +40,7 @@ export function Card({
 
   if (onPress) {
     return (
-      <AlpinePressable pressedScale={0.975}
+      <AlpinePressable
         onPress={onPress}
         style={cardStyle}
         pressedStyle={{ backgroundColor: colors.surface }}

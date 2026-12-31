@@ -55,7 +55,7 @@ export function ListingCard({ listing, onPress, testID }: ListingCardProps) {
                 justifyContent: 'center',
               }}
             >
-              <AppText variant="bodySmall" color="textTertiary">
+              <AppText variant="caption" color="textSecondary">
                 No image
               </AppText>
             </View>
@@ -73,11 +73,11 @@ export function ListingCard({ listing, onPress, testID }: ListingCardProps) {
           )}
 
           {/* Title & brand */}
-          <AppText variant="titleMedium" numberOfLines={1}>
+          <AppText variant="heading" numberOfLines={1}>
             {gearItem?.name ?? 'Unknown Item'}
           </AppText>
           {(gearItem?.brand || gearItem?.model) && (
-            <AppText variant="bodySmall" color="textSecondary">
+            <AppText variant="caption" color="textSecondary">
               {[gearItem?.brand, gearItem?.model].filter(Boolean).join(' ')}
             </AppText>
           )}

@@ -58,7 +58,7 @@ describe('BackButton', () => {
     const { getByLabelText } = renderButton({ overContent: true });
     const style = baseStyle(getByLabelText('Go back'));
     expect(style.borderWidth).toBe(1);
-    expect(style.borderColor).toBe('#E5E5E5');
+    expect(style.borderColor).toBe('#8590A2');
     expect(style.backgroundColor).toBe('rgba(255,255,255,0.92)');
   });
 

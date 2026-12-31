@@ -39,9 +39,9 @@ export function ActivityChip({
     paddingHorizontal: z(spacing.md),
     paddingVertical: z(spacing.sm),
     borderRadius: z(radius.chip),
-    backgroundColor: isSelected ? colors.primary : colors.surfaceElevated,
+    backgroundColor: isSelected ? colors.accent : colors.surfaceRaised,
     borderWidth: 1,
-    borderColor: isSelected ? colors.primary : colors.border,
+    borderColor: isSelected ? colors.accent : colors.border,
     gap: z(spacing.xs),
   };
 
@@ -52,11 +52,11 @@ export function ActivityChip({
       haptic="selection"
       style={chipStyle}
       pressedStyle={{
-        backgroundColor: isSelected ? colors.primaryDark : colors.surface,
+        backgroundColor: isSelected ? colors.accentPressed : colors.surface,
       }}
       disabledStyle={{
-        backgroundColor: colors.titanium100,
-        borderColor: colors.titanium100,
+        backgroundColor: colors.divider,
+        borderColor: colors.divider,
       }}
       testID={testID}
       accessibilityRole="button"
@@ -66,12 +66,12 @@ export function ActivityChip({
       <Ionicons
         name={icon}
         size={z(22)}
-        color={disabled ? colors.textTertiary : isSelected ? colors.white : colors.graphite500}
+        color={disabled ? colors.textDisabled : isSelected ? colors.surface : colors.textSecondary}
       />
       <Text
         style={[
-          zs(typography.labelSmall),
-          { color: disabled ? colors.textTertiary : isSelected ? colors.white : colors.textSecondary },
+          zs(typography.caption),
+          { color: disabled ? colors.textDisabled : isSelected ? colors.surface : colors.textSecondary },
         ]}
       >
         {label}

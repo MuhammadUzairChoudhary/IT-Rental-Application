@@ -8,7 +8,7 @@ export default function OnboardingStack() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={pageOptions(colors.background)} />
+      <Stack screenOptions={pageOptions(colors.canvas)} />
     </>
   );
 }

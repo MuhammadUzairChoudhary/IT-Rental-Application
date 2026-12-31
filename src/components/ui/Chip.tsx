@@ -1,14 +1,15 @@
 import React from 'react';
 import { View, Text, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { fontFamilies, typography, typeScale } from '../../theme/typography';
+import { colors as staticColors } from '../../theme/colors';
+import { fontFamilies, typography } from '../../theme/typography';
 import { rf } from '../../theme/responsiveFont';
-import { spacing, radius, minTouchSize } from '../../theme/spacing';
+import { minTouchSize, radius, spacing, touchSizes } from '../../theme/spacing';
 import { AlpinePressable } from './AlpinePressable';
 import { z } from '../../theme/scale';
 
 /** Matches the notification-bell red and the unread bubble on chat cards. */
-const UNREAD_RED = '#EF4444';
+const UNREAD_RED = staticColors.error;
 
 export type ChipVariant = 'default' | 'active' | 'accent';
 
@@ -75,7 +76,7 @@ export function Chip({
             fontFamily: fontFamilies.inter.bold,
             fontSize: rf(z(9)),
             lineHeight: rf(z(12)),
-            color: colors.white,
+            color: colors.surface,
           }}
         >
           {badgeCount > 9 ? '9+' : badgeCount}
@@ -85,22 +86,22 @@ export function Chip({
 
   const variants: Record<ChipVariant, { bg: string; border: string; text: string; pressedBg: string }> = {
     default: {
-      bg: colors.surfaceElevated,
-      border: colors.graphite700,
+      bg: colors.surfaceRaised,
+      border: colors.textSecondary,
       text: colors.textPrimary,
       pressedBg: colors.surface,
     },
     active: {
-      bg: colors.primary,
-      border: colors.primary,
-      text: colors.white,
-      pressedBg: colors.carbon850,
+      bg: colors.accent,
+      border: colors.accent,
+      text: colors.surface,
+      pressedBg: colors.surfaceSunken,
     },
     accent: {
-      bg: colors.informationBackground,
-      border: colors.iceBlue,
-      text: colors.iceBlue,
-      pressedBg: colors.carbon850,
+      bg: colors.infoSubtle,
+      border: colors.accent,
+      text: colors.accent,
+      pressedBg: colors.surfaceSunken,
     },
   };
 
@@ -112,16 +113,15 @@ export function Chip({
     paddingVertical: pill ? 0 : z(spacing.xs),
     borderRadius: pill ? z(9999) : z(radius.chip),
     borderWidth: 1,
-    // Pill matches the explore tab's filter chips exactly (fixed 32px height).
-    height: pill ? z(32) : undefined,
-    minHeight: pill ? undefined : minTouchSize,
+    // Pill uses 36px visual height with extended hitSlop for 48px tap area.
+    minHeight: pill ? z(touchSizes.chip) : minTouchSize,
     backgroundColor: variants[variant].bg,
     borderColor: variants[variant].border,
   };
 
   const textStyle = {
-    ...(pill ? typeScale.monoSmall : typography.labelMedium),
-    color: disabled ? colors.textTertiary : variants[variant].text,
+    ...typography.caption,
+    color: disabled ? colors.textDisabled : variants[variant].text,
   };
 
   if (!onPress) {
@@ -131,8 +131,8 @@ export function Chip({
           chipStyle,
           // Disabled uses an explicit muted palette — never opacity alone.
           disabled && {
-            backgroundColor: colors.titanium100,
-            borderColor: colors.titanium100,
+            backgroundColor: colors.divider,
+            borderColor: colors.divider,
           },
         ]}
         testID={testID}
@@ -144,15 +144,15 @@ export function Chip({
   }
 
   return (
-    <AlpinePressable pressedScale={0.92}
+    <AlpinePressable
       onPress={onPress}
       disabled={disabled}
       haptic="selection"
       style={chipStyle}
       pressedStyle={{ backgroundColor: variants[variant].pressedBg, borderColor: variants[variant].border }}
       disabledStyle={{
-        backgroundColor: colors.titanium100,
-        borderColor: colors.titanium100,
+        backgroundColor: colors.divider,
+        borderColor: colors.divider,
       }}
       hitSlopSize={pill ? 'md' : undefined}
       testID={testID}

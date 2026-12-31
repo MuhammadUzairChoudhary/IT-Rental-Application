@@ -4,6 +4,7 @@ import { useTheme } from '../theme/ThemeContext';
 import { typography } from '../theme/typography';
 import { spacing, radius } from '../theme/spacing';
 import { z, zs } from '../theme/scale';
+import { COPY } from '../constants/copy';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -57,14 +58,14 @@ function ErrorFallback({ error, onReset }: { error: Error | null; onReset: () =>
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        padding: z(spacing.xxxxl),
-        backgroundColor: colors.background,
+        padding: z(spacing.xxxl),
+        backgroundColor: colors.canvas,
         gap: z(spacing.md),
       }}
       accessibilityRole="alert"
     >
-      <Text style={[zs(typography.titleLarge), { color: colors.error }]}>Unexpected Error</Text>
-      <Text style={[zs(typography.bodyMedium), { color: colors.textSecondary }]}>
+      <Text style={[zs(typography.title), { color: colors.error }]}>Unexpected Error</Text>
+      <Text style={[zs(typography.secondary), { color: colors.textSecondary }]}>
         {error?.message ?? 'An unexpected error occurred'}
       </Text>
       <TouchableOpacity
@@ -72,13 +73,13 @@ function ErrorFallback({ error, onReset }: { error: Error | null; onReset: () =>
           paddingHorizontal: z(spacing.xxl),
           paddingVertical: z(spacing.md),
           borderRadius: z(radius.button),
-          backgroundColor: colors.primary,
+          backgroundColor: colors.accent,
         }}
         onPress={onReset}
         accessibilityRole="button"
         accessibilityLabel="Try again"
       >
-        <Text style={[zs(typography.labelLarge), { color: colors.carbon950 }]}>Try Again</Text>
+        <Text style={[zs(typography.button), { color: colors.textPrimary }]}>{COPY.common.tryAgain}</Text>
       </TouchableOpacity>
     </View>
   );

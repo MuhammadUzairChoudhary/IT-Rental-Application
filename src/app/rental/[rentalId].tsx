@@ -3,9 +3,12 @@ import { ScrollView, Text, View } from 'react-native';
 import { Tap as Pressable } from '../../components/motion';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { useEdges } from '../../theme/edges';
+import { elevation } from '../../theme/elevation';
 import { ErrorState } from '../../components/feedback/ErrorState';
+import { RentalDetailSkeleton } from '../../components/feedback/ScreenSkeletons';
+import { useDeferredReady } from '../../hooks/useDeferredReady';
 import { DetailHeader } from '../../features/rentals/DetailHeader';
-import { LoadingState } from '../../components/feedback/LoadingState';
+import { MoneyBreakdown } from '../../components/ui/MoneyBreakdown';
 import { Icon } from '../../features/market/Icon';
 import { goBack, page, rs } from '../../features/market/ui';
 import { font } from '../../features/onboarding/ui';
@@ -35,9 +38,10 @@ import { ROUTES } from '../../constants/routes';
 import { specEntries } from '../../utils/specs';
 import { createStyles, z } from '../../theme/scale';
 import type { Rental } from '../../types/rental';
+import { colors } from '../../theme/colors';
 
-const green = '#059669';
-const blue = '#1D4ED8';
+const green = colors.success;
+const blue = colors.accent;
 
 interface Row {
   label: string;
@@ -127,7 +131,7 @@ function describe(rental: Rental, phase: Phase) {
         { label: 'Requested dates', value: span },
         { label: 'Your offer', value: `${rs(offerPerDay(rental) ?? 0)}/day` },
         ...(notes.counterOfferPerDay
-          ? [{ label: 'Shop counter-offer', value: `${rs(notes.counterOfferPerDay)}/day`, color: '#C2410C' }]
+          ? [{ label: 'Shop counter-offer', value: `${rs(notes.counterOfferPerDay)}/day`, color: colors.warning }]
           : []),
       ];
       total = { label: 'Total at listed price', value: rs(paid + rental.depositHold) };
@@ -141,6 +145,7 @@ function describe(rental: Rental, phase: Phase) {
       headline = 'Ready for pickup at shop';
       rows = [
         { label: 'Rental dates', value: span },
+        { label: 'Bring to pickup', value: 'Copy of CNIC' },
         { label: 'Rent total', value: rs(paid) },
         { label: 'Refundable deposit', value: rs(rental.depositHold) },
       ];
@@ -171,7 +176,7 @@ function describe(rental: Rental, phase: Phase) {
         : `Late fee of ${rs(rental.lateFeePerDay ?? 0)} applies per day until returned at shop.`;
       rows = [
         { label: 'Original return', value: `${shortDate(due)}${time ? ` · ${time}` : ''}` },
-        { label: times ? `Late fee (${times}× daily)` : 'Late fee', value: `+${rs(fee)}`, color: '#C2410C' },
+        { label: times ? `Late fee (${times}× daily)` : 'Late fee', value: `+${rs(fee)}`, color: colors.warning },
         { label: 'Deposit held', value: rs(rental.depositHold) },
       ];
       total = { label: 'Est. deposit return', value: rs(Math.max(0, rental.depositHold - fee)) };
@@ -193,7 +198,7 @@ function describe(rental: Rental, phase: Phase) {
       aside = today(rental.updatedAt) ? 'Checked today' : `Checked ${shortDate(rental.updatedAt)}`;
       headline = damage ? 'Damage recorded · Deposit ready' : 'Condition passed · Deposit ready';
       rows = [
-        { label: 'Condition check', value: damage ? notes.damageNote || 'Damage found' : 'Matches pickup photos', color: damage ? '#C2410C' : green },
+        { label: 'Condition check', value: damage ? notes.damageNote || 'Damage found' : 'Matches pickup photos', color: damage ? colors.warning : green },
         { label: 'Damage deductions', value: rs(damage) },
         ...(late ? [{ label: 'Late fee', value: rs(late) }] : []),
       ];
@@ -249,6 +254,7 @@ export default function RentalDetailScreen() {
   const { rentalId } = useLocalSearchParams<{ rentalId: string }>();
   const insets = useEdges();
   const { user } = useAuthContext();
+  const ready = useDeferredReady();
   const { data: rental, isLoading, isError, refetch } = useRental(rentalId ?? '');
   const act = useRentalActions();
   const [rating, setRating] = useState<Rental | null>(null);
@@ -259,12 +265,13 @@ export default function RentalDetailScreen() {
       <DetailHeader title="Rental details" />
     </View>
   );
-  if (isLoading || isError || !rental) {
+  if (!ready || isLoading || isError || !rental) {
+    const showSkeleton = !ready || isLoading;
     return (
       <View style={[s.screen, { paddingTop: insets.top }]}>
         <View style={s.content}>
           {nav}
-          {isLoading ? <LoadingState /> : <ErrorState onRetry={() => refetch()} />}
+          {showSkeleton ? <RentalDetailSkeleton /> : <ErrorState onRetry={() => refetch()} />}
         </View>
       </View>
     );
@@ -354,13 +361,19 @@ export default function RentalDetailScreen() {
           </View>
           <Text style={s.headline}>{headline}</Text>
           {phase === 'confirmed' ? (
-            <View style={[s.well, s.spread]}>
+            <Pressable
+              feel="card"
+              onPress={() => router.push(ROUTES.PICKUP_CODE(rental.id))}
+              style={[s.well, s.spread, { minHeight: z(56), borderWidth: 1, borderColor: ink }]}
+              accessibilityRole="button"
+              accessibilityLabel={`Show pickup code ${pickupCode(rental)} full screen`}
+            >
               <View style={{ flexShrink: 1, gap: z(2) }}>
-                <Text style={s.codeLabel}>Pickup code</Text>
-                <Text style={s.codeHint}>Show with CNIC at counter</Text>
+                <Text style={[s.codeLabel, { color: ink }]}>Pickup code</Text>
+                <Text style={[s.codeHint, { color: ink }]}>Tap to enlarge · Show with CNIC</Text>
               </View>
-              <Text style={s.code}>{pickupCode(rental)}</Text>
-            </View>
+              <Text style={[s.code, { color: ink }]}>{pickupCode(rental)}</Text>
+            </Pressable>
           ) : null}
           {note ? (
             <View style={s.well}>
@@ -370,20 +383,31 @@ export default function RentalDetailScreen() {
           <Timeline steps={track} />
         </View>
 
-        <View style={[s.card, { gap: z(12) }]}>
-          <Text style={s.heading}>Summary</Text>
-          {rows.map((row) => (
-            <View key={row.label} style={s.spread}>
-              <Text style={s.rowLabel}>{row.label}</Text>
-              <Text style={[s.rowValue, row.color ? { color: row.color } : null]}>{row.value}</Text>
+        {phase === 'pending' || phase === 'confirmed' || phase === 'out' || phase === 'overdue' ? (
+          <MoneyBreakdown
+            rentLabel={`Rent (${dateRange(rental)})`}
+            rentTotal={rental.rentalCharge + rental.fees}
+            depositAmount={rental.depositHold}
+            damageFee={rental.listing?.damageFeeFixed ?? 0}
+            totalLabel={total.label}
+            totalDue={rental.rentalCharge + rental.fees + (phase === 'pending' || phase === 'confirmed' ? rental.depositHold : 0)}
+          />
+        ) : (
+          <View style={[s.card, { gap: z(12) }]}>
+            <Text style={s.heading}>Summary</Text>
+            {rows.map((row) => (
+              <View key={row.label} style={s.spread}>
+                <Text style={s.rowLabel}>{row.label}</Text>
+                <Text style={[s.rowValue, row.color ? { color: row.color } : null]}>{row.value}</Text>
+              </View>
+            ))}
+            <View style={s.rule} />
+            <View style={s.spread}>
+              <Text style={s.heading}>{total.label}</Text>
+              <Text style={[s.total, total.color ? { color: total.color } : null]}>{total.value}</Text>
             </View>
-          ))}
-          <View style={s.rule} />
-          <View style={s.spread}>
-            <Text style={s.heading}>{total.label}</Text>
-            <Text style={[s.total, total.color ? { color: total.color } : null]}>{total.value}</Text>
           </View>
-        </View>
+        )}
       </ScrollView>
 
       <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, z(32)) }]}>
@@ -403,8 +427,9 @@ export default function RentalDetailScreen() {
 const card = {
   padding: 16,
   borderRadius: 16,
-  backgroundColor: '#FFFFFF',
-  boxShadow: '0px 4px 14px rgba(15,23,42,0.05)',
+  backgroundColor: colors.surface,
+  borderWidth: 1,
+  borderColor: line,
 };
 
 const s = createStyles({
@@ -418,11 +443,10 @@ const s = createStyles({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: line,
-    backgroundColor: '#FFFFFF',
-    boxShadow: '0px 2px 8px rgba(15,23,42,0.04)',
+    backgroundColor: colors.surface,
   },
   name: { fontFamily: font.bold, fontSize: 16, color: ink },
-  units: { fontFamily: font.medium, fontSize: 13, color: '#374151' },
+  units: { fontFamily: font.medium, fontSize: 13, color: colors.textSecondary },
   specs: { fontFamily: font.regular, fontSize: 12, color: muted },
   chevron: { width: 28, height: 28, borderRadius: 14, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' },
   card,
@@ -439,6 +463,6 @@ const s = createStyles({
   rowValue: { flexShrink: 1, fontFamily: font.semiBold, fontSize: 13, color: ink, textAlign: 'right' },
   rule: { height: 1, backgroundColor: line },
   total: { fontFamily: font.bold, fontSize: 15, color: ink },
-  bar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: '#FFFFFF' },
+  bar: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: line, backgroundColor: colors.surface },
   barRow: { flexDirection: 'row', gap: 10, width: '100%', maxWidth: 520, alignSelf: 'center' },
 });

@@ -7,7 +7,9 @@ import { Info, Labelled, ModalSheet } from './ModalSheet';
 import { agreementNumber, clockOf, addDays, dateRange, extensionCost, notesOf, rentalDays, shortDate } from './view';
 import { useUpdateRental } from '../../hooks/useRentals';
 import { useToast } from '../../providers/ToastProvider';
+import { COPY } from '../../constants/copy';
 import type { Rental } from '../../types/rental';
+import { colors } from '../../theme/colors';
 
 const CANCEL_REASONS = ['Changed plans', 'Found another option', 'Dates no longer work', 'The price is too high'];
 
@@ -44,14 +46,14 @@ function Cancel({ rental, onClose }: { rental: Rental; onClose: () => void }) {
     <ModalSheet
       visible
       onClose={onClose}
-      title="Cancel rental request?"
-      sub="The shop will be notified and no charges apply."
+      title={COPY.rental.cancelTitle}
+      sub={COPY.rental.cancelBody}
       actions={[
-        { label: 'Keep request', kind: 'outline', onPress: onClose },
+        { label: COPY.rental.keepRental, kind: 'outline', onPress: onClose },
         {
-          label: 'Cancel request',
+          label: COPY.rental.cancelRental,
           kind: 'danger',
-          onPress: () => save({ status: 'cancelled', acceptedTermsSnapshot: { ...notesOf(rental), cancelReason: reason } }, 'Request cancelled'),
+          onPress: () => save({ status: 'cancelled', acceptedTermsSnapshot: { ...notesOf(rental), cancelReason: reason } }, 'Rental cancelled'),
         },
       ]}
     >
@@ -98,9 +100,9 @@ function Extend({ rental, onClose }: { rental: Rental; onClose: () => void }) {
       <Info
         rows={[
           { label: 'Current return', value: at(due) },
-          { label: `Additional rent (${plural(days, 'day')} × ${rental.quantity ?? 1})`, value: `+${rs(extensionCost(rental, days))}`, color: '#1D4ED8' },
+          { label: `Additional rent (${plural(days, 'day')} × ${rental.quantity ?? 1})`, value: `+${rs(extensionCost(rental, days))}`, color: colors.accent },
         ]}
-        total={{ label: 'Deposit held', value: `${rs(rental.depositHold)} (Unchanged)` }}
+        total={{ label: COPY.listing.refundableDeposit, value: `${rs(rental.depositHold)} (kept until return)` }}
       />
     </ModalSheet>
   );
@@ -114,21 +116,21 @@ function Agreement({ rental, onClose }: { rental: Rental; onClose: () => void })
     { label: 'Item', value: itemOf(rental) },
     { label: 'Period', value: `${dateRange(rental)} (${plural(rentalDays(rental), 'day')})` },
     { label: 'Rent total', value: rs(rental.rentalCharge + rental.fees) },
-    { label: 'Damage cap', value: rs(cap) },
+    { label: COPY.listing.damageFeeIfDamaged, value: rs(cap) },
   ];
-  const total = { label: 'Refundable deposit', value: rs(rental.depositHold) };
+  const total = { label: COPY.listing.refundableDeposit, value: rs(rental.depositHold) };
 
   const save = () => {
     const message = [`Rent IT rental agreement ${number}`, ...[...rows, total].map((r) => `${r.label}: ${r.value}`)].join('\n');
-    Share.share({ message }).catch(() => showToast('Could not share the agreement here', 'error'));
+    Share.share({ message }).catch(() => showToast(COPY.rental.agreementShareError, 'error'));
   };
 
   return (
     <ModalSheet
       visible
       onClose={onClose}
-      title="Rental agreement"
-      sub={`Agreement ${number} · Cash or bank transfer settled directly.`}
+      title={COPY.rental.agreementTitle}
+      sub={`Agreement ${number}. Settle payment in cash or bank transfer.`}
       actions={[
         { label: 'Close', kind: 'outline', onPress: onClose },
         { label: 'Save copy', kind: 'primary', onPress: save },

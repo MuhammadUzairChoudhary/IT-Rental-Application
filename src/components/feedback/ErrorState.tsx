@@ -10,13 +10,17 @@ import { z } from '../../theme/scale';
 interface ErrorStateProps {
   title?: string;
   message?: string;
+  offline?: boolean;
   onRetry?: () => void;
   testID?: string;
 }
 
 export function ErrorState({
-  title = "We couldn't load this content",
-  message = 'Your data is safe. Check your connection and try again.',
+  offline = false,
+  title = offline ? "You're offline" : "We couldn't load this content",
+  message = offline
+    ? 'Connect to Wi-Fi or mobile data, then tap Retry.'
+    : 'Something went wrong loading this screen. Check your connection and try again.',
   onRetry,
   testID,
 }: ErrorStateProps) {
@@ -26,20 +30,25 @@ export function ErrorState({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: z(spacing.xxxxl),
+    paddingHorizontal: z(spacing.xxl),
+    paddingVertical: z(spacing.xxl),
     gap: z(spacing.md),
   };
 
   return (
     <View style={containerStyle} testID={testID} accessibilityRole="alert">
-      <Ionicons name="alert-circle-outline" size={z(48)} color={colors.error} />
-      <AppText variant="titleMedium" color="error" align="center">
+      <Ionicons
+        name={offline ? 'cloud-offline-outline' : 'alert-circle-outline'}
+        size={z(48)}
+        color={offline ? colors.warning : colors.error}
+      />
+      <AppText variant="heading" color={offline ? 'textPrimary' : 'error'} align="center">
         {title}
       </AppText>
-      <AppText variant="bodyMedium" color="textSecondary" align="center">
+      <AppText variant="secondary" color="textSecondary" align="center">
         {message}
       </AppText>
-      {onRetry && <AppButton title="Try Again" onPress={onRetry} variant="secondary" size="medium" />}
+      {onRetry && <AppButton title="Retry" onPress={onRetry} variant="secondary" size="large" />}
     </View>
   );
 }

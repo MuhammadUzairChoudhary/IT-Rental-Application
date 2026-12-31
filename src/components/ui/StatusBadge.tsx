@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, type ViewStyle } from 'react-native';
 import { typography } from '../../theme/typography';
+import { colors } from '../../theme/colors';
 import { spacing, radius } from '../../theme/spacing';
 import type { RentalStatusVariant } from '../../types/rental';
 import { z, zs } from '../../theme/scale';
@@ -14,12 +15,12 @@ interface StatusBadgeProps {
 }
 
 const STATUS_COLORS: Record<BadgeVariant, { bg: string; text: string; dot: string }> = {
-  pending: { bg: '#FEF3C7', text: '#B45309', dot: '#B45309' },
-  info: { bg: '#EFF6FF', text: '#2563EB', dot: '#2563EB' },
-  warning: { bg: '#FEF3C7', text: '#B45309', dot: '#B45309' },
-  success: { bg: '#ECFDF5', text: '#059669', dot: '#059669' },
-  error: { bg: '#FEE2E2', text: '#DC2626', dot: '#DC2626' },
-  neutral: { bg: '#F4F6F8', text: '#475569', dot: '#475569' },
+  pending: { bg: colors.warningSubtle, text: colors.warning, dot: colors.warning },
+  info: { bg: colors.infoSubtle, text: colors.info, dot: colors.info },
+  warning: { bg: colors.warningSubtle, text: colors.warning, dot: colors.warning },
+  success: { bg: colors.successSubtle, text: colors.success, dot: colors.success },
+  error: { bg: colors.errorSubtle, text: colors.error, dot: colors.error },
+  neutral: { bg: colors.surfaceSunken, text: colors.textSecondary, dot: colors.iconSecondary },
 };
 
 export function StatusBadge({ label, variant = 'neutral', testID }: StatusBadgeProps) {
@@ -46,7 +47,7 @@ export function StatusBadge({ label, variant = 'neutral', testID }: StatusBadgeP
           backgroundColor: colors_.dot,
         }}
       />
-      <Text style={[zs(typography.labelMedium), { color: colors_.text }]}>{label}</Text>
+      <Text style={[zs(typography.caption), { color: colors_.text }]}>{label}</Text>
     </View>
   );
 }

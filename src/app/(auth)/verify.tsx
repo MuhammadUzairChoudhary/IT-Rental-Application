@@ -7,6 +7,7 @@ import { AppButton } from '../../components/ui/AppButton';
 import { TextInput } from '../../components/ui/TextInput';
 import { spacing } from '../../theme/spacing';
 import { ROUTES } from '../../constants/routes';
+import { COPY } from '../../constants/copy';
 import { z } from '../../theme/scale';
 
 export default function VerifyScreen() {
@@ -26,14 +27,14 @@ export default function VerifyScreen() {
           gap: z(spacing.lg),
         }}
       >
-        <AppText variant="displayMedium">Check your email</AppText>
-        <AppText variant="bodyLarge" color="textSecondary">
+        <AppText variant="display">Check your email</AppText>
+        <AppText variant="body" color="textSecondary">
           We've sent a verification code to your email address. Enter it below to verify your
           account.
         </AppText>
 
         <TextInput
-          label="Verification Code"
+          label="Code we sent you"
           value={code}
           onChangeText={setCode}
           keyboardType="number-pad"
@@ -41,10 +42,10 @@ export default function VerifyScreen() {
           maxLength={6}
         />
 
-        <AppButton title="Verify Email" onPress={handleVerify} variant="primary" fullWidth />
+        <AppButton title={COPY.auth.verifyEmail} onPress={handleVerify} variant="primary" fullWidth />
 
         <AppButton
-          title="Back to Sign In"
+          title="Back to sign in"
           onPress={() => router.push(ROUTES.AUTH.SIGN_IN)}
           variant="ghost"
           fullWidth

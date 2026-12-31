@@ -117,12 +117,12 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
     <BottomSheet ref={ref} testID={testID}>
       <ScrollView
         style={{ maxHeight: '80%' }}
-        contentContainerStyle={{ paddingBottom: z(spacing.xl), gap: z(spacing.xl) }}
+        contentContainerStyle={{ paddingBottom: z(spacing.lg), gap: z(spacing.lg) }}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <AppText variant="titleMedium">Filters</AppText>
+          <AppText variant="heading">Filters</AppText>
           {activeChips.length > 0 && (
             <AppButton
               title="Clear All"
@@ -155,18 +155,18 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
                   gap: z(6),
                   paddingHorizontal: z(12),
                   height: z(32),
-                  backgroundColor: colors.primary,
+                  backgroundColor: colors.accent,
                   borderRadius: z(9999),
                 }}
               >
                 <Text
                   style={{
-                    fontFamily: fontFamilies.spaceGrotesk.bold,
+                    fontFamily: fontFamilies.inter.bold,
                     fontSize: rf(z(10)),
                     lineHeight: rf(z(15)),
                     letterSpacing: 1,
                     textTransform: 'uppercase',
-                    color: colors.white,
+                    color: colors.surface,
                   }}
                 >
                   {chip.label}
@@ -183,7 +183,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
                       fontFamily: fontFamilies.inter.bold,
                       fontSize: rf(z(12)),
                       lineHeight: rf(z(15)),
-                      color: colors.white,
+                      color: colors.surface,
                     }}
                   >
                     ✕
@@ -198,7 +198,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
 
         {/* Sort */}
         <View style={{ gap: z(spacing.md) }}>
-          <AppText variant="labelLarge" color="textSecondary">
+          <AppText variant="button" color="textSecondary">
             Sort by
           </AppText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
@@ -217,7 +217,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
 
         {/* Price range */}
         <View style={{ gap: z(spacing.md) }}>
-          <AppText variant="labelLarge" color="textSecondary">
+          <AppText variant="button" color="textSecondary">
             Daily price
           </AppText>
           <View style={{ flexDirection: 'row', gap: z(spacing.md) }}>
@@ -236,7 +236,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
 
         {/* Max deposit */}
         <View style={{ gap: z(spacing.md) }}>
-          <AppText variant="labelLarge" color="textSecondary">
+          <AppText variant="button" color="textSecondary">
             Max deposit
           </AppText>
           <PriceInput
@@ -250,7 +250,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
 
         {/* Rating */}
         <View style={{ gap: z(spacing.md) }}>
-          <AppText variant="labelLarge" color="textSecondary">
+          <AppText variant="button" color="textSecondary">
             Minimum rating
           </AppText>
           <View style={{ flexDirection: 'row', gap: z(spacing.sm) }}>
@@ -288,7 +288,7 @@ export const FilterSheet = React.forwardRef<BottomSheetRef, FilterSheetProps>(fu
 
         {/* Condition */}
         <View style={{ gap: z(spacing.md) }}>
-          <AppText variant="labelLarge" color="textSecondary">
+          <AppText variant="button" color="textSecondary">
             Condition
           </AppText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: z(spacing.sm) }}>
@@ -355,7 +355,7 @@ function PriceInput({
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, gap: z(spacing.xs) }}>
-      <AppText variant="bodySmall" color="textTertiary">
+      <AppText variant="caption" color="textSecondary">
         {label}
       </AppText>
       <View
@@ -370,7 +370,7 @@ function PriceInput({
           height: z(44),
         }}
       >
-        <AppText variant="bodyMedium" color="textTertiary">
+        <AppText variant="secondary" color="textSecondary">
           Rs
         </AppText>
         <DollarInput value={value} onChange={onChange} />
@@ -384,7 +384,7 @@ function DollarInput({ value, onChange }: { value?: number; onChange: (val?: num
   const [text, setText] = React.useState(value ? String(value / 100) : '');
 
   return (
-    <AppText variant="bodyMedium" color="textPrimary" style={{ flex: 1, marginLeft: z(4) }}>
+    <AppText variant="secondary" color="textPrimary" style={{ flex: 1, marginLeft: z(4) }}>
       {text || 'Any'}
     </AppText>
   );

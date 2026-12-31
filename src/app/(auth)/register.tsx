@@ -59,20 +59,20 @@ export default function RegisterScreen() {
           }}
           keyboardShouldPersistTaps="handled"
         >
-          <AppText variant="displayMedium" style={{ marginBottom: z(spacing.sm) }}>
+          <AppText variant="display" style={{ marginBottom: z(spacing.sm) }}>
             Join RentIT
           </AppText>
           <AppText
-            variant="bodyLarge"
+            variant="body"
             color="textSecondary"
-            style={{ marginBottom: z(spacing.xxxxl) }}
+            style={{ marginBottom: z(spacing.xxxl) }}
           >
             Create an account to get started.
           </AppText>
 
           {error && (
             <AppText
-              variant="bodyMedium"
+              variant="secondary"
               color="error"
               style={{ marginBottom: z(spacing.md) }}
               accessibilityRole="alert"

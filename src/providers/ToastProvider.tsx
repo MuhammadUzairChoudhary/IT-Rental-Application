@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Animated, Text, View, type ViewStyle } from 'react-native';
 import { Tap as TouchableOpacity } from '../components/motion';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../features/market/Icon';
 import { useTheme } from '../theme/ThemeContext';
 import { typography } from '../theme/typography';
 import { spacing, radius } from '../theme/spacing';
@@ -99,15 +99,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(() => ({ showToast }), [showToast]);
 
-  const iconFor: Record<ToastType, keyof typeof Ionicons.glyphMap> = {
-    success: 'checkmark-circle',
-    error: 'alert-circle',
-    info: 'information-circle',
+  const iconFor: Record<ToastType, IconName> = {
+    success: 'check',
+    error: 'alert',
+    info: 'bell',
   };
   const tintFor: Record<ToastType, string> = {
     success: colors.success,
     error: colors.error,
-    info: colors.iceBlue,
+    info: colors.accent,
   };
 
   return (
@@ -130,12 +130,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             flexDirection: 'row',
             alignItems: 'center',
             gap: z(spacing.md),
-            backgroundColor: colors.carbon850,
+            backgroundColor: colors.surfaceSunken,
             borderRadius: z(radius.card),
             paddingHorizontal: z(spacing.lg),
             paddingVertical: z(spacing.md),
             borderWidth: 1,
-            borderColor: colors.graphite700,
+            borderColor: colors.textSecondary,
           };
 
           return (
@@ -160,11 +160,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
             >
-              <Ionicons name={iconFor[toast.type]} size={z(18)} color={tint} />
+              <Icon name={iconFor[toast.type]} box={18} color={tint} />
               <Text
                 style={[
-                  zs(typography.bodyMedium),
-                  { color: colors.titanium50, flex: 1 },
+                  zs(typography.secondary),
+                  { color: colors.surfaceSunken, flex: 1 },
                 ]}
               >
                 {toast.message}
@@ -182,8 +182,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 >
                   <Text
                     style={[
-                      zs(typography.labelMedium),
-                      { color: colors.accent, textTransform: 'uppercase' },
+                      zs(typography.caption),
+                      { color: colors.accent },
                     ]}
                   >
                     {toast.action.label}

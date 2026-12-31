@@ -25,6 +25,8 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
+        lazy: true,
+        freezeOnBlur: true,
       }}
     >
       <Tabs.Screen name="discover/index" options={{ title: 'Explore' }} />

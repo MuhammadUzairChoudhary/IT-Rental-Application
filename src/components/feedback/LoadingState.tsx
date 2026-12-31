@@ -18,7 +18,7 @@ export function LoadingState({ message, size = 'large', testID }: LoadingStatePr
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: z(spacing.xxxxl),
+    paddingHorizontal: z(spacing.xxxl),
     gap: z(spacing.md),
   };
 
@@ -29,9 +29,9 @@ export function LoadingState({ message, size = 'large', testID }: LoadingStatePr
       accessibilityLabel={message ?? 'Loading'}
       accessibilityRole="progressbar"
     >
-      <ActivityIndicator size={size} color={colors.primary} />
+      <ActivityIndicator size={size} color={colors.accent} />
       {message && (
-        <AppText variant="bodyMedium" color="textSecondary" align="center">
+        <AppText variant="secondary" color="textSecondary" align="center">
           {message}
         </AppText>
       )}

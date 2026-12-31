@@ -1,9 +1,10 @@
 import { GradeChip, StockBadge, Stars, RoundButton, rs } from '../../../features/market/ui';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { thumbnailUrl } from '../../../utils/image';
 import { Tap as Pressable } from '../../../components/motion';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Icon } from '../../../features/market/Icon';
 import { Categories, HomeLayout, SectionTitle, home, useHomeGrid } from '../../../features/home/ui';
 import { ob, font } from '../../../features/onboarding/ui';
@@ -18,7 +19,7 @@ import { createStyles, z } from '../../../theme/scale';
 import { shadows } from '../../../theme/figma';
 
 
-function Card({
+const Card = React.memo(function Card({
   listing,
   width,
   onPress,
@@ -30,7 +31,7 @@ function Card({
 }) {
   const name = listing.gearItem?.name ?? 'Equipment';
   const price = `${rs(listing.dailyPrice)}/day`;
-  const photo = listing.images?.[0]?.storagePath;
+  const photo = thumbnailUrl(listing.images?.[0]?.storagePath, 400);
   return (
     <Pressable feel="card"
       onPress={() => onPress(listing.id)}
@@ -40,9 +41,9 @@ function Card({
     >
       <View style={[local.photo, width ? local.gridPhoto : null, local.noPhoto]}>
         {photo ? (
-          <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" transition={120} />
         ) : (
-          <Ionicons name="image-outline" size={z(28)} color={ob.placeholder} />
+          <Icon name="camera" box={28} color={ob.placeholder} />
         )}
         <View style={local.badge}>
           <StockBadge plain listing={listing} />
@@ -63,7 +64,7 @@ function Card({
       </View>
     </Pressable>
   );
-}
+});
 
 function CardRow({
   title,
@@ -132,17 +133,33 @@ export default function DiscoverScreen() {
     router.push(ROUTES.LISTING(listingId));
   }, []);
 
+  const searchBar = (
+    <Pressable feel="card"
+      style={home.search}
+      onPress={() => router.push('/browse')}
+      accessibilityRole="search"
+      accessibilityLabel="Search"
+    >
+      <Icon name="magnifyingglass" box={18} color={ob.secondary} />
+      <Text style={[home.searchText, { color: ob.secondary }]}>Search laptops, projectors...</Text>
+    </Pressable>
+  );
+
   return (
-    <HomeLayout right={<RoundButton small icon="person" label="Profile" onPress={() => router.push('/account')} />}>
-      <Pressable feel="card"
-        style={home.search}
-        onPress={() => router.push('/browse')}
-        accessibilityRole="search"
-        accessibilityLabel="Search"
-      >
-        <Icon name="magnifyingglass" box={18} color={ob.secondary} />
-        <Text style={[home.searchText, { color: ob.secondary }]}>Search laptops, projectors...</Text>
-      </Pressable>
+    <HomeLayout
+      right={
+        <Pressable
+          onPress={() => router.push('/account')}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Profile"
+          style={{ width: z(36), height: z(36), alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 0 }}
+        >
+          <Icon name="person" box={22} color={ob.text} />
+        </Pressable>
+      }
+      stickyHeader={searchBar}
+    >
       <Categories large />
       {isError ? (
         <ErrorState onRetry={refetch} />

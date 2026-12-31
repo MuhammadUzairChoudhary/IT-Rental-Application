@@ -1,15 +1,15 @@
 import React, { useCallback, useRef } from 'react';
 import { View, Text, ActivityIndicator, type ViewStyle, type TextStyle } from 'react-native';
 import { fontFamilies } from '../../theme/typography';
-import { fill, glass, shadows } from '../../theme/figma';
-import { spacing } from '../../theme/spacing';
+import { colors } from '../../theme/colors';
+import { spacing, radius, touchSizes } from '../../theme/spacing';
 import { pressMotion } from '../../theme/motion';
 import { AlpinePressable, type HapticFeedback } from './AlpinePressable';
 import { haptics } from '../../services/feedback/haptics';
 import { z } from '../../theme/scale';
 
 export type AppButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'ghost';
-export type AppButtonSize = 'small' | 'medium' | 'large';
+export type AppButtonSize = 'compact' | 'small' | 'medium' | 'large';
 
 interface AppButtonProps {
   title: string;
@@ -60,25 +60,24 @@ export function AppButton({
   const submitGuard = useRef(false);
 
   const sizeConfig: Record<AppButtonSize, { minHeight: number; paddingHorizontal: number; fontSize: number; lineHeight: number }> = {
-    small: { minHeight: z(40), paddingHorizontal: z(16), fontSize: z(13), lineHeight: z(18) },
-    medium: { minHeight: z(48), paddingHorizontal: z(16), fontSize: z(15), lineHeight: z(20) },
-    large: { minHeight: z(48), paddingHorizontal: z(16), fontSize: z(15), lineHeight: z(20) },
+    compact: { minHeight: z(touchSizes.buttonCompact), paddingHorizontal: z(spacing.md), fontSize: z(14), lineHeight: z(18) },
+    small: { minHeight: z(touchSizes.buttonSmall), paddingHorizontal: z(spacing.lg), fontSize: z(14), lineHeight: z(18) },
+    medium: { minHeight: z(touchSizes.buttonMedium), paddingHorizontal: z(20), fontSize: z(16), lineHeight: z(20) },
+    large: { minHeight: z(touchSizes.buttonLarge), paddingHorizontal: z(spacing.xxl), fontSize: z(16), lineHeight: z(20) },
   };
 
-  // Figma "Button": Primary, Secondary, Tertiary and Ghost. Destructive is the
-  // confirm button of the design's dialog.
   const palette: Record<AppButtonVariant, VariantPalette> = {
-    primary: { bg: fill.primary.backgroundColor, pressedBg: '#1E40AF', text: '#FFFFFF', border: fill.primary.borderColor, spinner: '#FFFFFF' },
-    secondary: { bg: fill.secondary.backgroundColor, pressedBg: '#EFF6FF', text: '#1D4ED8', border: fill.secondary.borderColor, spinner: '#1D4ED8' },
-    tertiary: { bg: fill.tertiary.backgroundColor, pressedBg: '#DBEAFE', text: '#1D4ED8', border: fill.tertiary.borderColor, spinner: '#1D4ED8' },
-    ghost: { bg: fill.quiet.backgroundColor, pressedBg: '#F5F5F7', text: '#111113', border: fill.quiet.borderColor, spinner: '#111113' },
-    destructive: { bg: '#DC2626', pressedBg: '#B91C1C', text: '#FFFFFF', border: '#DC2626', spinner: '#FFFFFF' },
+    primary: { bg: colors.accent, pressedBg: colors.accentPressed, text: colors.textOnAccent, border: colors.accent, spinner: colors.iconOnAccent },
+    secondary: { bg: colors.surface, pressedBg: colors.surfaceSunken, text: colors.textPrimary, border: colors.borderStrong, spinner: colors.iconPrimary },
+    tertiary: { bg: 'transparent', pressedBg: colors.accentSubtle, text: colors.textAccent, spinner: colors.iconAccent },
+    ghost: { bg: 'transparent', pressedBg: colors.pressedOverlay, text: colors.textAccent, spinner: colors.iconAccent },
+    destructive: { bg: colors.error, pressedBg: colors.error, text: colors.onError, border: colors.error, spinner: colors.onError },
   };
   const effects: Record<AppButtonVariant, object> = {
-    primary: { ...shadows.primary, ...glass(10) },
-    secondary: { ...shadows.secondary, ...glass(10) },
+    primary: {},
+    secondary: {},
     tertiary: {},
-    ghost: { ...shadows.chip, ...glass(10) },
+    ghost: {},
     destructive: {},
   };
 
@@ -87,11 +86,10 @@ export function AppButton({
 
   // Disabled palettes — explicit colors so controls stay readable, never opacity-only.
   const disabledColors: VariantPalette = {
-    bg: '#F5F5F7',
-    pressedBg: '#F5F5F7',
-    text: '#8E8E93',
-    border: '#F5F5F7',
-    spinner: '#8E8E93',
+    bg: colors.surfaceSunken,
+    pressedBg: colors.surfaceSunken,
+    text: colors.textDisabled,
+    spinner: colors.iconDisabled,
   };
   // Loading keeps the active palette — the button stays visibly engaged while
   // submitting; only `disabled` mutes it.
@@ -121,20 +119,19 @@ export function AppButton({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: z(12),
+    borderRadius: z(radius.button),
     minHeight: config.minHeight,
     paddingHorizontal: config.paddingHorizontal,
     backgroundColor: colorsToUse.bg,
     borderWidth: colorsToUse.border ? 1 : 0,
     borderColor: colorsToUse.border,
+    maxWidth: z(touchSizes.formMaxWidth),
     ...(disabled ? {} : effects[variant]),
-    // Preserve the legacy stretch behaviour: buttons fill their column by
-    // default; `fullWidth` is a no-op in that case but still works in rows.
-    ...(fullWidth ? { width: '100%' } : {}),
+    ...(fullWidth ? { width: '100%', alignSelf: 'center' } : { minWidth: z(touchSizes.buttonMinWidth) }),
   };
 
   const labelStyle: TextStyle = {
-    fontFamily: variant === 'ghost' ? fontFamilies.inter.medium : variant === 'tertiary' ? fontFamilies.inter.semiBold : fontFamilies.inter.bold,
+    fontFamily: variant === 'ghost' ? fontFamilies.inter.semiBold : variant === 'tertiary' ? fontFamilies.inter.semiBold : fontFamilies.inter.bold,
     fontSize: config.fontSize,
     lineHeight: config.lineHeight,
     color: colorsToUse.text,
@@ -158,7 +155,7 @@ export function AppButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
-      hitSlopSize="sm"
+      hitSlopSize={size === 'compact' ? 'md' : 'sm'}
     >
       <ViewRow>
         {loading && <ActivityIndicator size="small" color={colorsToUse.spinner} />}

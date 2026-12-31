@@ -2,12 +2,13 @@ import React from 'react';
 import { View } from 'react-native';
 import { Tap as TouchableOpacity } from '../motion';
 import { useTheme } from '../../theme/ThemeContext';
+import { colors as staticColors } from '../../theme/colors';
 import { AppIcon } from './Icons';
 import { useToast } from '../../providers/ToastProvider';
 import { z } from '../../theme/scale';
 
 /** Matches the dashboard notification-bell red dot. */
-const NOTIFICATION_RED = '#EF4444';
+const NOTIFICATION_RED = staticColors.error;
 
 interface NotificationButtonProps {
   /** Override the default placeholder toast. */
@@ -41,7 +42,7 @@ export function NotificationButton({ onPress, testID }: NotificationButtonProps)
         borderRadius: z(10),
         borderWidth: 1,
         borderColor: colors.border,
-        backgroundColor: colors.surfaceElevated,
+        backgroundColor: colors.surfaceRaised,
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -59,7 +60,7 @@ export function NotificationButton({ onPress, testID }: NotificationButtonProps)
           borderRadius: z(9999),
           backgroundColor: NOTIFICATION_RED,
           borderWidth: 1,
-          borderColor: colors.surfaceElevated,
+          borderColor: colors.surfaceRaised,
           right: z(9),
           top: z(9),
         }}

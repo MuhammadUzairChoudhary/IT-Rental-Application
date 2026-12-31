@@ -34,13 +34,13 @@ export function OwnerSummaryCard({
           <Avatar uri={owner.avatarUrl} name={owner.fullName} size={compact ? 'sm' : 'md'} />
           <View style={{ flex: 1, gap: z(spacing.xs) }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
-              <AppText variant="titleSmall">{owner.fullName}</AppText>
+              <AppText variant="bodyStrong">{owner.fullName}</AppText>
               {isVerified && (
-                <Ionicons name="checkmark-circle" size={z(16)} color={colors.verified} />
+                <Ionicons name="checkmark-circle" size={z(16)} color={colors.success} />
               )}
             </View>
             {owner.location && (
-              <AppText variant="bodySmall" color="textSecondary">
+              <AppText variant="caption" color="textSecondary">
                 {owner.location}
               </AppText>
             )}
@@ -51,10 +51,10 @@ export function OwnerSummaryCard({
         {owner.ratingAverage !== null && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(spacing.sm) }}>
             <Ionicons name="star" size={z(14)} color={colors.accent} />
-            <AppText variant="bodyMedium" mono>
+            <AppText variant="secondary" mono>
               {owner.ratingAverage.toFixed(1)}
             </AppText>
-            <AppText variant="bodySmall" color="textTertiary">
+            <AppText variant="caption" color="textSecondary">
               ({owner.ratingCount} review{owner.ratingCount !== 1 ? 's' : ''})
             </AppText>
           </View>
@@ -62,7 +62,7 @@ export function OwnerSummaryCard({
 
         {/* Bio */}
         {owner.bio && !compact && (
-          <AppText variant="bodyMedium" color="textSecondary" numberOfLines={3}>
+          <AppText variant="secondary" color="textSecondary" numberOfLines={3}>
             {owner.bio}
           </AppText>
         )}

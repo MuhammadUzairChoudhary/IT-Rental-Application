@@ -1,10 +1,11 @@
 import { Fade, SlidingPill } from '../../components/motion';
 import React, { useRef, useState } from 'react';
-import { Image, Linking, ScrollView, Share, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Image, Linking, ScrollView, Share, Text, View, useWindowDimensions } from 'react-native';
 import { Tap as Pressable } from '../../components/motion';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../../features/market/Icon';
 import { useEdges } from '../../theme/edges';
+import { elevation } from '../../theme/elevation';
 import { useListing, useSavedListings, useSetSaved } from '../../hooks/useListings';
 import { useShopProfile } from '../../hooks/useProfile';
 import { useAuthContext } from '../../features/auth/AuthProvider';
@@ -17,14 +18,19 @@ import { ob, font } from '../../features/onboarding/ui';
 import { GradeChip, PrimaryButton, RoundButton, StockBadge, Stars, goBack, green, page, rs, shadow } from '../../features/market/ui';
 import { maxWidthFor } from '../../components/layout/pageLayout';
 import { ErrorState } from '../../components/feedback/ErrorState';
+import { ListingDetailSkeleton } from '../../components/feedback/ScreenSkeletons';
+import { useDeferredReady } from '../../hooks/useDeferredReady';
+import { MoneyBreakdown } from '../../components/ui/MoneyBreakdown';
 import type { PendingAuthIntent } from '../../types/auth-intent';
 import { createStyles, z } from '../../theme/scale';
-import { fill } from '../../theme/figma';
+import { fill, glass } from '../../theme/figma';
+import { colors } from '../../theme/colors';
 
 export default function ListingDetailScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
   const insets = useEdges();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const ready = useDeferredReady();
   const { data: listing, isLoading, isError, refetch } = useListing(listingId ?? '');
   const { data: shop } = useShopProfile(listing?.ownerId ?? '');
   const { user, isAuthenticated, setPendingAction } = useAuthContext();
@@ -34,19 +40,25 @@ export default function ListingDetailScreen() {
   const setSaved = useSetSaved(savedUser);
   const [photoIndex, setPhotoIndex] = useState(0);
   const scroller = useRef<ScrollView>(null);
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   // The page is at most 900 wide on a PC, so photos are sized to the page.
   const pageWidth = Math.min(windowWidth, maxWidthFor('listing/') ?? windowWidth);
   const photoHeight = windowWidth >= 700 ? Math.min(windowHeight * 0.55, 460) : pageWidth * 0.744;
 
-  if (isLoading || isError || !listing) {
+  if (!ready || isLoading || isError || !listing) {
+    const showSkeleton = !ready || isLoading;
     return (
       <View style={s.root}>
         <Stack.Screen options={{ headerShown: false }} />
-        <View style={[s.center, { paddingTop: insets.top }]}>
-          {isLoading ? <Text style={s.body}>Loading listing...</Text> : <ErrorState onRetry={() => refetch()} />}
-          {!isLoading ? <PrimaryButton title="Go back" onPress={goBack} /> : null}
-        </View>
+        {showSkeleton ? (
+          <ListingDetailSkeleton topInset={insets.top} />
+        ) : (
+          <View style={[s.center, { paddingTop: insets.top }]}>
+            <ErrorState onRetry={() => refetch()} />
+            <PrimaryButton title="Go back" onPress={goBack} />
+          </View>
+        )}
       </View>
     );
   }
@@ -96,20 +108,30 @@ export default function ListingDetailScreen() {
 
   const terms: [string, string][] = buying
     ? [
-        ['Security deposit', 'None for a purchase'],
-        ['Inspection', 'Check it at the shop before paying'],
-        ['Payment', 'At the shop'],
+        ['Deposit', 'None'],
+        ['Inspection', 'At shop before paying'],
+        ['Payment', 'Cash or transfer'],
       ]
     : [
-        ['Refundable security deposit', rs(listing.depositAmount)],
-        ['Fixed damage price', listing.damageFeeFixed ? `Up to ${rs(listing.damageFeeFixed)}` : 'Ask the shop'],
-        ['Late return fee', `${rs(lateFee)} a day`],
+        ['Refundable deposit', rs(listing.depositAmount)],
+        ['Damage fee', listing.damageFeeFixed ? `Up to ${rs(listing.damageFeeFixed)}` : 'Ask shop'],
+        ['Late fee', `${rs(lateFee)}/day`],
       ];
+
+  const headerBg = scrollY.interpolate({
+    inputRange: [Math.max(40, photoHeight - 100), Math.max(80, photoHeight - 40)],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
 
   return (
     <View style={s.root}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView contentContainerStyle={{ paddingBottom: z(98) + insets.bottom }}>
+      <Animated.ScrollView
+        scrollEventThrottle={16}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        contentContainerStyle={{ paddingBottom: z(98) + insets.bottom }}
+      >
         <View style={{ width: pageWidth, height: photoHeight, backgroundColor: ob.field }}>
           <ScrollView
             ref={scroller}
@@ -197,18 +219,30 @@ export default function ListingDetailScreen() {
                     {!buying ? <Text style={s.per}>/ day</Text> : null}
                   </View>
                   {canBuy && listing.creditPercent > 0 ? (
-                    <Text style={s.credit}>Rent credit applies if you decide to buy later</Text>
+                    <Text style={s.credit}>Rent credit applies</Text>
                   ) : null}
                 </View>
                 <View style={s.rule} />
-                <View style={{ gap: z(8) }}>
-                  {terms.map(([label, value]) => (
-                    <View key={label} style={s.spread}>
-                      <Text style={s.term}>{label}</Text>
-                      <Text style={s.value}>{value}</Text>
-                    </View>
-                  ))}
-                </View>
+                {buying ? (
+                  <View style={{ gap: z(8) }}>
+                    {terms.map(([label, value]) => (
+                      <View key={label} style={s.spread}>
+                        <Text style={s.term}>{label}</Text>
+                        <Text style={s.value}>{value}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : (
+                  <MoneyBreakdown
+                    rentLabel="1-day rent"
+                    rentTotal={listing.dailyPrice}
+                    depositAmount={listing.depositAmount}
+                    damageFee={listing.damageFeeFixed}
+                    totalLabel="Due at pickup (1 day)"
+                    totalDue={listing.dailyPrice + listing.depositAmount}
+                    style={{ padding: 0, borderWidth: 0 }}
+                  />
+                )}
               </View>
             </Fade>
           </View>
@@ -256,22 +290,32 @@ export default function ListingDetailScreen() {
             </Pressable>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
-      <View style={[s.top, { top: insets.top }]}>
+      <View style={[s.topBar, { paddingTop: insets.top }]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            s.topBarSolid,
+            { opacity: headerBg },
+          ]}
+        />
         <RoundButton icon="chevronLeft" label="Back" onPress={goBack} />
+        <Animated.Text style={[s.topBarTitle, { opacity: headerBg }]} numberOfLines={1}>
+          {gear?.name ?? 'Listing'}
+        </Animated.Text>
         <View style={s.row}>
           <RoundButton icon="share" label="Share listing" onPress={share} />
           <RoundButton icon={saved ? 'heartFill' : 'heart'} label={saved ? 'Remove from saved' : 'Save listing'} onPress={save} />
         </View>
       </View>
 
-      <View style={[s.bar, { paddingBottom: insets.bottom }]}>
-        <Fade id={buying ? 'buy' : 'rent'} style={{ flex: 1 }}>
-          <Text style={s.barPrice}>
-            {rs(price)}
-            {buying ? '' : '/day'}
-          </Text>
+      <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, z(12)) }]}>
+        <Fade id={buying ? 'buy' : 'rent'} style={{ flex: 1, gap: z(2) }}>
+          <View style={s.barPriceRow}>
+            <Text style={s.barPrice}>{rs(price)}</Text>
+            {!buying ? <Text style={s.barPer}>/ day</Text> : null}
+          </View>
           <Text style={s.barSub}>{buying ? 'Pay at the shop' : `Deposit ${rs(listing.depositAmount)}`}</Text>
         </Fade>
         <PrimaryButton
@@ -279,7 +323,7 @@ export default function ListingDetailScreen() {
           icon={mine || buying || free ? 'arrowRight' : undefined}
           disabled={!mine && !buying && !free}
           onPress={mine ? () => router.push(ROUTES.OWNER.EDIT_LISTING(listing.id)) : act}
-          style={{ width: z(200) }}
+          style={{ paddingHorizontal: z(20) }}
         />
       </View>
     </View>
@@ -290,6 +334,9 @@ const s = createStyles({
   root: { flex: 1, backgroundColor: page },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
   top: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
+  topBar: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 10, gap: 10 },
+  topBarSolid: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: ob.white, borderBottomWidth: 1, borderBottomColor: ob.border },
+  topBarTitle: { flex: 1, fontFamily: font.semiBold, fontSize: 15, color: ob.text, textAlign: 'left' },
   badge: { position: 'absolute', left: 16, bottom: 12 },
   counter: { position: 'absolute', right: 16, bottom: 12, paddingHorizontal: 10, height: 24, borderRadius: 999, justifyContent: 'center', backgroundColor: 'rgba(17,17,19,0.6)' },
   counterText: { fontFamily: font.bold, fontSize: 11, color: ob.white },
@@ -313,7 +360,7 @@ const s = createStyles({
   specValue: { fontFamily: font.medium, fontSize: 13, lineHeight: 16, color: ob.text },
   credit: { lineHeight: 15, fontFamily: font.medium, fontSize: 12, color: green },
   rule: { height: 1, backgroundColor: ob.border },
-  body: { fontFamily: font.regular, fontSize: 13, lineHeight: 19, color: ob.secondary },
+  body: { fontFamily: font.regular, fontSize: 16, lineHeight: 24, color: ob.secondary, maxWidth: 520 },
   value: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 16, color: ob.text },
   heading: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 18, color: ob.text },
   shopName: { flex: 1, fontFamily: font.semiBold, fontSize: 16, lineHeight: 19, color: ob.text },
@@ -321,7 +368,26 @@ const s = createStyles({
   verifiedText: { fontFamily: font.semiBold, fontSize: 12, color: green },
   message: { height: 48, borderRadius: 12, ...fill.tertiary, alignItems: 'center', justifyContent: 'center' },
   messageText: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 20, color: ob.blue },
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 12, backgroundColor: ob.white, borderTopWidth: 1, borderTopColor: ob.border },
-  barPrice: { fontFamily: font.bold, fontSize: 18, lineHeight: 22, color: ob.text },
-  barSub: { fontFamily: font.regular, fontSize: 12, lineHeight: 15, marginTop: 2, color: ob.secondary },
+  bar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    backgroundColor: colors.surfaceRaised,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+    ...elevation.level2,
+  },
+  barPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  barPrice: { fontFamily: font.bold, fontSize: 18, lineHeight: 22, color: ob.text, fontVariant: ['tabular-nums'] },
+  barPer: { fontFamily: font.medium, fontSize: 14, lineHeight: 18, color: colors.textSecondary },
+  barSub: { fontFamily: font.regular, fontSize: 12, lineHeight: 15, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
 });

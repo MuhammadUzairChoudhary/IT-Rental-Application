@@ -55,28 +55,35 @@ const timing = (value: Animated.Value, toValue: number, duration: number) =>
     useNativeDriver: native,
   });
 
+const pressTiming = (value: Animated.Value, toValue: number) =>
+  Animated.timing(value, {
+    toValue,
+    duration: reduced ? 0 : 80,
+    easing: Easing.out(Easing.cubic),
+    useNativeDriver: native,
+  });
+
 // ─── Taps ──────────────────────────────────────────────────────────────────
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /**
- * How something answers a touch, by what kind of thing it is:
- * - button: a filled action presses in slightly and dims
- * - icon: a small round control shrinks well down and bounces back
- * - card: a large surface eases back gently
- * - chip: a pill, tile or tag gives a quick, springy squeeze
- * - row: a line in a list is shaded, and does not move
- * - link: text, or one side of a switch, just fades
+ * Centralized press feedback for all tappable elements:
+ * - tab: nav tabs — no press animation (instant active state)
+ * - card / chip / row / icon: soft pressed overlay (Android ripple), no scaling
+ * - link: subtle fade, no scaling
+ * - button: pressed color/overlay change with at most 0.98 scale over 80ms ease-out
  */
-export type Feel = 'button' | 'icon' | 'card' | 'chip' | 'row' | 'link';
+export type Feel = 'button' | 'icon' | 'card' | 'chip' | 'row' | 'link' | 'tab';
 
-const FEEL: Record<Feel, { scale: number; fade: number; shade: number; speed: 'quick' | 'soft' }> = {
-  button: { scale: 0.97, fade: 0.88, shade: 0, speed: 'quick' },
-  icon: { scale: 0.84, fade: 1, shade: 0, speed: 'quick' },
-  card: { scale: 0.975, fade: 1, shade: 0, speed: 'soft' },
-  chip: { scale: 0.92, fade: 1, shade: 0, speed: 'quick' },
-  row: { scale: 1, fade: 1, shade: 1, speed: 'quick' },
-  link: { scale: 1, fade: 0.45, shade: 0, speed: 'quick' },
+const FEEL: Record<Feel, { scale: number; fade: number; shade: number }> = {
+  button: { scale: 0.98, fade: 0.9, shade: 1 },
+  icon: { scale: 1, fade: 1, shade: 1 },
+  card: { scale: 1, fade: 1, shade: 1 },
+  chip: { scale: 1, fade: 1, shade: 1 },
+  row: { scale: 1, fade: 1, shade: 1 },
+  link: { scale: 1, fade: 0.65, shade: 0 },
+  tab: { scale: 1, fade: 1, shade: 0 },
 };
 
 type TapProps = PressableProps & {
@@ -89,14 +96,14 @@ type TapProps = PressableProps & {
 
 /** A Pressable that answers the finger according to its `feel`. */
 export const Tap = React.forwardRef<View, TapProps>(function Tap(
-  { still, feel = 'button', style, children, onPressIn, onPressOut, activeOpacity, ...rest },
+  { still, feel = 'button', style, children, onPressIn, onPressOut, onTouchCancel, activeOpacity, ...rest },
   ref,
 ) {
   const held = useRef(new Animated.Value(0)).current;
   const [pressed, setPressed] = useState(false);
   const resolved = typeof style === 'function' ? style({ pressed, hovered: false } as never) : style;
-  const moves = !still && !rest.disabled;
-  const { scale, fade, shade, speed } = FEEL[feel];
+  const moves = !still && !rest.disabled && feel !== 'tab';
+  const { scale, fade, shade } = FEEL[feel];
   const between = (to: number) => held.interpolate({ inputRange: [0, 1], outputRange: [1, to] });
 
   const answer = [
@@ -104,22 +111,42 @@ export const Tap = React.forwardRef<View, TapProps>(function Tap(
     fade !== 1 ? { opacity: between(fade) } : null,
   ];
 
+  const baseRadius = StyleSheet.flatten(resolved)?.borderRadius;
+
   return (
     <AnimatedPressable
       ref={ref}
+      unstable_pressDelay={90}
       {...rest}
-      onPressIn={(event) => {
-        setPressed(true);
-        // Shading and fading appear at once; movement springs.
-        if (moves) (scale === 1 ? timing(held, 1, 60) : spring(held, 1, 'quick')).start();
-        onPressIn?.(event);
-      }}
-      onPressOut={(event) => {
+      android_ripple={
+        shade && moves && Platform.OS === 'android'
+          ? { color: 'rgba(17,17,19,0.08)', foreground: true, borderless: false }
+          : rest.android_ripple
+      }
+      onPressIn={
+        rest.disabled
+          ? undefined
+          : (event) => {
+              setPressed(true);
+              if (moves) pressTiming(held, 1).start();
+              onPressIn?.(event);
+            }
+      }
+      onPressOut={
+        rest.disabled
+          ? undefined
+          : (event) => {
+              setPressed(false);
+              if (moves) pressTiming(held, 0).start();
+              onPressOut?.(event);
+            }
+      }
+      onTouchCancel={(event) => {
         setPressed(false);
-        if (moves) (scale === 1 ? timing(held, 0, 220) : spring(held, 0, speed)).start();
-        onPressOut?.(event);
+        if (moves) pressTiming(held, 0).start();
+        onTouchCancel?.(event);
       }}
-      style={moves ? [resolved, ...answer] : resolved}
+      style={[{ overflow: 'hidden' }, moves ? [resolved, ...answer] : resolved]}
     >
       {shade && moves && typeof children !== 'function' ? (
         <>
@@ -128,8 +155,8 @@ export const Tap = React.forwardRef<View, TapProps>(function Tap(
             style={[
               StyleSheet.absoluteFill,
               {
-                backgroundColor: 'rgba(17,17,19,0.07)',
-                borderRadius: StyleSheet.flatten(resolved)?.borderRadius,
+                backgroundColor: 'rgba(17,17,19,0.06)',
+                borderRadius: baseRadius,
                 opacity: held,
               },
             ]}

@@ -5,6 +5,7 @@ import { spacing, radius } from '../../theme/spacing';
 import { AppText } from './AppText';
 import type { AvailabilityStatus } from '../../types/listing';
 import { z } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 interface AvailabilityBadgeProps {
   status: AvailabilityStatus;
@@ -12,9 +13,9 @@ interface AvailabilityBadgeProps {
 }
 
 const STATUS_CONFIG: Record<AvailabilityStatus, { label: string; bg: string; dot: string }> = {
-  available: { label: 'Available', bg: '#E7F4EC', dot: '#1E7A46' },
-  unavailable: { label: 'Unavailable', bg: '#FDECEA', dot: '#B3261E' },
-  booked: { label: 'Booked', bg: '#FDF1DC', dot: '#8A5A00' },
+  available: { label: 'Available', bg: colors.successSubtle, dot: colors.success },
+  unavailable: { label: 'Unavailable', bg: colors.errorSubtle, dot: colors.error },
+  booked: { label: 'Booked', bg: colors.warningSubtle, dot: colors.warning },
 };
 
 export function AvailabilityBadge({ status, testID }: AvailabilityBadgeProps) {
@@ -41,7 +42,7 @@ export function AvailabilityBadge({ status, testID }: AvailabilityBadgeProps) {
           backgroundColor: config.dot,
         }}
       />
-      <AppText variant="labelMedium" style={{ color: config.dot }}>
+      <AppText variant="caption" style={{ color: config.dot }}>
         {config.label}
       </AppText>
     </View>

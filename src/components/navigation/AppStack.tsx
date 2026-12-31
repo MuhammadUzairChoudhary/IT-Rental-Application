@@ -11,6 +11,7 @@ import { Animated, Easing, PanResponder, Platform, StyleSheet, useWindowDimensio
 import { createNavigatorFactory } from '@react-navigation/native';
 import { withLayoutContext } from 'expo-router';
 import { DURATION, usePages } from './pages';
+import { colors } from '../../theme/colors';
 
 /** How far the page underneath is pushed to the left, as a share of the width. */
 const UNDER = -0.28;
@@ -119,7 +120,7 @@ function PhoneStack(props: any) {
 
 const styles = StyleSheet.create({
   stack: { flex: 1, overflow: 'hidden' },
-  dim: { backgroundColor: '#000' },
+  dim: { backgroundColor: colors.textPrimary },
 });
 
 export const Stack = withLayoutContext(createNavigatorFactory(PhoneStack)().Navigator);

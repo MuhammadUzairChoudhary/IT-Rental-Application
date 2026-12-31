@@ -13,6 +13,7 @@ import { ink } from '../../features/rentals/ui';
 import { useUserRentals } from '../../hooks/useRentals';
 import { ROUTES } from '../../constants/routes';
 import { createStyles } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 const TABS: { key: PaymentTab; label: string }[] = [
   { key: 'receivables', label: 'Receivables' },
@@ -26,9 +27,9 @@ const TOTALS: Record<PaymentTab, string> = {
   completed: 'Total completed',
 };
 
-const green = { color: '#15803D', background: '#F0FDF4' };
-const orange = { color: '#B45309', background: '#FFFBEB' };
-const grey = { color: '#64748B', background: '#F1F5F9' };
+const green = { color: colors.success, background: colors.successSubtle };
+const orange = { color: colors.warning, background: colors.warningSubtle };
+const grey = { color: colors.textSecondary, background: colors.surfaceSunken };
 const STATUS: Record<PaymentStatus, { color: string; background: string }> = {
   'Deposit back': orange,
   'To pay': orange,
@@ -83,7 +84,7 @@ export default function PaymentsScreen() {
 }
 
 const s = createStyles({
-  summary: { paddingHorizontal: 16, paddingVertical: 14, gap: 3, borderRadius: 16, backgroundColor: '#EFF6FF' },
+  summary: { paddingHorizontal: 16, paddingVertical: 14, gap: 3, borderRadius: 16, backgroundColor: colors.accentSubtle },
   summaryLabel: { fontFamily: font.medium, fontSize: 12, color: slate },
   total: { fontFamily: font.bold, fontSize: 22, color: ink },
   empty: { fontFamily: font.regular, fontSize: 13, color: slate, textAlign: 'center', paddingVertical: 24 },

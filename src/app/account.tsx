@@ -21,6 +21,7 @@ import { getAnalyticsService } from '../services/analytics';
 import { ROUTES } from '../constants/routes';
 import { createStyles } from '../theme/scale';
 import { shadows } from '../theme/figma';
+import { colors } from '../theme/colors';
 
 function Row({ icon, label, value, onPress }: { icon: IconName; label: string; value?: string; onPress: () => void }) {
   return (
@@ -30,7 +31,7 @@ function Row({ icon, label, value, onPress }: { icon: IconName; label: string; v
       </View>
       <Text style={s.label}>{label}</Text>
       {value ? <Text style={s.value}>{value}</Text> : null}
-      <Icon name="chevronRight" box={14} color="#94A3B8" />
+      <Icon name="chevronRight" box={14} color={colors.border} />
     </Pressable>
   );
 }
@@ -183,22 +184,22 @@ export default function AccountScreen() {
 const s = createStyles({
   content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, gap: 16 },
   title: { fontFamily: font.bold, fontSize: 24, color: ink },
-  identity: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', ...shadows.panel },
-  avatar: { width: 48, height: 48, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF6FF' },
-  initials: { fontFamily: font.bold, fontSize: 16, color: '#1D4ED8' },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: colors.surface, ...shadows.panel },
+  avatar: { width: 48, height: 48, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSubtle },
+  initials: { fontFamily: font.bold, fontSize: 16, color: colors.accent },
   who: { flex: 1, minWidth: 0, gap: 3 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { flexShrink: 1, fontFamily: font.bold, fontSize: 16, color: ink },
-  verified: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 16, backgroundColor: '#ECFDF5' },
+  verified: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 16, backgroundColor: colors.successSubtle },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: green },
   verifiedText: { fontFamily: font.bold, fontSize: 11, lineHeight: 16, color: green },
   contact: { fontFamily: font.regular, fontSize: 12, color: muted },
-  open: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F6F9' },
-  group: { paddingHorizontal: 14, paddingVertical: 2, borderRadius: 16, backgroundColor: '#FFFFFF', ...shadows.panel },
+  open: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSunken },
+  group: { paddingHorizontal: 14, paddingVertical: 2, borderRadius: 16, backgroundColor: colors.surface, ...shadows.panel },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
-  tile: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F6F9' },
+  tile: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSunken },
   label: { flex: 1, fontFamily: font.medium, fontSize: 14, color: ink },
   value: { fontFamily: font.regular, fontSize: 12.5, color: muted },
-  logOut: { color: '#DC2626' },
-  divider: { height: 1, backgroundColor: '#F1F3F6' },
+  logOut: { color: colors.error },
+  divider: { height: 1, backgroundColor: colors.surfaceSunken },
 });

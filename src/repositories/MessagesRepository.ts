@@ -102,6 +102,7 @@ export class MockMessagesRepository implements MessagesRepository {
       conversations.push({
         rentalId: rental.id,
         otherParty,
+        otherPartyRole: isRenter ? 'lender' : 'renter',
         listingName: rental.listing?.gearItem?.name ?? 'Rental',
         listingImageUrl: rental.listing?.images?.[0]?.storagePath ?? null,
         status: rental.status,
@@ -223,6 +224,7 @@ export class SupabaseMessagesRepository implements MessagesRepository {
       conversations.push({
         rentalId: rental.id,
         otherParty,
+        otherPartyRole: isRenter ? 'lender' : 'renter',
         listingName: rental.listing?.gearItem?.name ?? 'Rental',
         listingImageUrl: rental.listing?.images?.[0]?.storagePath ?? null,
         status: rental.status,

@@ -4,15 +4,16 @@ import { Tap as Pressable } from '../motion';
 import { Icon } from '../../features/market/Icon';
 import { fontFamilies } from '../../theme/typography';
 import { createStyles } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 const font = fontFamilies.inter;
 const ob = {
-  blue: '#1D4ED8',
-  soft: '#EFF6FF',
-  text: '#111113',
-  secondary: '#63636B',
-  field: '#F5F5F7',
-  white: '#FFFFFF',
+  blue: colors.accent,
+  soft: colors.accentSubtle,
+  text: colors.textPrimary,
+  secondary: colors.textSecondary,
+  field: colors.surfaceSunken,
+  white: colors.surface,
 } as const;
 
 const MONTHS = [
@@ -134,7 +135,7 @@ const styles = createStyles({
   between: { backgroundColor: ob.soft },
   picked: { backgroundColor: ob.blue },
   day: { fontFamily: font.medium, fontSize: 13, lineHeight: 16, color: ob.text },
-  past: { color: '#B8B8BF' },
+  past: { color: colors.border },
   betweenText: { fontFamily: font.semiBold, color: ob.blue },
   pickedText: { fontFamily: font.semiBold, color: ob.white },
 });

@@ -6,6 +6,7 @@ import { font } from '../../features/onboarding/ui';
 import { ink } from '../../features/rentals/ui';
 import { useNotificationStore, type NotificationKind } from '../../stores/useNotificationStore';
 import { createStyles } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 const SECTIONS: { title: string; rows: [NotificationKind, string, string][] }[] = [
   {
@@ -60,11 +61,11 @@ export default function NotificationSettingsScreen() {
 }
 
 const s = createStyles({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   words: { flex: 1, gap: 3 },
   title: { fontFamily: font.semiBold, fontSize: 15, color: ink },
   note: { fontFamily: font.regular, fontSize: 12, color: slate },
   track: { width: 46, height: 26, borderRadius: 13, padding: 3, alignItems: 'flex-start', backgroundColor: '#CBD5E1' },
-  trackOn: { alignItems: 'flex-end', backgroundColor: '#1D4ED8' },
-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
+  trackOn: { alignItems: 'flex-end', backgroundColor: colors.accent },
+  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.surface },
 });

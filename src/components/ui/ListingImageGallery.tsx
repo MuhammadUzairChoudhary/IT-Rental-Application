@@ -36,7 +36,7 @@ export function ListingImageGallery({
         }}
         testID={testID}
       >
-        <AppText variant="bodyMedium" color="textTertiary">
+        <AppText variant="secondary" color="textSecondary">
           {fallbackLabel}
         </AppText>
       </View>
@@ -94,7 +94,7 @@ export function ListingImageGallery({
                 width: z(8),
                 height: z(8),
                 borderRadius: z(4),
-                backgroundColor: index === activeIndex ? colors.primary : colors.graphite500,
+                backgroundColor: index === activeIndex ? colors.accent : colors.textSecondary,
               }}
             />
           ))}

@@ -35,7 +35,7 @@ export function pageLayout({ route, children }: { route: { name: string }; child
 function Frame({ maxWidth, children }: { maxWidth: number; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flex: 1, alignItems: 'center', backgroundColor: colors.background }}>
+    <View style={{ flex: 1, alignItems: 'center', backgroundColor: colors.canvas }}>
       <View style={{ flex: 1, width: '100%', maxWidth }}>{children}</View>
     </View>
   );

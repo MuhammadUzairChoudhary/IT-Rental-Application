@@ -15,8 +15,9 @@ import { useEdges } from '../../theme/edges';
 import { Screen } from '../../components/ui/Screen';
 import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
-import { LoadingState } from '../../components/feedback/LoadingState';
+import { ChatThreadSkeleton } from '../../components/feedback/ScreenSkeletons';
 import { ErrorState } from '../../components/feedback/ErrorState';
+import { useDeferredReady } from '../../hooks/useDeferredReady';
 import { Tap as Pressable } from '../../components/motion';
 import { useAuthContext } from '../../features/auth/AuthProvider';
 import { Icon } from '../../features/market/Icon';
@@ -25,8 +26,8 @@ import { font } from '../../features/onboarding/ui';
 import { ink, line, muted, tint } from '../../features/rentals/ui';
 import { useRentalActions } from '../../features/rentals/actions';
 import { RenterSheets } from '../../features/rentals/RenterSheets';
-import { chipOf, dateRange, notesOf, phaseOf, rentalDays, shortDate } from '../../features/rentals/view';
-import { Bubble, CounterOffer, LocationCard, PinnedItem, QuickReplies } from '../../features/chat/ui';
+import { chipOf, dateRange, phaseOf, shortDate } from '../../features/rentals/view';
+import { Bubble, PinnedItem } from '../../features/chat/ui';
 import { useRental } from '../../hooks/useRentals';
 import { useListing } from '../../hooks/useListings';
 import { useConversationActions, useRentalMessages, useSendMessage } from '../../hooks/useMessages';
@@ -38,6 +39,7 @@ import { formatDayDivider, formatShortDate, formatPresence } from '../../utils/f
 import { ROUTES } from '../../constants/routes';
 import type { Message } from '../../types/message';
 import { createStyles, z } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 function isSameDay(a: string, b: string) {
   return new Date(a).toDateString() === new Date(b).toDateString();
@@ -141,15 +143,16 @@ export default function ChatScreen() {
   );
   const handleSend = useCallback(() => send(draft), [send, draft]);
 
+  const ready = useDeferredReady();
   const isLoading =
-    authLoading || rentalLoading || (!rental && listingFallbackLoading) || messagesLoading;
+    !ready || authLoading || rentalLoading || (!rental && listingFallbackLoading) || messagesLoading;
   const isError =
     rentalError || messagesError || (!rental && !listingFallback && listingFallbackError);
 
   if (isLoading) {
     return (
       <Screen>
-        <LoadingState message="Loading conversation..." />
+        <ChatThreadSkeleton />
       </Screen>
     );
   }
@@ -158,8 +161,8 @@ export default function ChatScreen() {
     return (
       <Screen>
         <View style={{ paddingTop: z(spacing.xxxl) }}>
-          <AppText variant="displayMedium">Chat</AppText>
-          <AppText variant="bodyMedium" color="textSecondary" style={{ marginTop: z(spacing.sm) }}>
+          <AppText variant="display">Chat</AppText>
+          <AppText variant="secondary" color="textSecondary" style={{ marginTop: z(spacing.sm) }}>
             Sign in to message the owner.
           </AppText>
           <View style={{ marginTop: z(spacing.xxl) }}>
@@ -192,49 +195,17 @@ export default function ChatScreen() {
 
   const canSend = Boolean(draft.trim()) && !sendMessage.isPending;
 
-  // What the chat is about, and what can be done about it from here.
+  // What the chat is about (text-only messaging screen).
   const phase = rental ? phaseOf(rental) : null;
-  const counter = rental && isRenter && phase === 'counter' ? (notesOf(rental).counterOfferPerDay ?? null) : null;
-  const pickup = rental && phase === 'confirmed' ? rental : null;
   const detail = !rental
     ? listing
       ? `${rs(listing.dailyPrice)}/day`
       : ''
-    : counter
-      ? `Counter-offer · ${rs(counter)}/day`
-      : phase === 'confirmed'
-        ? chipOf(rental).label === 'Confirmed'
-          ? `Confirmed · Pickup ${shortDate(rental.startDate)}`
-          : `Confirmed · ${chipOf(rental).label}`
-        : `${chipOf(rental).label} · ${dateRange(rental)}`;
-  const replies = counter
-    ? [`Accept ${rs(counter)}`, 'On my way', 'Confirm pickup time']
-    : pickup
-      ? ["I'm outside", 'Running 15 min late', 'Thanks!']
-      : ['Is it still available?', 'Thanks!'];
-
-  // The offer sits after what you last said; the shop's address after their first line.
-  const lastMine = messages.map((m) => m.senderId === user?.id).lastIndexOf(true);
-  const firstTheirs = messages.findIndex((m) => m.senderId !== user?.id);
-  const cardAfter = counter ? lastMine : pickup ? firstTheirs : -1;
-
-  const card =
-    counter && rental ? (
-      <CounterOffer
-        price={`${rs(counter)}/day`}
-        total={`Total ${rs(counter * rentalDays(rental))} + ${rs(rental.depositHold)} refundable deposit`}
-        acceptLabel={`Accept ${rs(counter)}`}
-        onDecline={() => act.askCancel(rental)}
-        // There is no column for an accepted offer, so the shop is told in the chat.
-        onAccept={() => send(`I accept your offer of ${rs(counter)} a day.`)}
-      />
-    ) : pickup ? (
-      <LocationCard
-        shop={pickup.owner?.fullName ?? otherPartyName}
-        address={pickup.listing?.pickupArea ?? 'Ask the shop for the address'}
-        onMap={() => act.directions(pickup)}
-      />
-    ) : null;
+    : phase === 'confirmed'
+      ? chipOf(rental).label === 'Confirmed'
+        ? `Confirmed · Pickup ${shortDate(rental.startDate)}`
+        : `Confirmed · ${chipOf(rental).label}`
+      : `${chipOf(rental).label} · ${dateRange(rental)}`;
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.screen}>
@@ -251,10 +222,10 @@ export default function ChatScreen() {
             <Text numberOfLines={1} style={s.name}>
               {otherPartyName}
             </Text>
-            {otherParty?.verificationStatus === 'verified' ? <Icon name="verified" box={15} color="#1D4ED8" /> : null}
+            {otherParty?.verificationStatus === 'verified' ? <Icon name="verified" box={15} color={colors.accent} /> : null}
           </View>
           {presence ? (
-            <Text style={[s.presence, presence.isOnline && { color: '#059669' }]}>
+            <Text style={[s.presence, presence.isOnline && { color: colors.success }]}>
               {presence.label.replace('Last online · ', 'Last seen ')}
             </Text>
           ) : null}
@@ -262,20 +233,21 @@ export default function ChatScreen() {
         <RoundButton small icon="phone" label={`Call ${otherPartyName}`} onPress={handleCall} />
       </View>
 
+      {listing ? (
+        <View style={s.pinnedWrap}>
+          <PinnedItem
+            name={listingName}
+            detail={detail}
+            uri={listing.images?.[0]?.storagePath}
+            onPress={() => (rental ? act.open(rental) : router.push(ROUTES.LISTING(listing.id)))}
+          />
+        </View>
+      ) : null}
+
       <FlatList
         ref={listRef}
         data={messages}
         keyExtractor={(item: Message) => item.id}
-        ListHeaderComponent={
-          listing ? (
-            <PinnedItem
-              name={listingName}
-              detail={detail}
-              uri={listing.images?.[0]?.storagePath}
-              onPress={() => (rental ? act.open(rental) : router.push(ROUTES.LISTING(listing.id)))}
-            />
-          ) : null
-        }
         renderItem={({ item, index }) => {
           const prev = messages[index - 1];
           const newDay = !prev || !isSameDay(prev.createdAt, item.createdAt);
@@ -287,7 +259,6 @@ export default function ChatScreen() {
                 </Text>
               ) : null}
               <Bubble message={item} mine={item.senderId === user?.id} from={otherPartyName} />
-              {index === cardAfter ? card : null}
             </View>
           );
         }}
@@ -298,7 +269,6 @@ export default function ChatScreen() {
               : `Ask ${firstName} about availability, pickup, or condition of ${listingName}.`}
           </Text>
         }
-        ListFooterComponent={cardAfter < 0 ? card : null}
         contentContainerStyle={s.list}
         keyboardShouldPersistTaps="handled"
         onScroll={handleScroll}
@@ -309,7 +279,6 @@ export default function ChatScreen() {
 
       <View style={[s.composer, { paddingBottom: insets.bottom }]}>
         <View style={s.column}>
-          <QuickReplies replies={replies} onPick={setDraft} />
           <View style={s.inputRow}>
             <RNTextInput
               value={draft}
@@ -330,9 +299,9 @@ export default function ChatScreen() {
               accessibilityState={{ disabled: !canSend, busy: sendMessage.isPending }}
             >
               {sendMessage.isPending ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.surface} />
               ) : (
-                <Icon name="arrowRight" box={18} color="#FFFFFF" />
+                <Icon name="arrowRight" box={18} color={colors.surface} />
               )}
             </Pressable>
           </View>
@@ -346,18 +315,19 @@ export default function ChatScreen() {
 
 const s = createStyles({
   screen: { flex: 1, backgroundColor: page },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingBottom: 12, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderColor: line },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingBottom: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderColor: line },
   who: { flex: 1, minWidth: 0, gap: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  name: { flexShrink: 1, fontFamily: font.bold, fontSize: 15.5, color: ink },
+  name: { flexShrink: 1, fontFamily: font.bold, fontSize: 16, color: ink },
   presence: { fontFamily: font.medium, fontSize: 12, color: muted },
-  list: { flexGrow: 1, gap: 14, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
-  turn: { gap: 14 },
-  day: { fontFamily: font.medium, fontSize: 11.5, color: muted, textAlign: 'center' },
-  empty: { marginTop: 48, paddingHorizontal: 24, fontFamily: font.regular, fontSize: 13.5, lineHeight: 19, color: muted, textAlign: 'center' },
-  composer: { paddingTop: 10, paddingHorizontal: 16, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderColor: line },
+  pinnedWrap: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 4 },
+  list: { flexGrow: 1, gap: 16, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
+  turn: { gap: 16 },
+  day: { fontFamily: font.medium, fontSize: 12, color: muted, textAlign: 'center' },
+  empty: { marginTop: 48, paddingHorizontal: 24, fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: muted, textAlign: 'center' },
+  composer: { paddingTop: 10, paddingHorizontal: 16, backgroundColor: colors.surface, borderTopWidth: 1, borderColor: line },
   column: { gap: 10 },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: { flex: 1, minWidth: 0, height: 42, paddingHorizontal: 14, paddingVertical: 0, borderRadius: 999, backgroundColor: tint, fontFamily: font.regular, fontSize: 13.5, color: ink },
-  send: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minWidth: 0, height: 44, paddingHorizontal: 16, paddingVertical: 0, borderRadius: 999, backgroundColor: tint, fontFamily: font.regular, fontSize: 14, color: ink },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
 });

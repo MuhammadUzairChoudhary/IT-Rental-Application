@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import React from 'react';
 import { router } from 'expo-router';
 import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme/spacing';
+import { iconSizes, radius, spacing, touchSizes } from '../../theme/spacing';
 import { AlpinePressable } from './AlpinePressable';
 import { AppIcon } from './Icons';
 import {
@@ -45,14 +45,14 @@ export function BackButton({ onPress, overContent = false, bare = false, testID,
   const mode = resolveHeaderActionMode(bare, overContent);
 
   return (
-    <AlpinePressable pressedScale={0.85}
+    <AlpinePressable
       onPress={onPress ?? (() => router.back())}
       hitSlopSize="sm"
       style={{
         // Native headers inset their buttons; the web one does not.
         marginHorizontal: inHeader && Platform.OS === 'web' ? z(spacing.md) : 0,
-        width: z(40),
-        height: z(40),
+        width: z(touchSizes.iconButton),
+        height: z(touchSizes.iconButton),
         borderRadius: z(radius.card),
         ...headerActionContainer(mode, colors, isDark),
         alignItems: 'center',
@@ -63,7 +63,7 @@ export function BackButton({ onPress, overContent = false, bare = false, testID,
       accessibilityRole="button"
       accessibilityLabel="Go back"
     >
-      <AppIcon name="back" size={14} color={colors.textPrimary} />
+      <AppIcon name="back" size={iconSizes.inline} color={colors.textPrimary} />
     </AlpinePressable>
   );
 }

@@ -17,6 +17,7 @@ import { isMockDataEnabled } from '../../constants/env';
 import { createStyles } from '../../theme/scale';
 import { fill, glass, shadows } from '../../theme/figma';
 import type { Profile } from '../../types/profile';
+import { colors } from '../../theme/colors';
 
 const AREAS = ['Blue Area', 'F-7 Markaz', 'G-9 Markaz', 'I-8 Markaz'].map((a) => `${a}, ${CITIES[0]}`);
 
@@ -89,7 +90,7 @@ function Form({ profile, userId, phone, email }: { profile: Profile; userId: str
           <Text style={s.label}>Phone number</Text>
           {phone && profile.verificationStatus === 'verified' ? (
             <View style={s.verified}>
-              <Icon name="check" box={14} color="#1D4ED8" />
+              <Icon name="check" box={14} color={colors.accent} />
               <Text style={s.verifiedText}>Verified</Text>
             </View>
           ) : null}
@@ -126,14 +127,14 @@ export default function EditProfileScreen() {
 const s = createStyles({
   photo: { alignItems: 'center', gap: 8, paddingBottom: 4 },
   avatar: { width: 72, height: 74 },
-  circle: { width: 72, height: 72, borderRadius: 36, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F1F2F4' },
+  circle: { width: 72, height: 72, borderRadius: 36, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surfaceSunken },
   initials: { fontFamily: font.bold, fontSize: 22, color: ink },
-  badge: { position: 'absolute', left: 48, top: 48, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
-  change: { fontFamily: font.semiBold, fontSize: 13, color: '#1D4ED8' },
+  badge: { position: 'absolute', left: 48, top: 48, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface },
+  change: { fontFamily: font.semiBold, fontSize: 13, color: colors.accent },
   field: { gap: 6 },
   labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 20 },
   label: { fontFamily: font.medium, fontSize: 13, lineHeight: 20, color: slate, paddingHorizontal: 4 },
   verified: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, width: 120, height: 32, borderRadius: 16, backgroundColor: 'rgba(239,246,255,0.9)', ...shadows.chip },
-  verifiedText: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, color: '#1D4ED8' },
+  verifiedText: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, color: colors.accent },
   input: { height: 46, paddingHorizontal: 16, borderRadius: 999, fontFamily: font.regular, fontSize: 15, color: ink, ...fill.control, ...shadows.soft, ...glass(8), ...({ outlineStyle: 'none' } as object) },
 });

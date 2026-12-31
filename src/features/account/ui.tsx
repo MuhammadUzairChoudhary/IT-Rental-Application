@@ -11,8 +11,9 @@ import { font } from '../onboarding/ui';
 import { ink } from '../rentals/ui';
 import { createStyles, z } from '../../theme/scale';
 import { fill, glass, shadows } from '../../theme/figma';
+import { colors } from '../../theme/colors';
 
-export const slate = '#64748B';
+export const slate = colors.textSecondary;
 
 /** Back button, title and the line under it; the page below; a bar at the bottom if any. */
 export function Page({
@@ -69,7 +70,7 @@ export function BarButton({ title, onPress, kind = 'primary', disabled }: { titl
       accessibilityRole="button"
       accessibilityLabel={title}
     >
-      <Text style={[s.buttonText, kind === 'primary' && { color: '#FFFFFF' }, kind === 'outline' && { color: '#1D4ED8' }, kind === 'quiet' && { fontFamily: font.medium }]}>
+      <Text style={[s.buttonText, kind === 'primary' && { color: colors.surface }, kind === 'outline' && { color: colors.accent }, kind === 'quiet' && { fontFamily: font.medium }]}>
         {title}
       </Text>
     </Pressable>
@@ -83,7 +84,7 @@ export function Card({ children, flat }: { children: React.ReactNode; flat?: boo
     <View style={[s.card, !flat && s.cardEdge]}>
       {rows.map((row, i) => (
         <React.Fragment key={i}>
-          {i > 0 ? <View style={[s.divider, flat && { backgroundColor: '#E5E7EB' }]} /> : null}
+          {i > 0 ? <View style={[s.divider, flat && { backgroundColor: colors.divider }]} /> : null}
           {row}
         </React.Fragment>
       ))}
@@ -151,23 +152,23 @@ const s = createStyles({
   aside: { fontFamily: font.medium, fontSize: 13, color: slate },
   subtitle: { fontFamily: font.regular, fontSize: 14, lineHeight: 17, color: slate },
   body: { paddingHorizontal: 20, paddingTop: 10, gap: 14 },
-  bar: { flexDirection: 'row', gap: 12, paddingTop: 12, paddingHorizontal: 20, borderTopWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
+  bar: { flexDirection: 'row', gap: 12, paddingTop: 12, paddingHorizontal: 20, borderTopWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface },
   button: { flex: 1, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   primary: { ...fill.primary, ...shadows.primary, ...glass(10) },
   outline: { ...fill.secondary, ...shadows.secondary },
   quiet: { ...fill.quiet, ...shadows.chip },
   buttonText: { fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: ink },
-  card: { borderRadius: 16, paddingVertical: 2, backgroundColor: '#FFFFFF' },
-  cardEdge: { borderWidth: 1, borderColor: '#E5E7EB', ...shadows.soft },
-  divider: { height: 1, backgroundColor: '#F1F5F9' },
+  card: { borderRadius: 16, paddingVertical: 2, backgroundColor: colors.surface },
+  cardEdge: { borderWidth: 1, borderColor: colors.divider, ...shadows.soft },
+  divider: { height: 1, backgroundColor: colors.surfaceSunken },
   section: { fontFamily: font.semiBold, fontSize: 15, color: ink },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
-  tile: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8F9FB' },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  tile: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas },
   words: { flex: 1, minWidth: 0, gap: 2 },
   linkTitle: { fontFamily: font.semiBold, fontSize: 14, color: ink },
   linkNote: { fontFamily: font.regular, fontSize: 12, color: slate },
-  step: { flexDirection: 'row', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
-  number: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5E7EB' },
+  step: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  number: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.divider },
   numberText: { fontFamily: font.bold, fontSize: 13, color: ink },
   stepTitle: { fontFamily: font.semiBold, fontSize: 15, color: ink },
   stepText: { fontFamily: font.regular, fontSize: 13, lineHeight: 16, color: slate },

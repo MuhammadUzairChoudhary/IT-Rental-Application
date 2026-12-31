@@ -60,7 +60,7 @@ describe('ProfileHero', () => {
     const ring = getByTestId('avatar-verified-ring');
     expect(ring.props.style).toEqual(
       expect.objectContaining({
-        borderColor: themeColors.light.verified,
+        borderColor: themeColors.light.success,
         borderWidth: 3,
       }),
     );

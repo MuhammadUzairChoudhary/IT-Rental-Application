@@ -19,7 +19,7 @@ export function useShopProfile(userId: string) {
   return useQuery({
     queryKey: QUERY_KEYS.profile.shop(userId),
     queryFn: () => getRepositories().profiles.getShopProfile(userId),
-    staleTime: 0,
+    staleTime: QUERY_CONFIG.defaultStaleTime,
     enabled: Boolean(userId),
   });
 }

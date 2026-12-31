@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { Icon } from '../market/Icon';
 import { font } from '../onboarding/ui';
 import { createStyles } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 export interface Step {
   label: string;
@@ -14,11 +15,11 @@ export interface Step {
   color?: string;
 }
 
-export const STEP_GREEN = '#15803D';
-export const STEP_BLUE = '#1D4ED8';
-export const STEP_ORANGE = '#B45309';
-export const STEP_RED = '#DC2626';
-export const STEP_GREY = '#64748B';
+export const STEP_GREEN = colors.success;
+export const STEP_BLUE = colors.accent;
+export const STEP_ORANGE = colors.warning;
+export const STEP_RED = colors.error;
+export const STEP_GREY = colors.textSecondary;
 
 export function Timeline({ steps }: { steps: Step[] }) {
   return (
@@ -27,7 +28,7 @@ export function Timeline({ steps }: { steps: Step[] }) {
         <View key={step.label} style={s.step} accessibilityLabel={`${step.label}: ${step.state}`}>
           {step.state === 'done' ? (
             <View style={s.done}>
-              <Icon name="check" box={9} color="#0B0F17" />
+              <Icon name="check" box={9} color={colors.textPrimary} />
             </View>
           ) : step.state === 'current' ? (
             <View style={s.current}>
@@ -52,9 +53,9 @@ const s = createStyles({
   done: { width: 9, height: 16, alignItems: 'center', justifyContent: 'center' },
   current: { width: 6, height: 16, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  todo: { width: 16, height: 16, borderRadius: 8, backgroundColor: '#F3F4F6' },
-  label: { flex: 1, fontFamily: font.regular, fontSize: 12.5, color: '#0B0F17' },
+  todo: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.surfaceSunken },
+  label: { flex: 1, fontFamily: font.regular, fontSize: 12.5, color: colors.textPrimary },
   labelCurrent: { fontFamily: font.semiBold },
-  labelTodo: { color: '#64748B' },
-  note: { fontFamily: font.regular, fontSize: 11.5, color: '#64748B' },
+  labelTodo: { color: colors.textSecondary },
+  note: { fontFamily: font.regular, fontSize: 11.5, color: colors.textSecondary },
 });

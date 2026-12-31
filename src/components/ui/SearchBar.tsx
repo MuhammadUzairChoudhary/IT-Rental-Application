@@ -6,6 +6,7 @@ import { Icon } from '../../features/market/Icon';
 import { fontFamilies } from '../../theme/typography';
 import { fill, glass, shadows } from '../../theme/figma';
 import { z } from '../../theme/scale';
+import { colors } from '../../theme/colors';
 
 interface SearchBarProps {
   value: string;
@@ -31,7 +32,7 @@ export function SearchBar({
   const containerStyle: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    height: z(48),
+    minHeight: z(52),
     paddingHorizontal: z(16),
     gap: z(8),
     borderRadius: z(999),
@@ -43,15 +44,15 @@ export function SearchBar({
   return (
     <View style={containerStyle} testID={testID}>
       <ActiveFill on={focused} fill={{ ...fill.active, ...shadows.active }} />
-      <Icon name="magnifyingglass" box={18} color="#636366" />
+      <Icon name="magnifyingglass" box={18} color={colors.textSecondary} />
       <TextInput
         style={[
           {
             flex: 1,
-            fontFamily: value ? fontFamilies.inter.medium : fontFamilies.inter.regular,
+            fontFamily: value ? fontFamilies.inter.semiBold : fontFamilies.inter.regular,
             fontSize: z(14),
             lineHeight: z(19),
-            color: '#111113',
+            color: colors.textPrimary,
             ...({ outlineStyle: 'none' } as object),
             padding: 0,
             margin: 0,
@@ -61,7 +62,7 @@ export function SearchBar({
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}
         placeholder={placeholder}
-        placeholderTextColor="#636366"
+        placeholderTextColor={colors.textSecondary}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         returnKeyType="search"
@@ -76,7 +77,7 @@ export function SearchBar({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel="Clear search"
         >
-          <Icon name="xmarkCircleFill" box={18} color="#8E8E93" />
+          <Icon name="xmarkCircleFill" box={18} color={colors.textDisabled} />
         </TouchableOpacity>
       )}
     </View>

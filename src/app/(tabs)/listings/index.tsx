@@ -64,32 +64,35 @@ export default function ListingsScreen() {
         </View>
 
         <View style={s.sticky}>
-          <Pressable feel="card" style={s.requests} onPress={() => router.push(ROUTES.OWNER.REQUESTS)} accessibilityRole="button" accessibilityLabel="Rental Requests">
-            <View style={s.tile}>
-              <Icon name="bag" box={16} color={colors.accent} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.label}>Rental requests</Text>
-              <Text style={s.sub}>{waiting ? `${waiting} waiting for your reply` : 'View incoming requests'}</Text>
-            </View>
-            {waiting ? (
-              <View style={s.pill}>
-                <Text style={s.pillText}>{waiting}</Text>
+          {/* A phone gives the sticky view's style to a wrapper of its own, so the gap lives one level in. */}
+          <View style={s.stickyStack}>
+            <Pressable feel="card" style={s.requests} onPress={() => router.push(ROUTES.OWNER.REQUESTS)} accessibilityRole="button" accessibilityLabel="Rental Requests">
+              <View style={s.tile}>
+                <Icon name="bag" box={16} color={colors.accent} />
               </View>
-            ) : null}
-            <Icon name="chevronRight" box={14} color={colors.iconSecondary} />
-          </Pressable>
+              <View style={{ flex: 1 }}>
+                <Text style={s.label}>Rental requests</Text>
+                <Text style={s.sub}>{waiting ? `${waiting} waiting for your reply` : 'View incoming requests'}</Text>
+              </View>
+              {waiting ? (
+                <View style={s.pill}>
+                  <Text style={s.pillText}>{waiting}</Text>
+                </View>
+              ) : null}
+              <Icon name="chevronRight" box={14} color={colors.iconSecondary} />
+            </Pressable>
 
-          <Segmented
-            options={[
-              { key: 'all', label: `All (${countFor('all')})` },
-              { key: 'available', label: `Free (${countFor('available')})` },
-              { key: 'rented', label: `Rented (${countFor('rented')})` },
-              { key: 'draft', label: `Saved (${countFor('draft')})` },
-            ]}
-            value={filter}
-            onChange={setFilter}
-          />
+            <Segmented
+              options={[
+                { key: 'all', label: `All (${countFor('all')})` },
+                { key: 'available', label: `Free (${countFor('available')})` },
+                { key: 'rented', label: `Rented (${countFor('rented')})` },
+                { key: 'draft', label: `Saved (${countFor('draft')})` },
+              ]}
+              value={filter}
+              onChange={setFilter}
+            />
+          </View>
         </View>
 
         <View style={s.body}>
@@ -105,7 +108,8 @@ const s = createStyles({
   content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20 },
   titleRow: { height: 36, marginBottom: 12, justifyContent: 'center' },
   title: { fontFamily: font.bold, fontSize: 24, color: ink },
-  sticky: { backgroundColor: page, paddingVertical: 6, gap: 12 },
+  sticky: { backgroundColor: page, paddingVertical: 6 },
+  stickyStack: { gap: 12 },
   body: { paddingTop: 6 },
   requests: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 52, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface },
   tile: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.accentSubtle, alignItems: 'center', justifyContent: 'center' },

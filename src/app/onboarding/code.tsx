@@ -79,5 +79,5 @@ const local = createStyles({
     justifyContent: 'center',
   },
   digit: { fontFamily: font.bold, fontSize: 24, lineHeight: 32, color: ob.text },
-  hidden: { ...StyleSheet.absoluteFillObject, opacity: 0 },
+  hidden: { ...StyleSheet.absoluteFill, opacity: 0 },
 });

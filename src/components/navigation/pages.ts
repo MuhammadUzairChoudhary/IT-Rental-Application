@@ -1,6 +1,6 @@
 /** Which pages the stack has to draw, including ones still sliding away. */
 import React, { useEffect, useReducer, useRef } from 'react';
-import { StackRouter, useNavigationBuilder } from '@react-navigation/native';
+import { StackRouter, useNavigationBuilder } from "expo-router/react-navigation";
 
 export const DURATION = 380;
 

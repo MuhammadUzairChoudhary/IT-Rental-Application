@@ -2,7 +2,7 @@
 import { StickyBand } from '../../../components/ui/StickyBand';
 import React, { useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { useScrollToTop } from '@react-navigation/native';
+import { useScrollToTop } from "expo-router/react-navigation";
 import { router } from 'expo-router';
 import { Tap as Pressable } from '../../../components/motion';
 import { Icon } from '../../../features/market/Icon';
@@ -45,7 +45,7 @@ export default function ListingsScreen() {
           return st === key || (key === 'available' && st === 'unlisted');
         }).length;
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useScrollToTop(scrollRef);
 
   if (!isAuthenticated) {

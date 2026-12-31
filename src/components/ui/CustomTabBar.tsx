@@ -3,7 +3,7 @@ import { Animated, Keyboard, Platform, View, Text } from 'react-native';
 import { Tap as TouchableOpacity, spring } from '../motion';
 import { useSegments } from 'expo-router';
 import { Icon, type IconName } from '../../features/market/Icon';
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { fontFamilies } from '../../theme/typography';
 import { haptics } from '../../services/feedback/haptics';
 import { z } from '../../theme/scale';

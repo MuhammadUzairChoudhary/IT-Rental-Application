@@ -1,7 +1,7 @@
 import { StickyBand } from '../../../components/ui/StickyBand';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
-import { useScrollToTop } from '@react-navigation/native';
+import { useScrollToTop } from "expo-router/react-navigation";
 import { useEdges } from '../../../theme/edges';
 import { Tap as Pressable } from '../../../components/motion';
 import { router } from 'expo-router';
@@ -72,7 +72,7 @@ export default function RentalsScreen() {
   );
 
   const insets = useEdges();
-  const listRef = useRef<ScrollView>(null);
+  const listRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useScrollToTop(listRef);
 
   if (!authLoading && !isAuthenticated) {

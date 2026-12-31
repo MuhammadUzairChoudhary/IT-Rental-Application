@@ -4,7 +4,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { useScrollToTop } from '@react-navigation/native';
+import { useScrollToTop } from "expo-router/react-navigation";
 import { ActiveFill, Tap as Pressable } from '../../components/motion';
 import { router } from 'expo-router';
 import { Icon, type IconName } from '../market/Icon';
@@ -89,7 +89,7 @@ export function HomeLayout({
   const insets = useEdges();
   const { extra } = useHomeGrid();
   const tabBarSpace = useTabBarSpace();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useScrollToTop(scrollRef);
   // The sticky band is as wide as the page until it reaches the top, then draws in.
   const [stuck, setStuck] = useState(false);

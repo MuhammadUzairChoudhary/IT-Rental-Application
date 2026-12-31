@@ -8,7 +8,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, PanResponder, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { createNavigatorFactory } from '@react-navigation/native';
+import { createNavigatorFactory } from "expo-router/react-navigation";
 import { withLayoutContext } from 'expo-router';
 import { DURATION, usePages } from './pages';
 import { colors } from '../../theme/colors';

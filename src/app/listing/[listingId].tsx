@@ -39,7 +39,7 @@ export default function ListingDetailScreen() {
   const { data: savedListings } = useSavedListings(savedUser);
   const setSaved = useSetSaved(savedUser);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
 
   // The page is at most 900 wide on a PC, so photos are sized to the page.

@@ -7,7 +7,7 @@
  * compositor and it stays smooth while the next page is still being built.
  */
 import React from 'react';
-import { createNavigatorFactory } from '@react-navigation/native';
+import { createNavigatorFactory } from "expo-router/react-navigation";
 import { withLayoutContext } from 'expo-router';
 import { DURATION, usePages } from './pages';
 import { colors } from '../../theme/colors';

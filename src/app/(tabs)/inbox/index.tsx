@@ -2,7 +2,7 @@ import { SignedOut } from '../../../components/feedback/SignedOut';
 import { useTabBarSpace } from '../../../components/ui/tabBarSpace';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
-import { useScrollToTop } from '@react-navigation/native';
+import { useScrollToTop } from "expo-router/react-navigation";
 import { useEdges } from '../../../theme/edges';
 import { Segmented } from '../../../features/profile/Segmented';
 import { Icon } from '../../../features/market/Icon';
@@ -63,7 +63,7 @@ export default function InboxScreen() {
   );
 
   const insets = useEdges();
-  const listRef = useRef<ScrollView>(null);
+  const listRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useScrollToTop(listRef);
 
   if (authLoading || conversationsLoading) {

@@ -56,7 +56,7 @@ export function AddItemFlow({
   const draft = saved ?? fresh;
   const [error, setError] = useState<string | null>(null);
   const [published, setPublished] = useState<{ id: string; area: string } | null>(null);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const step = Math.min(draft.step, STEP_COUNT - 1);
   const busy = create.isPending || upload.isPending;
 

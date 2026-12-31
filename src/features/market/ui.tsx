@@ -316,7 +316,7 @@ const s = createStyles({
   primaryText: { fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: ob.white },
   card: { borderRadius: 16, backgroundColor: ob.white, overflow: 'hidden', ...shadows.card },
   cardPhoto: { width: '100%', aspectRatio: 1.6, backgroundColor: ob.field },
-  photoPlaceholder: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: ob.field },
+  photoPlaceholder: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: ob.field },
   cardTopRow: { position: 'absolute', left: 12, right: 12, top: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heartBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.9)', ...shadows.soft },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },

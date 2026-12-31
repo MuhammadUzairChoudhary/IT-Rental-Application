@@ -1,6 +1,7 @@
 import { db, defined, LISTING_SELECT, RENTAL_SELECT, toListing, toRental, unwrap } from './supabase/shared';
 import type { Rental, CreateRentalRequestInput, UpdateRentalInput } from '../types/rental';
 import { mockRentals, mockListings, mockRules } from '../mocks/data';
+import { rentalRules } from '../constants/rentalRules';
 import { generateId } from '../utils/format';
 import { calculateRentalTerms } from '../utils/rentalTerms';
 import { isUserActivelyHosting, isUserActivelyRenting } from '../utils/rentalConflict';
@@ -30,7 +31,7 @@ export class MockRentalsRepository implements RentalsRepository {
   async createRentalRequest(input: CreateRentalRequestInput): Promise<Rental> {
     const listing = mockListings.find((l) => l.id === input.listingId);
     if (!listing) throw new Error('Listing not found');
-    if (listing.availabilityStatus !== 'available') {
+    if (rentalRules.enforce && listing.availabilityStatus !== 'available') {
       throw new Error('Listing is not available');
     }
     // Anti-sub-letting rule (mutual exclusion), enforced at the trust boundary

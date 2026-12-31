@@ -10,6 +10,7 @@ import { useListing, useSavedListings, useSetSaved } from '../../hooks/useListin
 import { useShopProfile } from '../../hooks/useProfile';
 import { useAuthContext } from '../../features/auth/AuthProvider';
 import { ROUTES } from '../../constants/routes';
+import { rentalRules } from '../../constants/rentalRules';
 import { getAnalyticsService } from '../../services/analytics';
 import { specEntries } from '../../utils/specs';
 import { calculateRentalTerms } from '../../utils/rentalTerms';
@@ -68,7 +69,7 @@ export default function ListingDetailScreen() {
   const specs = specEntries(gear?.specifications);
   const canBuy = Boolean(listing.salePrice);
   const mine = user?.id === listing.ownerId;
-  const free = listing.availabilityStatus === 'available';
+  const free = !rentalRules.enforce || listing.availabilityStatus === 'available';
   const buying = mode === 'buy' && canBuy;
   const price = buying ? listing.salePrice! : listing.dailyPrice;
   const lateFee = calculateRentalTerms(listing, '2026-01-01', '2026-01-02').lateFeePerDay;

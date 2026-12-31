@@ -22,6 +22,7 @@ import { useProfile } from '../../hooks/useProfile';
 import { useOwnerListings } from '../../hooks/useListings';
 import { useUserRentals } from '../../hooks/useRentals';
 import { isUserActivelyRenting } from '../../utils/rentalConflict';
+import { rentalRules } from '../../constants/rentalRules';
 import { spacing, radius } from '../../theme/spacing';
 import { fontFamilies } from '../../theme/typography';
 import { rf } from '../../theme/responsiveFont';
@@ -195,7 +196,7 @@ export default function ProfileScreen() {
   // Anti-sub-letting rule: while this member is actively renting gear, their
   // own listings are hidden from the app until the rental is returned.
   const { data: userRentals } = useUserRentals(userId ?? '');
-  const listingsHidden = isUserActivelyRenting(userRentals ?? [], userId ?? '');
+  const listingsHidden = rentalRules.enforce && isUserActivelyRenting(userRentals ?? [], userId ?? '');
   const visibleListings = listingsHidden ? [] : listings;
 
   const { data: fetchedReviews } = useUserReviews(userId ?? '');

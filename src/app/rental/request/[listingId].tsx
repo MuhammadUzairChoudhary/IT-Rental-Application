@@ -17,6 +17,7 @@ import { getActiveHostingRentals } from '../../../utils/rentalConflict';
 import { useAuthContext } from '../../../features/auth/AuthProvider';
 import { useRentalDraftStore } from '../../../stores/useRentalDraftStore';
 import { ROUTES } from '../../../constants/routes';
+import { rentalRules } from '../../../constants/rentalRules';
 import { getAnalyticsService } from '../../../services/analytics';
 import { calculateRentalTerms } from '../../../utils/rentalTerms';
 import { RentalCalendar } from '../../../components/rental/RentalCalendar';
@@ -70,7 +71,8 @@ export default function RequestScreen() {
   // One picked day is a one-day rental.
   const last = end || start;
   const stock = listing?.stock ?? 1;
-  const quantity = Math.min(stock, Math.max(1, Number(count) || 1));
+  const most = rentalRules.enforce ? stock : 99;
+  const quantity = Math.min(most, Math.max(1, Number(count) || 1));
   const terms = listing && start ? calculateRentalTerms(listing, start, last, quantity) : null;
   const days = terms && listing ? Math.round(terms.rentalCharge / (listing.dailyPrice * quantity)) : 0;
   const listed = (buying ? listing?.salePrice : listing?.dailyPrice) ?? 0;
@@ -150,7 +152,7 @@ export default function RequestScreen() {
   } else if (user && listing.ownerId === user.id) {
     body = <Text style={s.title}>This is your own item</Text>;
     action = <PrimaryButton title="Edit this item" onPress={() => router.replace(ROUTES.OWNER.EDIT_LISTING(listing.id))} />;
-  } else if (!buying && hostingBlock.length > 0) {
+  } else if (rentalRules.enforce && !buying && hostingBlock.length > 0) {
     body = (
       <>
         <Text style={s.title}>You can't request rentals right now</Text>
@@ -234,6 +236,7 @@ export default function RequestScreen() {
           startDate={start}
           endDate={end}
           compact={tight}
+          allowPast={!rentalRules.enforce}
           onChange={(a, b) => {
             setStart(a);
             setEnd(b);
@@ -273,10 +276,10 @@ export default function RequestScreen() {
             </Tap>
             <TextInput
               value={count}
-              // More than the shop has becomes all that it has.
+              // More than the limit becomes the limit.
               onChangeText={(v) => {
                 const digits = v.replace(/\D/g, '');
-                setCount(digits ? String(Math.min(stock, Math.max(1, Number(digits)))) : '');
+                setCount(digits ? String(Math.min(most, Math.max(1, Number(digits)))) : '');
               }}
               onBlur={() => setCount(String(quantity))}
               keyboardType="number-pad"
@@ -286,12 +289,12 @@ export default function RequestScreen() {
             />
             <Tap feel="icon"
               style={s.stepButton}
-              disabled={quantity >= stock}
+              disabled={quantity >= most}
               onPress={() => setCount(String(quantity + 1))}
               accessibilityRole="button"
               accessibilityLabel="One more"
             >
-              <Text style={[s.sign, quantity >= stock && { color: ob.secondary }]}>+</Text>
+              <Text style={[s.sign, quantity >= most && { color: ob.secondary }]}>+</Text>
             </Tap>
           </View>
         </View>

@@ -42,9 +42,11 @@ interface RentalCalendarProps {
   onChange: (startDate: string, endDate: string) => void;
   /** Shorter rows, for short screens. */
   compact?: boolean;
+  /** Lets days before today be picked. */
+  allowPast?: boolean;
 }
 
-export function RentalCalendar({ startDate, endDate, onChange, compact: short }: RentalCalendarProps) {
+export function RentalCalendar({ startDate, endDate, onChange, compact: short, allowPast }: RentalCalendarProps) {
   const [month, setMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -94,7 +96,7 @@ export function RentalCalendar({ startDate, endDate, onChange, compact: short }:
             const cell = [styles.cell, compact && styles.cellCompact];
             if (number < 1 || number > days) return <View key={weekday} style={cell} />;
             const key = toDateKey(new Date(year, index, number));
-            const past = key < today;
+            const past = !allowPast && key < today;
             const picked = key === startDate || key === endDate;
             const between = Boolean(endDate) && key > startDate && key < endDate;
             return (

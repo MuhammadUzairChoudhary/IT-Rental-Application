@@ -95,7 +95,7 @@ type TapProps = PressableProps & {
 };
 
 /** A Pressable that answers the finger according to its `feel`. */
-export const Tap = React.forwardRef<View, TapProps>(function Tap(
+export const Tap = React.forwardRef<React.ComponentRef<typeof View>, TapProps>(function Tap(
   { still, feel = 'button', style, children, onPressIn, onPressOut, onTouchCancel, activeOpacity, ...rest },
   ref,
 ) {

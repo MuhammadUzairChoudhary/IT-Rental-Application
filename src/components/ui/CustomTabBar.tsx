@@ -34,7 +34,7 @@ interface CustomTabBarProps extends BottomTabBarProps {
   badgeCounts?: Partial<Record<TabKey, number>>;
 }
 
-export function CustomTabBar({ state, descriptors, navigation, badgeCounts }: CustomTabBarProps) {
+export function CustomTabBar({ state, descriptors, emitter, navigateToTab, badgeCounts }: CustomTabBarProps) {
   const gap = useTabBarGap();
   const segments = useSegments();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -133,14 +133,14 @@ export function CustomTabBar({ state, descriptors, navigation, badgeCounts }: Cu
           const isFocused = focusedName === route.name;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
             haptics.selection();
             if (focusedName !== route.name && !event.defaultPrevented) {
-              navigation.navigate(route.name);
+              navigateToTab(route.key);
             }
           };
 
@@ -152,7 +152,7 @@ export function CustomTabBar({ state, descriptors, navigation, badgeCounts }: Cu
             <React.Fragment key={route.key}>
               <TouchableOpacity feel="tab"
                 onPress={onPress}
-                onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+                onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
                 accessibilityRole="tab"
                 accessibilityState={isFocused ? { selected: true } : {}}
                 accessibilityLabel={`${descriptor?.options?.tabBarAccessibilityLabel ?? config.label}${badgeLabel}`}

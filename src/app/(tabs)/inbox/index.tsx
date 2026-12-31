@@ -132,7 +132,7 @@ export default function InboxScreen() {
         contentContainerStyle={[s.content, { paddingBottom: tabBarSpace }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} />}
+        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={() => { void refetch(); }} />}
       >
         <View style={s.titleRow}>
           <Text style={s.title}>Messages</Text>

@@ -60,7 +60,7 @@ function Card({ node, background, sheet, closing, entering, above, top, next, dr
 
   // While a finger drags the top page, the one below follows it.
   const follow = top || closing ? drag : next ? Animated.multiply(drag, UNDER) : null;
-  const place = follow ? Animated.add(at, follow) : at;
+  const place = (follow ? Animated.add(at, follow) : at) as Animated.Value;
 
   return (
     <Animated.View

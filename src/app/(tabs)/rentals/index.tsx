@@ -120,7 +120,7 @@ export default function RentalsScreen() {
         stickyHeaderIndices={[1]}
         contentContainerStyle={[s.content, { paddingBottom: tabBarSpace }]}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} />}
+        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={() => { void refetch(); }} />}
       >
         <View style={s.titleRow}>
           <Text style={s.title}>My rentals</Text>

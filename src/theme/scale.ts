@@ -7,7 +7,9 @@
  * Use createStyles in place of StyleSheet.create, z() for a size written inline,
  * and zs() for a style object used inline.
  */
-import { Dimensions, PixelRatio, StyleSheet } from 'react-native';
+import { Dimensions, ImageStyle, PixelRatio, StyleSheet, TextStyle, ViewStyle } from 'react-native';
+
+type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
 
 export const DESIGN_WIDTH = 390;
 
@@ -38,8 +40,8 @@ export function zs<T extends object>(style: T): T {
   return out as T;
 }
 
-export function createStyles<T extends StyleSheet.NamedStyles<T> | StyleSheet.NamedStyles<any>>(
-  styles: T & StyleSheet.NamedStyles<any>,
+export function createStyles<T extends NamedStyles<T> | NamedStyles<any>>(
+  styles: T & NamedStyles<any>,
 ): T {
   if (SCALE === 1) return StyleSheet.create(styles) as T;
   const out: Record<string, unknown> = {};

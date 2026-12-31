@@ -43,7 +43,7 @@ export function AppText({
 }: AppTextProps) {
   const { colors } = useTheme();
 
-  const textStyle: TextStyle = {
+  const textStyle: { -readonly [K in keyof TextStyle]: TextStyle[K] } = {
     ...zs(typography[variant]),
     ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}),
     color: color ? colors[color] : colors.textPrimary,

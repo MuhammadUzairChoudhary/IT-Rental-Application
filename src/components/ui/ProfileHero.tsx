@@ -37,7 +37,7 @@ export interface ProfileHeroProps {
   avatarHidden?: boolean;
   /** Ref to the avatar box — lets the Account tab measure its real on-screen
       position so the header copy lands on the exact same x and y. */
-  avatarRef?: React.Ref<View>;
+  avatarRef?: React.Ref<React.ComponentRef<typeof View>>;
   /** Animated opacity for the name row — fades so it never duplicates the
       name shown in the collapsed header. */
   nameFadeOpacity?: number | Animated.AnimatedInterpolation<number>;

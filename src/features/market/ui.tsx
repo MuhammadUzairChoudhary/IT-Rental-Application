@@ -142,11 +142,14 @@ export const ResultCard = React.memo(function ResultCard({
   onPress,
   saved,
   onToggleSave,
+  onEdit,
 }: {
   listing: Listing;
   onPress: () => void;
   saved?: boolean;
   onToggleSave?: () => void;
+  /** The viewer's own item: editing it takes the heart's place. */
+  onEdit?: () => void;
 }) {
   const gear = listing.gearItem;
   const photo = thumbnailUrl(listing.images?.[0]?.storagePath, 400);
@@ -177,7 +180,11 @@ export const ResultCard = React.memo(function ResultCard({
         )}
         <View style={s.cardTopRow}>
           <StockBadge listing={listing} />
-          {onToggleSave ? (
+          {onEdit ? (
+            <Pressable style={s.heartBtn} onPress={onEdit} hitSlop={8} accessibilityRole="button" accessibilityLabel="Edit listing">
+              <Icon name="pencil" box={15} color={ob.text} />
+            </Pressable>
+          ) : onToggleSave ? (
             <Pressable
               style={s.heartBtn}
               onPress={onToggleSave}

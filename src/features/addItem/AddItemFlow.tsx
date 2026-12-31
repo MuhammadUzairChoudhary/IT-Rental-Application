@@ -2,6 +2,7 @@
  * "Add item" as eight steps and a finishing screen. The header and the bottom
  * buttons stay put while the steps slide between them.
  */
+import { useProfile, useShopProfile } from '../../hooks/useProfile';
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -47,6 +48,8 @@ export function AddItemFlow({
   const keyboard = useKeyboardHeight();
   const { showToast } = useToast();
   const create = useCreateListing(ownerId);
+  const { data: shop } = useShopProfile(ownerId);
+  const { data: profile } = useProfile(ownerId);
   const upload = useListingPhotos();
   const { draft: saved, restore, save, clear } = useAddItemStore();
   const [fresh] = useState(() => emptyDraft(shopPickup));
@@ -179,7 +182,7 @@ export function AddItemFlow({
               {step === 4 ? <ConditionStep {...props} /> : null}
               {step === 5 ? <PhotosStep {...props} /> : null}
               {step === 6 ? <PriceStep {...props} /> : null}
-              {step === 7 ? <ReviewStep draft={draft} shopName={shopName} verified={verified} /> : null}
+              {step === 7 ? <ReviewStep draft={draft} shopName={shopName} verified={verified} hours={shop?.openingHours} rating={profile} /> : null}
             </View>
           </Steps>
         </ScrollView>
@@ -192,9 +195,9 @@ export function AddItemFlow({
         {/* The first three steps move on when a row is picked. */}
         {step >= 3 ? (
           <View style={[s.bar, { paddingBottom: keyboard ? z(12) : edges.bottom }]}>
-            <BarButton title={COPY.owner.saveForLater} disabled={busy} onPress={() => finish(false)} />
+            <BarButton title={last ? 'Save draft' : COPY.owner.saveForLater} disabled={busy} onPress={() => finish(false)} />
             <BarButton
-              title={last ? (busy ? 'Saving...' : COPY.owner.makeVisible) : COPY.common.next}
+              title={last ? (busy ? 'Saving...' : 'Publish') : COPY.common.next}
               primary
               disabled={busy}
               onPress={() => (last ? finish(true) : next())}

@@ -442,7 +442,7 @@ export function OwnerRental({ rental }: { rental: Rental }) {
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <DetailHeader title={review ? 'Rental request' : 'Rental details'} />
 
-        <Pressable feel="card" style={s.item} onPress={() => router.push(ROUTES.OWNER.EDIT_LISTING(rental.listingId))} accessibilityRole="button" accessibilityLabel="Edit item">
+        <Pressable feel="card" style={s.item} onPress={() => router.push(ROUTES.LISTING(rental.listingId))} accessibilityRole="button" accessibilityLabel="View item">
           <Thumb size="shop" uri={rental.listing?.images?.[0]?.storagePath} />
           <View style={{ flex: 1, gap: z(3) }}>
             <Text style={s.itemName} numberOfLines={1}>{gear?.name ?? 'Equipment'}</Text>

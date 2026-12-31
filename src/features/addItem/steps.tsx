@@ -1,4 +1,5 @@
 /** What each of the eight "Add item" steps shows below the header. */
+import type { Profile } from '../../types/profile';
 import React, { useState } from 'react';
 import { Image, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -22,7 +23,7 @@ import { rupeesToMinor } from '../../utils/listingForm';
 import type { Listing } from '../../types/listing';
 import type { GearCondition } from '../../types/gear';
 import { Icon } from '../market/Icon';
-import { GradeChip, GRADE_COLORS, rs } from '../market/ui';
+import { GradeChip, GRADE_COLORS, rs, Stars } from '../market/ui';
 import { ob, font } from '../onboarding/ui';
 import { createStyles, z } from '../../theme/scale';
 import { shadows } from '../../theme/figma';
@@ -436,7 +437,11 @@ export function ReviewStep({
   draft,
   shopName,
   verified,
+  hours,
+  rating,
 }: {
+  hours?: string | null;
+  rating?: Profile | null;
   draft: AddItemDraft;
   shopName: string;
   verified: boolean;
@@ -449,8 +454,6 @@ export function ReviewStep({
   const sale = draft.sell ? rupeesToMinor(draft.salePrice) : null;
   const buying = mode === 'buy' && Boolean(sale);
   const units = unitsOf(draft);
-  const [quantity, setQuantity] = useState(1);
-  const wanted = Math.min(quantity, units);
   const lateFee = calculateRentalTerms({ dailyPrice: daily, depositAmount: deposit } as Listing, '2026-01-01', '2026-01-01').lateFeePerDay;
   const specs = specEntries(draft.specs);
   const set = findType(draft.typeId)?.type;
@@ -463,7 +466,7 @@ export function ReviewStep({
     : [
         ['Refundable security deposit', rs(deposit)],
         ['Fixed damage price', damage ? `Up to ${rs(damage)}` : 'Ask the shop'],
-        ['Late return fee', `${rs(lateFee)} a day`],
+        ['Late return fee', `${rs(lateFee)}/day`],
       ];
 
   return (
@@ -493,10 +496,10 @@ export function ReviewStep({
               <Text style={s.name}>{itemName(draft)}</Text>
               {draft.condition ? <GradeChip grade={draft.condition} /> : null}
             </View>
-            <Text style={s.noteSmall}>No reviews yet</Text>
+            <Stars listing={{ owner: rating ?? undefined } as Listing} long />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(6) }}>
               <Icon name="location" box={14} color={ob.secondary} />
-              <Text style={s.address}>{draft.pickup}</Text>
+              <Text style={s.address}>{[draft.pickup, hours && `Open ${hours}`].filter(Boolean).join(' · ')}</Text>
               <Icon name="arrowUpRight" box={16} color={ob.secondary} />
             </View>
           </View>
@@ -507,7 +510,7 @@ export function ReviewStep({
                 {(['rent', 'buy'] as const).map((m) => (
                   <Tap key={m} feel="link" onPress={() => setMode(m)} style={[s.tab, mode === m && { backgroundColor: ob.blue }]} accessibilityRole="button">
                     <Text style={[s.tabText, mode === m && { color: ob.white, fontFamily: font.semiBold }]}>
-                      {m === 'rent' ? 'Rent' : `Buy · ${rs(sale)}`}
+                      {m === 'rent' ? 'Rent' : 'Buy'}
                     </Text>
                   </Tap>
                 ))}
@@ -521,21 +524,6 @@ export function ReviewStep({
               {sale && !buying ? <Text style={s.green}>Rent credit applies if you decide to buy later</Text> : null}
             </View>
             <View style={s.divider} />
-            <View style={s.between}>
-              <View style={{ gap: z(2) }}>
-                <Text style={s.quantityTitle}>Quantity</Text>
-                <Text style={s.noteTiny}>{`${units} unit${units === 1 ? '' : 's'} available at shop`}</Text>
-              </View>
-              <View style={s.stepper}>
-                <Tap feel="icon" style={s.stepButton} disabled={wanted <= 1} onPress={() => setQuantity(wanted - 1)} accessibilityRole="button" accessibilityLabel="Preview one fewer">
-                  <Text style={[s.sign, wanted <= 1 && { color: ob.secondary }]}>−</Text>
-                </Tap>
-                <Text style={[s.count, { lineHeight: z(30) }]}>{wanted}</Text>
-                <Tap feel="icon" style={s.stepButton} disabled={wanted >= units} onPress={() => setQuantity(wanted + 1)} accessibilityRole="button" accessibilityLabel="Preview one more">
-                  <Text style={[s.sign, wanted >= units && { color: ob.secondary }]}>+</Text>
-                </Tap>
-              </View>
-            </View>
             <View style={{ gap: z(8) }}>
               {terms.map(([label, value]) => (
                 <View key={label} style={s.between}>
@@ -643,7 +631,6 @@ const s = createStyles({
   per: { fontFamily: font.medium, fontSize: 14, lineHeight: 24, color: ob.secondary },
   green: { fontFamily: font.medium, fontSize: 12, lineHeight: 15, color: colors.success },
   divider: { height: 1, marginHorizontal: -16, backgroundColor: ob.border },
-  quantityTitle: { fontFamily: font.semiBold, fontSize: 14, lineHeight: 17, color: ob.text },
   term: { fontFamily: font.regular, fontSize: 13, lineHeight: 16, color: ob.secondary },
   termValue: { fontFamily: font.semiBold, fontSize: 13, lineHeight: 16, color: ob.text },
   specValue: { fontFamily: font.medium, fontSize: 13, lineHeight: 16, color: ob.text },

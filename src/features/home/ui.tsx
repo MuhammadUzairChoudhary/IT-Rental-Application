@@ -2,8 +2,8 @@
  * Shared pieces of the Explore and Browse screens, measured from the Figma
  * "Final" page. The design is light only, so these colours are fixed.
  */
-import React, { useRef, useState } from 'react';
-import { Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { ActiveFill, Tap as Pressable } from '../../components/motion';
 import { router } from 'expo-router';
@@ -91,6 +91,14 @@ export function HomeLayout({
   const tabBarSpace = useTabBarSpace();
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTop(scrollRef);
+  // The sticky band is as wide as the page until it reaches the top, then draws in.
+  const [stuck, setStuck] = useState(false);
+  const [stickAt, setStickAt] = useState(z(52));
+  const drawn = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(drawn, { toValue: stuck ? 1 : 0, duration: 180, useNativeDriver: false }).start();
+  }, [stuck, drawn]);
+  const inset = drawn.interpolate({ inputRange: [0, 1], outputRange: [0, z(32)] });
   if (stickyHeader) {
     return (
       <View style={[home.root, { paddingTop: insets.top }]}>
@@ -98,14 +106,25 @@ export function HomeLayout({
           ref={scrollRef}
           style={home.scroll}
           stickyHeaderIndices={[1]}
-          contentContainerStyle={{ paddingBottom: back ? z(40) : tabBarSpace, alignItems: 'center' }}
+          // No alignItems here: on web it would shrink the sticky band to its contents.
+          contentContainerStyle={{ paddingBottom: back ? z(40) : tabBarSpace }}
           keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          onScroll={(e) => setStuck(e.nativeEvent.contentOffset.y >= stickAt)}
         >
-          <View style={[home.frame, { paddingHorizontal: extra, marginBottom: z(12) }]}>
+          <View
+            style={[home.frame, home.centred, { paddingHorizontal: extra, marginBottom: z(12) }]}
+            onLayout={(e) => setStickAt(e.nativeEvent.layout.height + z(12))}
+          >
             <Header back={back} right={right} />
           </View>
-          <View style={[home.stickyWrap, { paddingHorizontal: extra }]}>{stickyHeader}</View>
-          <View style={[home.frame, { paddingHorizontal: extra, marginTop: z(12) }]}>{children}</View>
+          <View style={home.stickyWrap}>
+            {/* Centred by itself: Android gives the outer view's style to its own wrapper. */}
+            <View style={[home.stickyInner, { paddingHorizontal: extra }]}>
+              <Animated.View style={{ paddingHorizontal: inset }}>{stickyHeader}</Animated.View>
+            </View>
+          </View>
+          <View style={[home.frame, home.centred, { paddingHorizontal: extra, marginTop: z(12) }]}>{children}</View>
         </ScrollView>
       </View>
     );
@@ -140,7 +159,7 @@ function Header({ back, right }: { back?: boolean; right?: React.ReactNode }) {
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/discover'))}
         />
       ) : (
-        <SvgXml xml={LOGO} width={z(80)} height={z(30)} accessibilityLabel="Rent IT" />
+        <SvgXml xml={LOGO} width={z(104)} height={z(39)} accessibilityLabel="Rent IT" />
       )}
       {right ?? (
         <Pressable feel="chip"
@@ -232,7 +251,9 @@ export function Categories({
 export const home = createStyles({
   root: { flex: 1, backgroundColor: page, alignItems: 'center' },
   scroll: { flex: 1, width: '100%' },
-  stickyWrap: { width: '100%', maxWidth: MAX_WIDTH, backgroundColor: 'transparent', paddingVertical: 6 },
+  stickyWrap: { width: '100%', alignSelf: 'stretch', paddingVertical: 6 },
+  centred: { alignSelf: 'center' },
+  stickyInner: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   frame: { width: '100%', maxWidth: MAX_WIDTH, gap: 16 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: 20 },
   header: {
@@ -240,7 +261,7 @@ export const home = createStyles({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    height: 36,
+    height: 40,
   },
   city: {
     flexDirection: 'row',

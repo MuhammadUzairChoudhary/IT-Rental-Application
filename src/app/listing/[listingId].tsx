@@ -96,6 +96,16 @@ export default function ListingDetailScreen() {
     getAnalyticsService().trackEvent({ name: 'listing_saved', params: { listingId: listing.id } });
   };
 
+  // WhatsApp when the shop gave a number, else the in-app chat about this item.
+  const message = () => {
+    if (phone) {
+      Linking.openURL(whatsappUrl(phone));
+      return;
+    }
+    if (isAuthenticated) router.push(ROUTES.CHAT(listing.id));
+    else router.push(ROUTES.AUTH.SIGN_IN);
+  };
+
   const share = () => {
     getAnalyticsService().trackEvent({ name: 'listing_shared', params: { listingId: listing.id } });
     Share.share({ message: `${gear?.name ?? 'Equipment'} on RentIT: ${rs(listing.dailyPrice)}/day` }).catch(() => {});
@@ -277,17 +287,12 @@ export default function ListingDetailScreen() {
                 </View>
               ) : null}
             </View>
-            <Pressable
-              style={s.message}
-              accessibilityRole="button"
-              onPress={() =>
-                phone
-                  ? Linking.openURL(whatsappUrl(phone))
-                  : router.push(ROUTES.PROFILE(listing.ownerId))
-              }
-            >
-              <Text style={s.messageText}>{phone ? 'Message' : 'View shop'}</Text>
-            </Pressable>
+            {mine ? null : (
+              <Pressable style={s.message} accessibilityRole="button" accessibilityLabel="Message" onPress={message}>
+                <Icon name="message" box={17} color={ob.blue} />
+                <Text style={s.messageText}>Message</Text>
+              </Pressable>
+            )}
           </View>
         </View>
       </Animated.ScrollView>
@@ -306,7 +311,11 @@ export default function ListingDetailScreen() {
         </Animated.Text>
         <View style={s.row}>
           <RoundButton icon="share" label="Share listing" onPress={share} />
-          <RoundButton icon={saved ? 'heartFill' : 'heart'} label={saved ? 'Remove from saved' : 'Save listing'} onPress={save} />
+          {mine ? (
+            <RoundButton icon="pencil" label="Edit listing" onPress={() => router.push(ROUTES.OWNER.EDIT_LISTING(listing.id))} />
+          ) : (
+            <RoundButton icon={saved ? 'heartFill' : 'heart'} label={saved ? 'Remove from saved' : 'Save listing'} onPress={save} />
+          )}
         </View>
       </View>
 
@@ -366,7 +375,7 @@ const s = createStyles({
   shopName: { flex: 1, fontFamily: font.semiBold, fontSize: 16, lineHeight: 19, color: ob.text },
   verified: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, height: 23, borderRadius: 999, backgroundColor: 'rgba(5,150,105,0.1)' },
   verifiedText: { fontFamily: font.semiBold, fontSize: 12, color: green },
-  message: { height: 48, borderRadius: 12, ...fill.tertiary, alignItems: 'center', justifyContent: 'center' },
+  message: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(29,78,216,0.25)', backgroundColor: '#EFF6FF' },
   messageText: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 20, color: ob.blue },
   bar: {
     position: 'absolute',

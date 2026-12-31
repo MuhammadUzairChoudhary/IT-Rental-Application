@@ -105,7 +105,7 @@ const s = createStyles({
   content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20 },
   titleRow: { height: 36, marginBottom: 12, justifyContent: 'center' },
   title: { fontFamily: font.bold, fontSize: 24, color: ink },
-  sticky: { backgroundColor: page, paddingVertical: 6, gap: 10 },
+  sticky: { backgroundColor: page, paddingVertical: 6, gap: 12 },
   body: { paddingTop: 6 },
   requests: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 52, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface },
   tile: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.accentSubtle, alignItems: 'center', justifyContent: 'center' },

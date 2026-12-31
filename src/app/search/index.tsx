@@ -145,10 +145,11 @@ export default function SearchScreen() {
           saved={savedIds.has(listing.id)}
           onPress={() => open(listing)}
           onToggleSave={() => toggleSaved(listing.id)}
+          onEdit={listing.ownerId === userId ? () => router.push(ROUTES.OWNER.EDIT_LISTING(listing.id)) : undefined}
         />
       </View>
     ),
-    [columns, open, savedIds, toggleSaved],
+    [columns, open, savedIds, toggleSaved, userId],
   );
 
   return (

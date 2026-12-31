@@ -28,6 +28,7 @@ export default function SavedItemsScreen() {
           saved
           onPress={() => router.push(ROUTES.LISTING(listing.id))}
           onToggleSave={() => setSaved.mutate({ listingId: listing.id, saved: false })}
+          onEdit={listing.ownerId === userId ? () => router.push(ROUTES.OWNER.EDIT_LISTING(listing.id)) : undefined}
         />
       ))}
     </Page>

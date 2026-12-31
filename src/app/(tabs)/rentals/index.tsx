@@ -65,12 +65,6 @@ export default function RentalsScreen() {
     return out;
   }, [rentals, userId]);
 
-  if (!authLoading && !isAuthenticated) {
-    return <SignedOut icon="calendar-outline" title="My Rentals" message="Sign in to see your rentals." />;
-  }
-
-  const shown = grouped[tab];
-
   const renderRental = useCallback(
     ({ item }: { item: Rental }) => <RentalCard rental={item} act={act} onRate={setRating} />,
     [act],
@@ -79,6 +73,12 @@ export default function RentalsScreen() {
   const insets = useEdges();
   const listRef = useRef<ScrollView>(null);
   useScrollToTop(listRef);
+
+  if (!authLoading && !isAuthenticated) {
+    return <SignedOut icon="calendar-outline" title="My Rentals" message="Sign in to see your rentals." />;
+  }
+
+  const shown = grouped[tab];
 
   const segmentBar = (
     <View style={s.sticky}>

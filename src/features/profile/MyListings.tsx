@@ -95,10 +95,10 @@ function ListingCard({ listing, rentals }: { listing: Listing; rentals: Rental[]
       <Pressable
         feel="link"
         style={s.between}
-        onPress={rental ? edit : () => router.push(ROUTES.LISTING(listing.id))}
+        onPress={() => router.push(ROUTES.LISTING(listing.id))}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={rental ? `Edit ${name}` : `Open ${name}`}
+        accessibilityLabel={`Open ${name}`}
       >
         <View style={[s.status, { backgroundColor: look.bg }]}>
           <View style={[s.dot, { backgroundColor: look.fg }]} />

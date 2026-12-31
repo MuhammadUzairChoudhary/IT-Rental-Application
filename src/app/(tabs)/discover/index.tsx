@@ -1,3 +1,6 @@
+import { useAuthContext } from '../../../features/auth/AuthProvider';
+import { colors } from '../../../theme/colors';
+import { useProfile } from '../../../hooks/useProfile';
 import { GradeChip, StockBadge, Stars, RoundButton, rs } from '../../../features/market/ui';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -133,6 +136,10 @@ export default function DiscoverScreen() {
     router.push(ROUTES.LISTING(listingId));
   }, []);
 
+  const { isAuthenticated, user } = useAuthContext();
+  const { data: profile } = useProfile(isAuthenticated ? (user?.id ?? '') : '');
+  const avatar = profile?.avatarUrl;
+
   const searchBar = (
     <Pressable feel="card"
       style={home.search}
@@ -153,9 +160,13 @@ export default function DiscoverScreen() {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Profile"
-          style={{ width: z(36), height: z(36), alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 0 }}
+          style={local.profile}
         >
-          <Icon name="person" box={22} color={ob.text} />
+          {avatar ? (
+            <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          ) : (
+            <Icon name="person" box={22} color={colors.accent} />
+          )}
         </Pressable>
       }
       stickyHeader={searchBar}
@@ -174,6 +185,7 @@ export default function DiscoverScreen() {
 }
 
 const local = createStyles({
+  profile: { width: 36, height: 36, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSubtle },
   card: { width: 216, gap: 9, borderRadius: 16, backgroundColor: ob.white, overflow: 'hidden', ...shadows.card },
   photo: { width: '100%', height: 104 },
   gridPhoto: { height: undefined, aspectRatio: 1.6 },

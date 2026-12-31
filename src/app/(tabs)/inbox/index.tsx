@@ -53,6 +53,19 @@ export default function InboxScreen() {
   const lenderUnread = useMemo(() => fromLenders.filter((c) => c.unreadCount > 0).length, [fromLenders]);
   const renterUnread = useMemo(() => fromRenters.filter((c) => c.unreadCount > 0).length, [fromRenters]);
 
+  const renderConversation = useCallback(
+    ({ item }: { item: Conversation }) => (
+      <View style={s.rowWrap}>
+        <ConversationCard conversation={item} onPress={() => router.push(ROUTES.CHAT(item.rentalId))} />
+      </View>
+    ),
+    [],
+  );
+
+  const insets = useEdges();
+  const listRef = useRef<ScrollView>(null);
+  useScrollToTop(listRef);
+
   if (authLoading || conversationsLoading) {
     return (
       <Screen padded={false} style={{ backgroundColor: page, paddingBottom: 0 }}>
@@ -110,19 +123,6 @@ export default function InboxScreen() {
       onAction={() => setQuery('')}
     />
   );
-
-  const renderConversation = useCallback(
-    ({ item }: { item: Conversation }) => (
-      <View style={s.rowWrap}>
-        <ConversationCard conversation={item} onPress={() => router.push(ROUTES.CHAT(item.rentalId))} />
-      </View>
-    ),
-    [],
-  );
-
-  const insets = useEdges();
-  const listRef = useRef<ScrollView>(null);
-  useScrollToTop(listRef);
 
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>

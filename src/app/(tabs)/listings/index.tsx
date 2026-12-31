@@ -1,4 +1,5 @@
 /** The shop's own equipment (Figma "My listings"). */
+import { StickyBand } from '../../../components/ui/StickyBand';
 import React, { useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
@@ -61,10 +62,13 @@ export default function ListingsScreen() {
       >
         <View style={s.titleRow}>
           <Text style={s.title}>My listings</Text>
+          <Pressable feel="button" style={s.add} onPress={() => router.push(ROUTES.OWNER.NEW_LISTING)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add new listing">
+            <Icon name="plus" size={16} color={colors.surface} />
+            <Text style={s.addText}>Add listing</Text>
+          </Pressable>
         </View>
 
-        <View style={s.sticky}>
-          {/* A phone gives the sticky view's style to a wrapper of its own, so the gap lives one level in. */}
+        <StickyBand>
           <View style={s.stickyStack}>
             <Pressable feel="card" style={s.requests} onPress={() => router.push(ROUTES.OWNER.REQUESTS)} accessibilityRole="button" accessibilityLabel="Rental Requests">
               <View style={s.tile}>
@@ -93,9 +97,9 @@ export default function ListingsScreen() {
               onChange={setFilter}
             />
           </View>
-        </View>
+        </StickyBand>
 
-        <View style={s.body}>
+        <View>
           <MyListings userId={user?.id ?? ''} filter={filter} onFilterChange={setFilter} hideFilters />
         </View>
       </ScrollView>
@@ -106,12 +110,12 @@ export default function ListingsScreen() {
 const s = createStyles({
   screen: { flex: 1, backgroundColor: page },
   content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20 },
-  titleRow: { height: 36, marginBottom: 12, justifyContent: 'center' },
+  titleRow: { height: 36, marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  add: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.accent },
+  addText: { fontFamily: font.semiBold, fontSize: 13, color: colors.surface },
   title: { fontFamily: font.bold, fontSize: 24, color: ink },
-  sticky: { backgroundColor: page, paddingVertical: 6 },
   stickyStack: { gap: 12 },
-  body: { paddingTop: 6 },
-  requests: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 52, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface },
+    requests: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 52, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface },
   tile: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.accentSubtle, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: font.semiBold, fontSize: 14, color: ink },
   sub: { fontFamily: font.regular, fontSize: 12, color: colors.textSecondary },

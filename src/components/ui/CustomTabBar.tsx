@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Keyboard, Platform, View, Text } from 'react-native';
 import { Tap as TouchableOpacity, spring } from '../motion';
-import { router, useSegments } from 'expo-router';
+import { useSegments } from 'expo-router';
 import { Icon, type IconName } from '../../features/market/Icon';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { fontFamilies } from '../../theme/typography';
@@ -60,13 +60,13 @@ export function CustomTabBar({ state, descriptors, navigation, badgeCounts }: Cu
 
   const focusedName = state.routes[state.index]?.name ?? '';
 
-  // Four equal-width tabs and a centered 48px add button.
+  // Four equal-width tabs.
   const [width, setWidth] = useState(0);
   const lit: TabKey | undefined = TAB_CONFIG.find((c) => focusedName.startsWith(c.key))?.key;
   const at = TAB_CONFIG.findIndex((c) => c.key === lit);
-  const innerWidth = Math.max(0, width - 2 - 2 * z(10) - z(48));
+  const innerWidth = Math.max(0, width - 2 - 2 * z(10));
   const tabWidth = innerWidth / 4;
-  const litAt = width && at >= 0 ? z(10) + at * tabWidth + (at >= 2 ? z(48) : 0) : undefined;
+  const litAt = width && at >= 0 ? z(10) + at * tabWidth : undefined;
   const pill = useRef(new Animated.Value(0)).current;
   const placed = useRef(false);
   useEffect(() => {
@@ -193,35 +193,6 @@ export function CustomTabBar({ state, descriptors, navigation, badgeCounts }: Cu
                   </Text>
                 </View>
               </TouchableOpacity>
-              {config.key === 'rentals' && (
-                <View style={[{ width: z(48), height: z(48), borderRadius: z(24) }, shadows.addButton]}>
-                  <TouchableOpacity feel="button"
-                    onPress={() => {
-                      haptics.selection();
-                      router.push('/owner/listing/new');
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Create listing"
-                    activeOpacity={0.85}
-                    style={{ width: z(48), height: z(48), borderRadius: z(24) }}
-                  >
-                    <View
-                      style={{
-                        width: z(48),
-                        height: z(48),
-                        borderRadius: z(24),
-                        borderWidth: 1,
-                        borderColor: 'rgba(255,255,255,0.4)',
-                        backgroundColor: 'rgba(29,78,216,0.92)',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Icon name="plus" color={colors.surface} />
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              )}
             </React.Fragment>
           );
         })}

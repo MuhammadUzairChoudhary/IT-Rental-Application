@@ -1,3 +1,4 @@
+import { StickyBand } from '../../../components/ui/StickyBand';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
@@ -81,7 +82,7 @@ export default function RentalsScreen() {
   const shown = grouped[tab];
 
   const segmentBar = (
-    <View style={s.sticky}>
+    <StickyBand>
       <View style={s.segments}>
         <SlidingPill
           index={TABS.findIndex((t) => t.key === tab)}
@@ -109,7 +110,7 @@ export default function RentalsScreen() {
           );
         })}
       </View>
-    </View>
+    </StickyBand>
   );
 
   return (
@@ -159,8 +160,7 @@ const s = createStyles({
   content: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20 },
   titleRow: { height: 36, marginBottom: 12, justifyContent: 'center' },
   title: { fontFamily: font.bold, fontSize: 24, color: ink },
-  sticky: { backgroundColor: page, paddingVertical: 6 },
-  listBody: { gap: 14, paddingTop: 8 },
+  listBody: { gap: 14 },
   segments: { flexDirection: 'row', gap: 4, height: 44, padding: 4, borderRadius: 14, backgroundColor: colors.surfaceSunken },
   segment: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   segmentOn: { borderRadius: 10, backgroundColor: colors.surface, ...shadows.soft },

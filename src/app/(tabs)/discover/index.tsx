@@ -165,7 +165,7 @@ export default function DiscoverScreen() {
           {avatar ? (
             <Image source={{ uri: avatar }} style={StyleSheet.absoluteFill} contentFit="cover" />
           ) : (
-            <Icon name="person" box={22} color={colors.accent} />
+            <Icon name="person" size={26} color={colors.accent} />
           )}
         </Pressable>
       }

@@ -159,7 +159,7 @@ function Header({ back, right }: { back?: boolean; right?: React.ReactNode }) {
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/discover'))}
         />
       ) : (
-        <SvgXml xml={LOGO} width={z(104)} height={z(39)} accessibilityLabel="Rent IT" />
+        <SvgXml xml={LOGO} width={z(80)} height={z(30)} accessibilityLabel="Rent IT" />
       )}
       {right ?? (
         <Pressable feel="chip"

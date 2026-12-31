@@ -95,7 +95,7 @@ export function CustomTabBar({ state, descriptors, emitter, navigateToTab, badge
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         style={{
           width: '100%',
-          maxWidth: z(420),
+          maxWidth: z(304),
           height: z(64),
           borderRadius: z(999),
           // In the browser the fill and blur are one layer; phones stack them below.
